@@ -1,0 +1,164 @@
+# ck-vibe-code-kit
+
+A reusable process for building software with AI coding agents, so the result stays small, understood and maintainable.
+
+"Vibe coding" here means building software mostly by directing an AI agent in plain language. The kit doesn't try to slow that down. It adds the few checkpoints that keep a project from turning into code nobody understands.
+
+**Status:** v0.3. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
+
+## Why this exists
+
+The kit grew out of a balancing-robot firmware project built with an AI agent and no process. Over a few months it accumulated:
+
+- one 5,000-line `main.cpp` with ~170 global variables and ~140 command names
+- ~40 balance-tuning parameters, most added as patches while debugging
+- months of changes never committed, so no history and no way back
+- a 1,000-line debugging diary, and no one-page design to check changes against
+- patches piled on top of a basic control-design question that got patched around instead of answered
+
+Most of that traces back to process, not to the AI's ability to write code: changes accepted without review, bugs "fixed" by adding settings, and no design to measure changes against.
+
+## The core rule
+
+**Delegate the typing, not the understanding.**
+
+The owner must be able to explain every module: what it does, why it exists and how it was tested. Code the owner can't explain isn't done, however well it seems to work.
+
+## Roles
+
+- **Owner (human):** decides what to build, approves the design and plan, reviews every change, makes the trade-off calls.
+- **Agent (AI):** proposes, implements in small steps, explains its work, writes tests, and pushes back when a request conflicts with this process.
+
+## The process
+
+| Step | Output | Gate |
+|---|---|---|
+| 1. Brief | One page: what we're building, what "done" means, constraints, non-goals | Owner approves |
+| 2. Design | One page: modules, what each owns, data flow, timing, budgets | Owner approves |
+| 3. Slice plan | Thin, ordered slices, each with an acceptance test | Owner approves |
+| 4. Build loop | Per slice: fresh session, tests, small changes, explain, review, commit | Owner reviews each change |
+| 5. Debugging | A hypothesis and a test before any fix | Owner approves any new setting or mode |
+| 6. Review and prune | End of slice: check against the design, delete what isn't needed, check budgets | Owner signs off the slice |
+| 7. Retro | What went wrong in the *process*, and a fix to the kit | Owner approves kit changes |
+
+Scale the paperwork to the job. For a small tool, the brief and design can be a paragraph each; the gates still apply.
+
+## Choosing models and agents
+
+Planning needs the deepest reasoning, coding needs speed, and chores need neither. Each kind of work gets a tier:
+
+| Tier | Use it for | In Claude Code today |
+|---|---|---|
+| **Top** | Brief, design, slice plan, diagnosing bugs, reviews, retros | Model `best` (Fable 5.1 where available, otherwise Opus 5.5), effort `high` |
+| **Fast** | Writing code, writing and running tests | Model `sonnet` (Sonnet 5.5), effort `medium` |
+| **Small** | Routine git, renames, formatting, scanning logs | Model `haiku` (Haiku 5.5), effort `low` |
+
+- **Effort:** raise it for a problem that stays stuck, not by default. Max effort is slow, and Claude Code's docs warn it can overthink.
+- **Sessions:** with a fresh session per slice, pick the tier when you start one (`/model`, `/effort`). A session that plans and then builds can use `opusplan`, which runs Opus in plan mode and Sonnet once it starts executing.
+- **Subagents:** spawn one only for independent work that can run in parallel, a review that shouldn't see the author's reasoning, a survey of many files when only the conclusion matters, or a batch of chores for the small tier. Give it a full brief, set its tier (`model` and `effort` in its definition), and check what it returns before acting on it.
+- **Small tier:** give it a batch of chores with exact steps, never anything destructive (force-push, `reset --hard`, deleting branches). The session that made a change still writes its commit message, since only it knows why. One command isn't worth a helper, and a git sequence you repeat belongs in a script.
+
+The aliases follow new model releases, so the table rarely needs updating. When it does, note it in `CHANGELOG.md`.
+
+## Rules
+
+**MUST** is a hard rule: the agent stops and asks before breaking it. **SHOULD** is the default: deviate only with a stated reason. Each rule names the failure it prevents.
+
+### Before writing code
+
+1. **MUST NOT** write code for any scope without an approved design. *Prevents: code that grows by accretion, with nothing to measure it against.*
+2. **MUST** work one slice at a time. The next slice starts only after the current one passes its acceptance test and is committed. *Prevents: half-finished features stacking up.*
+
+### Every change
+
+3. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+4. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
+5. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
+6. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
+7. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
+8. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
+
+### Debugging
+
+9. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
+10. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
+
+### Honesty
+
+11. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
+12. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
+
+### Docs and sessions
+
+13. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
+14. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+
+### Models and agents
+
+15. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
+16. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+
+## Budgets
+
+Cruft shows up in the numbers before it shows up as bugs. Each project sets its own limits in its design doc and checks them at every slice review. For example:
+
+| Signal | Example limit |
+|---|---|
+| Lines per file | ~400 |
+| Lines per change | ~150 |
+| Tunable parameters per subsystem | ~10 |
+| Work since last commit | One working step |
+
+Going over a budget isn't forbidden. It's a signal to stop and ask whether the design is wrong.
+
+## How it's enforced
+
+- **Rules inside every project.** Each project's `AGENTS.md` contains the rules themselves, copied from this README, so every agent session starts with them in any tool or environment. A pointer to the kit isn't enough: cloud sessions and other tools often can't open files outside the project. A one-line `CLAUDE.md` containing `@AGENTS.md` covers Claude Code sessions that don't read `AGENTS.md` directly.
+- **Owner gates.** The approvals in [The process](#the-process). No gate, no next step.
+- **Automated checks (later).** Instruction files guide the agent but can't stop it. Scripts and hooks can: check budgets, run tests before each commit, block risky commands outright.
+
+A project can tighten budgets or adjust SHOULD rules in its own docs. MUST rules change only by changing the kit, or with the owner's explicit OK for one specific case, recorded in the project's `docs/decisions.md`.
+
+## Using the kit on a project
+
+1. Put the project in git, and commit, before the agent writes anything.
+2. Copy this kit (everything except `.git`) into the project's `docs/kit/`. It's a pinned copy, so the rules don't shift mid-project; never edit it there.
+3. Create `AGENTS.md` from `templates/AGENTS.template.md`: paste the [Rules](#rules) section into the marked block, fill in every `{{…}}`, and keep the file under 200 lines.
+4. Copy `templates/CLAUDE.template.md` to `CLAUDE.md`, next to `AGENTS.md`.
+5. Commit, with a message like "Adopt ck-vibe-code-kit v0.2".
+6. Work through [The process](#the-process), starting with the brief. The project's docs live in `docs/`: `brief.md`, `design.md`, `slices.md`, `decisions.md`.
+
+**Upgrading:** re-copy `docs/kit/` and the Rules block, update the version line in `AGENTS.md`, and commit with what changed.
+
+Templates for the brief, design, slices and decisions docs are on the roadmap.
+
+## Roadmap
+
+Each file gets written when a real project needs it, then refined from how it went.
+
+| File | Covers | Status |
+|---|---|---|
+| `README.md` | Overview, models, rules, budgets, installing the kit | v0.3 |
+| `process/00-existing-code.md` | Starting from a messy codebase: snapshot it; sort what carries over into measured facts, decisions and open questions | v0.3 |
+| `process/01-brief.md` | Writing the brief | Planned |
+| `process/02-design.md` | The one-page design | Planned |
+| `process/03-slices.md` | Slicing the work; acceptance tests | Planned |
+| `process/04-build-loop.md` | Starting a session, change size, review, commit | Planned |
+| `process/05-debugging.md` | Hypothesis-driven debugging | Planned |
+| `process/06-review-prune.md` | Slice review, budgets, deletion | Planned |
+| `process/07-retro.md` | Improving the kit | Planned |
+| `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.2 |
+| `templates/CLAUDE.template.md` | One line so Claude Code loads `AGENTS.md` | v0.2 |
+| `templates/` (more) | Brief, design, slices, decisions | Planned |
+| `CHANGELOG.md` | Kit versions and why each one changed | v0.3 |
+
+## Improving the kit
+
+The kit follows its own rules:
+
+- Every rule names the failure it prevents. A rule that can't, goes.
+- Changes come from retros on real projects, not from theory.
+- Every version is committed, with the reason in `CHANGELOG.md`.
+- Short beats complete. When a file gets long, prune it.
+
+First project: the balancing-robot firmware rewrite (October 2026).

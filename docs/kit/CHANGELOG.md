@@ -1,0 +1,19 @@
+# Changelog
+
+Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
+
+## v0.3 (2026-10-30)
+
+- Added `process/00-existing-code.md`: snapshot and freeze the old project, decide refactor or rewrite, and sort everything carried over into measured facts, decisions and open questions (`docs/facts.md`, `docs/decisions.md`). Why: the balance-bot rewrite starts from a legacy project, and carrying its tuned values over as facts would bring its problems along. The sorting idea comes from the Critic review kept on the `critic-fixes` branch.
+
+## v0.2 (2026-10-30)
+
+- Added `templates/AGENTS.template.md`, `templates/CLAUDE.template.md` and install steps in the README.
+- Each project's `AGENTS.md` now carries a copy of the rules instead of a pointer to the kit. Why: a pointer only works if the agent can open the kit, and cloud sessions and other tools often can't see files outside the project.
+- Templates are named `*.template.md` so tools don't load them as live instructions when working inside the kit.
+- Added "Choosing models and agents" and rules 15 and 16: a top model tier for planning, diagnosis and review, a fast tier for writing and testing code, a small tier for routine chores like git, and when to spawn subagents. Why: running everything on the top model at max effort made routine work slow.
+- Added this changelog.
+
+## v0.1 (2026-10-30)
+
+- First version: the README, with the core rule, roles, process, rules, budgets and roadmap. Why: the balancing-robot firmware showed what building with an AI agent and no process produces.

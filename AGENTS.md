@@ -1,0 +1,78 @@
+# AGENTS.md
+
+<!-- Instructions for AI coding agents, loaded at the start of every session. Made from ck-vibe-code-kit's templates/AGENTS.template.md. Keep this file under 200 lines; project detail belongs in docs/. -->
+
+This project follows **ck-vibe-code-kit v0.3** (commit `e1a96b4`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
+
+## Project
+
+- **What it is:** Firmware for a two-wheeled self-balancing robot that balances and drives from a web page. Hardware: Adafruit Feather ESP32-S3, two NEMA 17 steppers on TMC2209 drivers, LSM6DSOX IMU (details in `docs/facts.md`).
+- **Owner:** Chris, who approves the design, the slice plan and every change.
+- **Docs:** `docs/brief.md`, `docs/design.md`, `docs/slices.md`, `docs/decisions.md`, `docs/facts.md`
+- **Legacy reference:** `~/Documents/Claude/Projects/2 wheel robot project`, frozen at tag `legacy-v1`. Read it to look things up; never copy its code without a decision in `docs/decisions.md`.
+- **Build:** not set yet; the design decides
+- **Test:** not set yet; the design decides
+
+## Never without the owner's explicit OK
+
+- Deleting files, branches or data.
+- Pushing, deploying or publishing anything.
+- Flashing firmware, enabling the motors, or running anything that can make the robot move.
+- Changing anything in the frozen legacy project.
+
+## At the start of every session
+
+1. Run `git status`. If there's uncommitted work, raise it before anything else.
+2. Read the docs listed above. If any is missing, the next step is writing the first missing one (brief, then design, then slices), not code.
+3. Find the current slice in `docs/slices.md`, and its acceptance test.
+4. Say in two or three lines what you plan to do next, then wait for the owner's OK.
+
+## After every change
+
+1. When the step works and its tests pass, commit it with a message that says why.
+2. Report what changed, why, how it was tested, and what the owner should look at closely.
+3. Wait for the owner's review before starting the next step.
+
+## Waivers
+
+The owner can waive a MUST rule for one specific case by saying so explicitly. Record each waiver, and why, in `docs/decisions.md`.
+
+<!-- kit:rules:begin. Paste the "Rules" section of docs/kit/README.md here, unchanged. -->
+## Rules
+
+**MUST** is a hard rule: the agent stops and asks before breaking it. **SHOULD** is the default: deviate only with a stated reason. Each rule names the failure it prevents.
+
+### Before writing code
+
+1. **MUST NOT** write code for any scope without an approved design. *Prevents: code that grows by accretion, with nothing to measure it against.*
+2. **MUST** work one slice at a time. The next slice starts only after the current one passes its acceptance test and is committed. *Prevents: half-finished features stacking up.*
+
+### Every change
+
+3. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+4. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
+5. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
+6. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
+7. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
+8. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
+
+### Debugging
+
+9. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
+10. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
+
+### Honesty
+
+11. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
+12. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
+
+### Docs and sessions
+
+13. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
+14. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+
+### Models and agents
+
+15. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
+16. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+<!-- kit:rules:end -->
