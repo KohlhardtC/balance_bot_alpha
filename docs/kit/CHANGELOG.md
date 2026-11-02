@@ -2,6 +2,10 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.5 (2026-11-02)
+
+- Added `process/01-brief.md`: one page with the goal, a checkable list of what "done" means, what's out of scope, constraints and risks. Why: the balance bot needs its brief next. The rule that a blocking constraint is decided by the owner, never worked around quietly, comes from the Critic review on the `critic-fixes` branch.
+
 ## v0.4 (2026-11-02)
 
 - The design now carries UML diagrams in Mermaid: a class diagram of the modules (always), a state diagram of the operating modes, and a sequence diagram for timing-critical paths. Code that needs something the diagrams don't show is a design change, and the AGENTS.md template has the diagrams updated in the same commit as any change to a module's public functions, dependencies or modes. Why: the owner wanted the design easier to grasp at a glance, and a map the agent can follow when writing code.
