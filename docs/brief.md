@@ -1,6 +1,6 @@
 # Brief: simple-balance-bot, version 1
 
-Status: draft for Chris to approve. Items marked *Proposed* are suggestions that need a yes or no.
+Status: approved by Chris, 2026-11-02. Changes from here on come from Chris and get a line in `docs/decisions.md`.
 
 ## Goal
 
@@ -24,7 +24,7 @@ Rewrite the robot's firmware so it balances reliably and can be driven from a we
 
 - Voice (talking and listening). It needs new hardware.
 - Any hardware change: motors, encoders, boards or wiring.
-- *Proposed:* Reading data straight from the BMS. Version 1 measures battery voltage with the existing divider, and the BMS link gets explored separately (`docs/facts.md`, open question 5).
+- Reading data straight from the BMS. Version 1 measures battery voltage with the existing divider. Reading the BMS over RS485 is a candidate for version 2 (`docs/facts.md`, open question 5).
 - Eye animations. Whether the display shows simple status, such as the IP address, is up to the design.
 - Driving on its own, such as following or avoiding obstacles.
 - Porting the old controller UI and tuning tools.

@@ -21,3 +21,5 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
 - **Firmware updates over WiFi are in version 1.** Why: Chris relies on them.
 - **About 1,500 lines is a target, not a limit.** The firmware should stay under it, not counting tests. Why: there's no way to know it's achievable until it's built.
 - **Standing up from the skirt is in version 1, done by the same balance controller.** No separate launch, catch or settle modes unless testing shows they're needed, and then only with Chris's OK. Why: Chris's view is that those modes added complexity that wasn't needed and that the balance controller can likely handle standing up. One old trial (2026-09-22) started at about 11° and balanced with a single controller.
+- **Reading the BMS is out of version 1; RS485 is a candidate for version 2.** Version 1 measures battery voltage with the existing divider. Why: RS485 needs a transceiver, which is a hardware change, and version 1 is software only.
+- **The version 1 brief is approved.** From here on, only Chris changes it, and each change gets a line here.
