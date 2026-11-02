@@ -4,7 +4,7 @@ A reusable process for building software with AI coding agents, so the result st
 
 "Vibe coding" here means building software mostly by directing an AI agent in plain language. The kit doesn't try to slow that down. It adds the few checkpoints that keep a project from turning into code nobody understands.
 
-**Status:** v0.6. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
+**Status:** v0.7. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
 
 ## Why this exists
 
@@ -34,14 +34,14 @@ The owner must be able to explain every module: what it does, why it exists and 
 | Step | Output | Gate |
 |---|---|---|
 | 1. Brief | One page: what we're building, what "done" means, constraints, non-goals | Owner approves |
-| 2. Design | One page plus UML diagrams: modules, what each owns, data flow, timing, budgets | Owner approves |
+| 2. Design | One page plus UML diagrams: modules, what each owns and is built on, data flow, timing, budgets | Owner approves |
 | 3. Slice plan | Thin, ordered slices, each with an acceptance test | Owner approves |
 | 4. Build loop | Per slice: fresh session, tests, small changes, explain, review, commit | Owner reviews each change |
 | 5. Debugging | A hypothesis and a test before any fix | Owner approves any new setting or mode |
 | 6. Review and prune | End of slice: check against the design, delete what isn't needed, check budgets | Owner signs off the slice |
 | 7. Retro | What went wrong in the *process*, and a fix to the kit | Owner approves kit changes |
 
-**Design diagrams.** `docs/design.md` carries UML diagrams written in Mermaid, which GitHub shows as pictures and the agent reads as plain text:
+**Design diagrams.** `docs/design.md` carries UML diagrams written in Mermaid, which the agent reads as plain text. A diagram drawn to fit the page is often too small to read, so each one is also rendered to an SVG in `docs/diagrams/` and shown as a picture that opens full size when clicked, with its Mermaid source in a collapsed block beside it. Keep each one small enough to read; split one that isn't:
 
 - a **class diagram** of the modules: each one's public functions, the data it owns, and what it depends on (always);
 - a **state diagram** of the operating modes, if the system has modes;
@@ -76,35 +76,37 @@ The aliases follow new model releases, so the table rarely needs updating. When 
 
 1. **MUST NOT** write code for any scope without an approved design. *Prevents: code that grows by accretion, with nothing to measure it against.*
 2. **MUST** work one slice at a time. The next slice starts only after the current one passes its acceptance test and is committed. *Prevents: half-finished features stacking up.*
+3. **MUST** build on existing, battle-tested libraries and published algorithms before writing new code. The design names, for each module, the library or the published algorithm (with a working reference) it's built on. New code is for what nothing existing does well, with the reason stated; each library still needs the owner's OK (rule 7). *Prevents: home-grown versions of solved problems, which bring their own bugs, and designs that look invented even when they aren't.*
 
 ### Every change
 
-3. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
-4. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
-5. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
-6. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
-7. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
-8. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
+4. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+5. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
+6. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
+7. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
+8. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
+9. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
 
 ### Debugging
 
-9. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
-10. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
+10. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
+11. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
 
 ### Honesty
 
-11. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
-12. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
+12. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
+13. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
 
 ### Docs and sessions
 
-13. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
-14. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+14. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
+15. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+16. **MUST** make every diagram readable for the owner: small enough to read (split one that isn't), rendered to an image that opens full size when clicked, with its Mermaid source kept beside it. *Prevents: designs approved without their diagrams being read.*
 
 ### Models and agents
 
-15. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
-16. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+17. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
+18. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
 
 ## Budgets
 
@@ -146,19 +148,19 @@ Each file gets written when a real project needs it, then refined from how it we
 
 | File | Covers | Status |
 |---|---|---|
-| `README.md` | Overview, models, rules, budgets, installing the kit | v0.6 |
+| `README.md` | Overview, models, rules, budgets, installing the kit | v0.7 |
 | `process/00-existing-code.md` | Starting from a messy codebase: snapshot it; sort what carries over into measured facts, decisions and open questions | v0.3 |
 | `process/01-brief.md` | Writing the brief: goal, what "done" means, out of scope, constraints, risks | v0.5 |
-| `process/02-design.md` | The one-page design and its UML diagrams: modules, modes, timing, how the brief is met, choices, budgets | v0.6 |
+| `process/02-design.md` | The one-page design and its UML diagrams: modules and what they're built on, modes, timing, how the brief is met, choices, budgets | v0.7 |
 | `process/03-slices.md` | Slicing the work; acceptance tests | Planned |
 | `process/04-build-loop.md` | Starting a session, change size, review, commit | Planned |
 | `process/05-debugging.md` | Hypothesis-driven debugging | Planned |
 | `process/06-review-prune.md` | Slice review, budgets, deletion | Planned |
 | `process/07-retro.md` | Improving the kit | Planned |
-| `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.4 |
+| `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.7 |
 | `templates/CLAUDE.template.md` | One line so Claude Code loads `AGENTS.md` | v0.2 |
 | `templates/` (more) | Brief, design, slices, decisions | Planned |
-| `CHANGELOG.md` | Kit versions and why each one changed | v0.6 |
+| `CHANGELOG.md` | Kit versions and why each one changed | v0.7 |
 
 ## Improving the kit
 

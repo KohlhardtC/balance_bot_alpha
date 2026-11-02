@@ -2,7 +2,7 @@
 
 <!-- Instructions for AI coding agents, loaded at the start of every session. Made from ck-vibe-code-kit's templates/AGENTS.template.md. Keep this file under 200 lines; project detail belongs in docs/. -->
 
-This project follows **ck-vibe-code-kit v0.6** (commit `b343966`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
+This project follows **ck-vibe-code-kit v0.7** (commit `a38915b`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
 
 ## Project
 
@@ -29,7 +29,7 @@ This project follows **ck-vibe-code-kit v0.6** (commit `b343966`). A pinned copy
 
 ## After every change
 
-1. When the step works and its tests pass, commit it with a message that says why. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` in the same commit.
+1. When the step works and its tests pass, commit it with a message that says why. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` and re-render their images in the same commit.
 2. Report what changed, why, how it was tested, and what the owner should look at closely.
 3. Wait for the owner's review before starting the next step.
 
@@ -46,33 +46,35 @@ The owner can waive a MUST rule for one specific case by saying so explicitly. R
 
 1. **MUST NOT** write code for any scope without an approved design. *Prevents: code that grows by accretion, with nothing to measure it against.*
 2. **MUST** work one slice at a time. The next slice starts only after the current one passes its acceptance test and is committed. *Prevents: half-finished features stacking up.*
+3. **MUST** build on existing, battle-tested libraries and published algorithms before writing new code. The design names, for each module, the library or the published algorithm (with a working reference) it's built on. New code is for what nothing existing does well, with the reason stated; each library still needs the owner's OK (rule 7). *Prevents: home-grown versions of solved problems, which bring their own bugs, and designs that look invented even when they aren't.*
 
 ### Every change
 
-3. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
-4. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
-5. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
-6. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
-7. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
-8. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
+4. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+5. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
+6. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
+7. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
+8. **SHOULD** delete the old approach in the same change that replaces it. *Prevents: dead code and duplicate paths.*
+9. **SHOULD** keep logic (math, state machines, parsing) separate from hardware and I/O, with tests that run on the dev machine. *Prevents: logic that can only be tested by flashing hardware.*
 
 ### Debugging
 
-9. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
-10. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
+10. **MUST** state a hypothesis, and the test that would confirm or refute it, before changing code to fix a bug. One hypothesis at a time; revert what didn't work. *Prevents: stacked patches that bury the real cause.*
+11. **SHOULD** keep experiments on a branch, then delete or promote them deliberately. *Prevents: debug code becoming permanent.*
 
 ### Honesty
 
-11. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
-12. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
+12. **MUST** label guesses as guesses, and flag assumptions about hardware, physics and APIs. *Prevents: confident advice that doesn't fit the actual system.*
+13. **MUST** push back when a request conflicts with these rules or the design, and propose a way that complies. *Prevents: the process quietly eroding.*
 
 ### Docs and sessions
 
-13. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
-14. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+14. **SHOULD** keep project docs short and current: brief, design, slice plan, decisions, hardware facts. A running diary is not a doc. *Prevents: knowledge buried where nobody can act on it.*
+15. **SHOULD** start a fresh agent session for each slice. The docs are the memory, not the chat. *Prevents: stale assumptions carried through long sessions.*
+16. **MUST** make every diagram readable for the owner: small enough to read (split one that isn't), rendered to an image that opens full size when clicked, with its Mermaid source kept beside it. *Prevents: designs approved without their diagrams being read.*
 
 ### Models and agents
 
-15. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
-16. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+17. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
+18. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
 <!-- kit:rules:end -->

@@ -2,6 +2,12 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.7 (2026-11-02)
+
+- Added rule 3: build on battle-tested libraries and published algorithms before writing new code, and name what each module is built on. Why: in the balance bot's design review, the owner found a controller and a tilt filter that looked home-grown. Both were standard (the cascaded PID used by stepper balancing robots, and a complementary filter), but the design didn't say so, and it planned new code where proven libraries exist.
+- Added rule 16: every diagram must be readable, rendered to an image that opens full size when clicked, with its Mermaid source beside it. Why: the owner couldn't read the design's diagrams, and the design gate depends on reading them.
+- `process/02-design.md` asks what each module is built on and how to make diagrams readable; the AGENTS.md template re-renders diagram images in the same commit as the diagrams. The rules after rule 2 are renumbered.
+
 ## v0.6 (2026-11-02)
 
 - Added `process/02-design.md`: what the one-page design holds (approach, modules, modes, timing, how each "done" item will be shown, risks, choices to make, parameters, budgets, build and test) and how to write it. Why: the balance bot needs its design next. Two lessons from it shaped the file: resolve the brief's risks before the design depends on them, cheaply and in a way that can be rerun (for the robot, a simulation of the controller); and give every number a source, since the old firmware's tuned-around values had none.
