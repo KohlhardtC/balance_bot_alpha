@@ -24,3 +24,4 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
 - **Reading the BMS is out of version 1; RS485 is a candidate for version 2.** Version 1 measures battery voltage with the existing divider. Why: RS485 needs a transceiver, which is a hardware change, and version 1 is software only.
 - **The version 1 brief is approved.** From here on, only Chris changes it, and each change gets a line here.
 - **Eye animations are in version 1** (a change to the approved brief, at Chris's request). They run while the robot balances and drives, and drawing them must never disturb balancing. Why: Chris wants them in version 1. The old firmware paused the eye whenever the motors were on, so the design has to remove that conflict.
+- **Brief risk 2 removed.** Chris measured the wheel diameter, mass and centre-of-mass height, now in `docs/facts.md`, so they're no longer unknown.

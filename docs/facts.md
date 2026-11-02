@@ -4,6 +4,12 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 
 ## Measured
 
+### Body and wheels
+
+- Wheel diameter 100 mm, so one wheel turn covers about 314 mm of floor. *Measured by Chris, 2026-11-02.*
+- Total mass 2,212 g. *Measured by Chris, 2026-11-02.*
+- Centre of mass about 25 cm above the floor, which puts it about 20 cm above the axle. Total height about 62 cm. *Measured by Chris, 2026-11-02; the axle sits at half the wheel diameter.*
+
 ### Controller and pins
 
 - Adafruit Feather ESP32-S3 with 2 MB PSRAM and 4 MB flash. *Board definition in the legacy PlatformIO setup.*
@@ -57,7 +63,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 1. **Why didn't the old firmware balance reliably?** Candidates: the controller structure, IMU calibration and drift, torque margin and missed steps, and the skirt acting like a spring. On the first: tilt set wheel *speed*, and a simulation suggests that balances only in a narrow band of gains, while tilt setting wheel *acceleration* balances across most. The design resolves the controller question first, in simulation, then on the bench.
 2. **Residual IMU drift** after recalibration is suspected, not established. A 60 s stationary check settles it.
 3. **Torque margin, missed steps and wheel slip** are unmeasured. With no encoders, speed is only estimated from the steps sent.
-4. **Wheel diameter, robot mass and centre-of-mass height** aren't recorded anywhere. The controller and the simulation need them, so they need measuring.
+4. **Resolved:** wheel diameter, mass and centre-of-mass height were measured on 2026-11-02 (see Body and wheels).
 5. **Can the robot read the BMS directly?** That would give cell voltages, current and temperature rather than one voltage reading. The BMS was read with a phone app, so it likely has Bluetooth, and the ESP32-S3 has Bluetooth too. That route needs no wiring, if Bluetooth and WiFi can run together without hurting either. A wired link needs care: the BMS's UART port isn't isolated, and because this BMS switches the negative side, connecting its ground to the ESP32 could bypass its cut-off. Its isolated RS485 port is safer but needs a transceiver, which is a hardware change. *Out of version 1; RS485 is a candidate for version 2.*
 6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
 7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
