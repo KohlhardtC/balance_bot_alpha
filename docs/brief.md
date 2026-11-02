@@ -10,7 +10,7 @@ Rewrite the robot's firmware so it balances reliably and can be driven from a we
 
 1. **It balances.** Held upright on a hard or carpeted floor and let go, it stands on its own for at least 60 seconds and recovers from a light push.
 2. **It stands itself up.** From resting on its skirt, it rises to upright and starts balancing.
-3. **It drives from a web page.** From a phone or laptop browser it goes forward when the user commands, turns in place and stops, while it keeps balancing.
+3. **It drives from a web page.** From a phone or laptop browser it goes forward and back when the user commands, turns in place and stops, while it keeps balancing.
 4. **Your devices keep their internet.** The phone or laptop stays on its usual WiFi while driving (`docs/decisions.md`, 2026-11-02).
 5. **It fails safe.**
    - If drive commands stop arriving, it stops driving within about half a second and balances in place.
