@@ -2,6 +2,11 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.4 (2026-11-02)
+
+- The design now carries UML diagrams in Mermaid: a class diagram of the modules (always), a state diagram of the operating modes, and a sequence diagram for timing-critical paths. Code that needs something the diagrams don't show is a design change, and the AGENTS.md template has the diagrams updated in the same commit as any change to a module's public functions, dependencies or modes. Why: the owner wanted the design easier to grasp at a glance, and a map the agent can follow when writing code.
+- Upgrading now rebuilds `AGENTS.md` from the new template, not just its Rules block. Why: template changes outside the Rules block were otherwise lost on upgrade.
+
 ## v0.3 (2026-10-30)
 
 - Added `process/00-existing-code.md`: snapshot and freeze the old project, decide refactor or rewrite, and sort everything carried over into measured facts, decisions and open questions (`docs/facts.md`, `docs/decisions.md`). Why: the balance-bot rewrite starts from a legacy project, and carrying its tuned values over as facts would bring its problems along. The sorting idea comes from the Critic review kept on the `critic-fixes` branch.

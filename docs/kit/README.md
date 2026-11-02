@@ -4,7 +4,7 @@ A reusable process for building software with AI coding agents, so the result st
 
 "Vibe coding" here means building software mostly by directing an AI agent in plain language. The kit doesn't try to slow that down. It adds the few checkpoints that keep a project from turning into code nobody understands.
 
-**Status:** v0.3. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
+**Status:** v0.4. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
 
 ## Why this exists
 
@@ -34,12 +34,20 @@ The owner must be able to explain every module: what it does, why it exists and 
 | Step | Output | Gate |
 |---|---|---|
 | 1. Brief | One page: what we're building, what "done" means, constraints, non-goals | Owner approves |
-| 2. Design | One page: modules, what each owns, data flow, timing, budgets | Owner approves |
+| 2. Design | One page plus UML diagrams: modules, what each owns, data flow, timing, budgets | Owner approves |
 | 3. Slice plan | Thin, ordered slices, each with an acceptance test | Owner approves |
 | 4. Build loop | Per slice: fresh session, tests, small changes, explain, review, commit | Owner reviews each change |
 | 5. Debugging | A hypothesis and a test before any fix | Owner approves any new setting or mode |
 | 6. Review and prune | End of slice: check against the design, delete what isn't needed, check budgets | Owner signs off the slice |
 | 7. Retro | What went wrong in the *process*, and a fix to the kit | Owner approves kit changes |
+
+**Design diagrams.** `docs/design.md` carries UML diagrams written in Mermaid, which GitHub shows as pictures and the agent reads as plain text:
+
+- a **class diagram** of the modules: each one's public functions, the data it owns, and what it depends on (always);
+- a **state diagram** of the operating modes, if the system has modes;
+- a **sequence diagram** of any timing-critical path, such as one tick of a control loop.
+
+The diagrams are the agent's map when writing code. Code that needs a module, dependency or mode the diagrams don't show is a design change: update the diagram and get it approved first.
 
 Scale the paperwork to the job. For a small tool, the brief and design can be a paragraph each; the gates still apply.
 
@@ -128,7 +136,7 @@ A project can tighten budgets or adjust SHOULD rules in its own docs. MUST rules
 5. Commit, with a message like "Adopt ck-vibe-code-kit v0.2".
 6. Work through [The process](#the-process), starting with the brief. The project's docs live in `docs/`: `brief.md`, `design.md`, `slices.md`, `decisions.md`.
 
-**Upgrading:** re-copy `docs/kit/` and the Rules block, update the version line in `AGENTS.md`, and commit with what changed.
+**Upgrading:** re-copy `docs/kit/`, rebuild `AGENTS.md` from the new template (keep the project's filled-in details and paste in the new Rules section), and commit with what changed.
 
 Templates for the brief, design, slices and decisions docs are on the roadmap.
 
@@ -138,19 +146,19 @@ Each file gets written when a real project needs it, then refined from how it we
 
 | File | Covers | Status |
 |---|---|---|
-| `README.md` | Overview, models, rules, budgets, installing the kit | v0.3 |
+| `README.md` | Overview, models, rules, budgets, installing the kit | v0.4 |
 | `process/00-existing-code.md` | Starting from a messy codebase: snapshot it; sort what carries over into measured facts, decisions and open questions | v0.3 |
 | `process/01-brief.md` | Writing the brief | Planned |
-| `process/02-design.md` | The one-page design | Planned |
+| `process/02-design.md` | The one-page design and its UML diagrams | Planned |
 | `process/03-slices.md` | Slicing the work; acceptance tests | Planned |
 | `process/04-build-loop.md` | Starting a session, change size, review, commit | Planned |
 | `process/05-debugging.md` | Hypothesis-driven debugging | Planned |
 | `process/06-review-prune.md` | Slice review, budgets, deletion | Planned |
 | `process/07-retro.md` | Improving the kit | Planned |
-| `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.2 |
+| `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.4 |
 | `templates/CLAUDE.template.md` | One line so Claude Code loads `AGENTS.md` | v0.2 |
 | `templates/` (more) | Brief, design, slices, decisions | Planned |
-| `CHANGELOG.md` | Kit versions and why each one changed | v0.3 |
+| `CHANGELOG.md` | Kit versions and why each one changed | v0.4 |
 
 ## Improving the kit
 

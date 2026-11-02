@@ -2,7 +2,7 @@
 
 <!-- Instructions for AI coding agents, loaded at the start of every session. Made from ck-vibe-code-kit's templates/AGENTS.template.md. Keep this file under 200 lines; project detail belongs in docs/. -->
 
-This project follows **ck-vibe-code-kit v0.3** (commit `e1a96b4`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
+This project follows **ck-vibe-code-kit v0.4** (commit `a3aeaf4`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
 
 ## Project
 
@@ -29,7 +29,7 @@ This project follows **ck-vibe-code-kit v0.3** (commit `e1a96b4`). A pinned copy
 
 ## After every change
 
-1. When the step works and its tests pass, commit it with a message that says why.
+1. When the step works and its tests pass, commit it with a message that says why. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` in the same commit.
 2. Report what changed, why, how it was tested, and what the owner should look at closely.
 3. Wait for the owner's review before starting the next step.
 

@@ -27,7 +27,7 @@ This project follows **ck-vibe-code-kit {{KIT_VERSION}}** (commit `{{KIT_COMMIT}
 
 ## After every change
 
-1. When the step works and its tests pass, commit it with a message that says why.
+1. When the step works and its tests pass, commit it with a message that says why. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` in the same commit.
 2. Report what changed, why, how it was tested, and what the owner should look at closely.
 3. Wait for the owner's review before starting the next step.
 
