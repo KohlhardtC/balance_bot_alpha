@@ -18,3 +18,6 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
   - WiFi carries only drive commands; balancing never depends on the network. If commands stop arriving for about half a second, the robot stops driving and balances in place.
   - The ESP32-S3 is 2.4 GHz only, so home WiFi needs a 2.4 GHz band, and an iPhone hotspot needs "Maximize Compatibility" turned on.
   - Some Android phones can't resolve `.local` names, so there needs to be another way to find the robot, such as showing its IP address on the eye display at startup or a fixed address from the router.
+- **Firmware updates over WiFi are in version 1.** Why: Chris relies on them.
+- **About 1,500 lines is a target, not a limit.** The firmware should stay under it, not counting tests. Why: there's no way to know it's achievable until it's built.
+- **Standing up from the skirt is in version 1, done by the same balance controller.** No separate launch, catch or settle modes unless testing shows they're needed, and then only with Chris's OK. Why: Chris's view is that those modes added complexity that wasn't needed and that the balance controller can likely handle standing up. One old trial (2026-09-22) started at about 11° and balanced with a single controller.

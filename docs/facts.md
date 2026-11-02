@@ -39,6 +39,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 
 ### Power and wiring
 
+- The pack is 4S Li-ion: 16.8 V full, 14.8 V nominal. *Chris confirmed, 2026-11-02; the wiring diagram's LiFePO₄ label is wrong.*
 - Battery sense: a 100 kΩ / 20 kΩ divider into GPIO 8, so pack voltage is 6 × pin voltage. *Config and wiring doc.*
 - JBD SP04S010A BMS, common-port, switching the negative side. *Wiring diagram; the build isn't verified against it.*
 - Loose power wiring has twice caused faults that looked like firmware bugs (WiFi dropping, driver errors). Check the wiring before debugging code. *Owner diagnosis, 2026-06-24 and 2026-07-01.*
@@ -47,6 +48,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 
 - After recalibration, one 10 s balance trial held upright from an 11° start, ending at 0.02°. It used the old speed-from-tilt controller with Kp 1000, Ki 0, Kd 10, max 3,500 microsteps/s. *Log and owner confirmation, 2026-09-22.*
 - In the June–July trials, launching from the skirt usually overshot through upright to the opposite skirt; no stable launch was achieved. *Trial logs.*
+- Chris has seen the old firmware stand the robot up from its skirt. *Owner observation.*
 - Resting on the rear skirt reads about −7°, and skirt launches started at about ±9.4–10.2°. There's no contact switch. *Logged angles.*
 - After a cutoff, the robot can coast toward upright with the motors off, which looks like success. Judge trials only while the motors are on. *Trial log, July.*
 
@@ -56,7 +58,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 2. **Residual IMU drift** after recalibration is suspected, not established. A 60 s stationary check settles it.
 3. **Torque margin, missed steps and wheel slip** are unmeasured. With no encoders, speed is only estimated from the steps sent.
 4. **Wheel diameter, robot mass and centre-of-mass height** aren't recorded anywhere. The controller and the simulation need them, so they need measuring.
-5. **Battery chemistry.** One doc says 4S Li-ion (16.8 V full); the wiring diagram says 4S LiFePO₄ (14.6 V full). The low-battery thresholds depend on which it is.
+5. **Can the robot read the BMS directly?** That would give cell voltages, current and temperature rather than one voltage reading. The BMS was read with a phone app, so it likely has Bluetooth, and the ESP32-S3 has Bluetooth too. That route needs no wiring, if Bluetooth and WiFi can run together without hurting either. A wired link needs care: the BMS's UART port isn't isolated, and because this BMS switches the negative side, connecting its ground to the ESP32 could bypass its cut-off. Its isolated RS485 port is safer but needs a transceiver, which is a hardware change.
 6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
 7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
 8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
