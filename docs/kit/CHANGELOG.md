@@ -2,6 +2,10 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.6 (2026-11-02)
+
+- Added `process/02-design.md`: what the one-page design holds (approach, modules, modes, timing, how each "done" item will be shown, risks, choices to make, parameters, budgets, build and test) and how to write it. Why: the balance bot needs its design next. Two lessons from it shaped the file: resolve the brief's risks before the design depends on them, cheaply and in a way that can be rerun (for the robot, a simulation of the controller); and give every number a source, since the old firmware's tuned-around values had none.
+
 ## v0.5 (2026-11-02)
 
 - Added `process/01-brief.md`: one page with the goal, a checkable list of what "done" means, what's out of scope, constraints and risks. Why: the balance bot needs its brief next. The rule that a blocking constraint is decided by the owner, never worked around quietly, comes from the Critic review on the `critic-fixes` branch.
