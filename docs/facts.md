@@ -1,0 +1,63 @@
+# Facts
+
+What we know about the robot, and how we know it. Most of it was carried over from the frozen legacy project (tag `legacy-v1`): its config (`firmware/include/RobotConfig.h`), wiring docs (`firmware/docs/`) and test diary (`firmware/docs/balance-next-steps.md`). **Open questions** are things the old project believed but never established. The design or a spike resolves them; nothing gets built on them until then.
+
+## Measured
+
+### Controller and pins
+
+- Adafruit Feather ESP32-S3 with 2 MB PSRAM and 4 MB flash. *Board definition in the legacy PlatformIO setup.*
+- These pins come from the legacy config and match the wiring docs. The motors, drivers and IMU all worked on them.
+
+| Function | GPIO |
+|---|---|
+| Left STEP / DIR | 5 / 6 |
+| Right STEP / DIR | 9 / 10 |
+| Driver enable, both drivers, active low | 11 |
+| TMC2209 UART RX / TX (TX through 1 kΩ) | 17 / 18 |
+| IMU I2C SDA / SCL | 3 / 4 |
+| OLED SPI SCK / MOSI / DC / RST | 36 / 35 / 15 / 16 |
+| OLED chip select, left / right (only the left OLED is fitted) | 12 / 14 |
+| Battery sense (A5) | 8 |
+| Status LED | 13 |
+
+### IMU
+
+- Adafruit 4565 FeatherWing: LSM6DSOX accel and gyro at I2C `0x6A`, LIS3MDL magnetometer at `0x1C`. The old firmware ran I2C at 400 kHz and the IMU at 208 Hz, ±4 g, ±500 °/s. *Config and code; live readings logged.*
+- Upright, gravity reads on the IMU's Y axis (−9.76 m/s² in a logged sample), and tilt is rotation about X. *Code defaults, matched by logged readings.*
+- A stale saved gyro offset gave a false −3.2 °/s at rest and made the angle drift. Recalibrating fixed it. The old calibration never checked that the robot was still. *Live readings, 2026-09-22.*
+
+### Motors and drivers
+
+- Two NEMA 17 steppers, 200 full steps per revolution, mounted mirror-image. Two BIGTREETECH TMC2209 drivers on STEP/DIR share one single-wire UART at 115200 baud: left address 0, right address 1, set by MS1/MS2 at power-up. Both answer UART readbacks. *Config, wiring doc and readbacks.*
+- The config says the sense resistor is 0.11 Ω; the fitted part isn't confirmed. The old firmware set motor current over UART, 100 to 1200 mA RMS. *Config.*
+- A hardware timer with a 20 µs tick delivered the commanded step counts. Generating steps from the main loop fell short: 26–27 of about 35 steps per 10 ms at 3,500 microsteps/s. *Step-count telemetry, not checked against actual wheel motion.*
+- In the old firmware, a full driver-status read over UART interrupted stepping. *Code behaviour.*
+- Starting a move abruptly at 3,000 microsteps/s or more could stall a motor; a 0.1 s ramp up to 3,500 didn't. *Owner observation, repeated 10 times with the wheels unloaded.*
+- SpreadCycle recovered far better than StealthChop: the closest approach to upright was about 0.07° versus 4.65°, at 1200 mA and 4 microsteps. *Fixed-speed trial data.*
+- The right driver sometimes flags open load (`0x080`) at power-up. A power cycle usually clears it, and the datasheet warns of false alarms at standstill. Once, it ignored STEP entirely until a full power cycle; a reboot over WiFi doesn't cut driver power. *Driver readbacks and trial logs; root cause unknown.*
+
+### Power and wiring
+
+- Battery sense: a 100 kΩ / 20 kΩ divider into GPIO 8, so pack voltage is 6 × pin voltage. *Config and wiring doc.*
+- JBD SP04S010A BMS, common-port, switching the negative side. *Wiring diagram; the build isn't verified against it.*
+- Loose power wiring has twice caused faults that looked like firmware bugs (WiFi dropping, driver errors). Check the wiring before debugging code. *Owner diagnosis, 2026-06-24 and 2026-07-01.*
+
+### Behaviour
+
+- After recalibration, one 10 s balance trial held upright from an 11° start, ending at 0.02°. It used the old speed-from-tilt controller with Kp 1000, Ki 0, Kd 10, max 3,500 microsteps/s. *Log and owner confirmation, 2026-09-22.*
+- In the June–July trials, launching from the skirt usually overshot through upright to the opposite skirt; no stable launch was achieved. *Trial logs.*
+- Resting on the rear skirt reads about −7°, and skirt launches started at about ±9.4–10.2°. There's no contact switch. *Logged angles.*
+- After a cutoff, the robot can coast toward upright with the motors off, which looks like success. Judge trials only while the motors are on. *Trial log, July.*
+
+## Open questions
+
+1. **Why didn't the old firmware balance reliably?** Candidates: the controller structure, IMU calibration and drift, torque margin and missed steps, and the skirt acting like a spring. On the first: tilt set wheel *speed*, and a simulation suggests that balances only in a narrow band of gains, while tilt setting wheel *acceleration* balances across most. The design resolves the controller question first, in simulation, then on the bench.
+2. **Residual IMU drift** after recalibration is suspected, not established. A 60 s stationary check settles it.
+3. **Torque margin, missed steps and wheel slip** are unmeasured. With no encoders, speed is only estimated from the steps sent.
+4. **Wheel diameter, robot mass and centre-of-mass height** aren't recorded anywhere. The controller and the simulation need them, so they need measuring.
+5. **Battery chemistry.** One doc says 4S Li-ion (16.8 V full); the wiring diagram says 4S LiFePO₄ (14.6 V full). The low-battery thresholds depend on which it is.
+6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
+7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
+8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
+9. **Motor current:** one doc says a trim pot sets it; the others say UART.
