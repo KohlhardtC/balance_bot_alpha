@@ -38,6 +38,4 @@ Rewrite the robot's firmware so it balances reliably and can be driven from a we
 
 ## Risks
 
-It comes from the open questions in `docs/facts.md`, and the design must resolve it first.
-
-1. Why the old firmware never balanced reliably, including launches from the skirt that overshot to the other side: the controller's structure, IMU drift, motor torque margin, or the skirt.
+None. The last one was removed at Chris's request on 2026-11-02 (`docs/decisions.md`).

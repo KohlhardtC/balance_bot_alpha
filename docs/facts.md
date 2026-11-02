@@ -60,7 +60,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 
 ## Open questions
 
-1. **Why didn't the old firmware balance reliably?** Candidates: the controller structure, IMU calibration and drift, torque margin and missed steps, and the skirt acting like a spring. On the first: tilt set wheel *speed*, and a simulation suggests that balances only in a narrow band of gains, while tilt setting wheel *acceleration* balances across most. The design resolves the controller question first, in simulation, then on the bench.
+1. **Closed by Chris, 2026-11-02:** why the old firmware didn't balance reliably. In his view the main cause was code too complex to debug, so the rewrite answers it with small code built on proven libraries, not by finding the old cause (`docs/decisions.md`).
 2. **Residual IMU drift** after recalibration is suspected, not established. A 60 s stationary check settles it.
 3. **Torque margin, missed steps and wheel slip** are unmeasured. With no encoders, speed is only estimated from the steps sent.
 4. **Resolved:** wheel diameter, mass and centre-of-mass height were measured on 2026-11-02 (see Body and wheels).
