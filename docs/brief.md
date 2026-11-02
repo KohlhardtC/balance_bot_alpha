@@ -17,15 +17,15 @@ Rewrite the robot's firmware so it balances reliably and can be driven from a we
    - If it tips past the point of recovery, it cuts the motors.
    - It warns about a low battery, and stops before the battery is damaged.
 6. **It shows its status.** The web page shows the tilt angle, the battery voltage and what the robot is doing (balancing, driving, stopped).
-7. **It updates over WiFi.** New firmware installs without a cable, as with the old firmware.
-8. **It stays small.** The firmware should stay under about 1,500 lines, not counting tests. That's a target, not a hard limit, since we won't know until it's built. Chris can explain every module, and the balance logic has tests that run on a laptop.
+7. **Its eye is animated.** The eye display shows animations, at least the blinking the old firmware had, while the robot balances and drives, and drawing them never disturbs balancing.
+8. **It updates over WiFi.** New firmware installs without a cable, as with the old firmware.
+9. **It stays small.** The firmware should stay under about 1,500 lines, not counting tests. That's a target, not a hard limit, since we won't know until it's built. Chris can explain every module, and the balance logic has tests that run on a laptop.
 
 ## Out of scope for version 1
 
 - Voice (talking and listening). It needs new hardware.
 - Any hardware change: motors, encoders, boards or wiring.
 - Reading data straight from the BMS. Version 1 measures battery voltage with the existing divider. Reading the BMS over RS485 is a candidate for version 2 (`docs/facts.md`, open question 5).
-- Eye animations. Whether the display shows simple status, such as the IP address, is up to the design.
 - Driving on its own, such as following or avoiding obstacles.
 - Porting the old controller UI and tuning tools.
 

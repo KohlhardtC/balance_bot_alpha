@@ -63,3 +63,4 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
 8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
 9. **Motor current:** one doc says a trim pot sets it; the others say UART.
+10. **Drawing the eye while balancing.** The old firmware paused the eye whenever the motors were on, so its SPI drawing couldn't delay the control loop. How long a frame takes was never measured; by calculation, a full 128×128 frame at 8 MHz is about 33 ms.
