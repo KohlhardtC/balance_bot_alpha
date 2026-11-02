@@ -10,3 +10,11 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
 - **Voice (talk and listen) is out of scope.** Why: it needs new hardware, so it isn't being considered now.
 - **No old code carried over yet.** A candidate for the design to consider: the timer-driven step generator (`PulseStepper`), which is small, tested and doesn't depend on the old control approach.
 - **New network credentials.** The old firmware's WiFi and update passwords stay in the legacy project; the design picks new ones.
+
+## 2026-11-02
+
+- **The robot joins your WiFi, with its own hotspot only as a fallback.** At startup it tries the networks it knows, such as home WiFi and a phone hotspot. If none is in range, it starts its own hotspot, as the old firmware did. Laptop and phone stay on their usual network with internet, and reach the robot by name (for example `balancebot.local`) or IP address. Why: joining the robot's hotspot cut the owner's devices off from the internet. The design must also handle:
+  - WiFi passwords live in a secrets file that git ignores, never in the repo.
+  - WiFi carries only drive commands; balancing never depends on the network. If commands stop arriving for about half a second, the robot stops driving and balances in place.
+  - The ESP32-S3 is 2.4 GHz only, so home WiFi needs a 2.4 GHz band, and an iPhone hotspot needs "Maximize Compatibility" turned on.
+  - Some Android phones can't resolve `.local` names, so there needs to be another way to find the robot, such as showing its IP address on the eye display at startup or a fixed address from the router.
