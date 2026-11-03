@@ -385,6 +385,7 @@ Approved by Chris, 2026-11-02.
 ## Build and test
 
 - **Layout:** `lib/logic/` (no Arduino headers), `lib/Fusion/` (pinned copy), `src/` (hardware and tasks), `src/web/index.html` (embedded at build with `board_build.embed_txtfiles`), `test/` (laptop tests), `docs/diagrams/` (generated images).
+- **Prerequisite:** PlatformIO running on Python 3.10–3.14; the Arduino core 3 platform refuses older ones, including macOS's built-in Python. One way: `uv tool install --python 3.13 platformio`, then use `~/.local/bin/pio`.
 - **Build:** `pio run -e feather` · **Update over WiFi:** `pio run -e feather_ota -t upload`
 - **Test:** `pio test -e native`
 - **Diagram images:** `python3 tools/render_diagrams.py`, after any diagram change (needs Node)

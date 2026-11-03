@@ -27,11 +27,18 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 | Battery sense (A5) | 8 |
 | Status LED | 13 |
 
+### Platform
+
+- Arduino core 3.3.12 on ESP-IDF 5.5.5 (pioarduino platform 55.03.312-1) builds and runs every version 1 library together on the robot. The slice 0 spike's app was 597 KB of the 1,408 KB update slot, and the 2 MB of PSRAM is detected. *Slice 0 spike, 2026-11-03.*
+- Building needs PlatformIO running on Python 3.10–3.14, which the platform checks at startup. The copy that came with VS Code ran on macOS's Python 3.9 and failed. *Chris's Mac, 2026-11-03.*
+- FastAccelStepper 2.0.1 runs its own task, `StepperTask`, at priority 24, the highest there is. It isn't pinned to a core unless `engine.init()` is given one, and it wakes every 4 ms to refill the step queues. *Spike readback and the library's source, 2026-11-03.*
+
 ### IMU
 
 - Adafruit 4565 FeatherWing: LSM6DSOX accel and gyro at I2C `0x6A`, LIS3MDL magnetometer at `0x1C`. The old firmware ran I2C at 400 kHz and the IMU at 208 Hz, ±4 g, ±500 °/s. *Config and code; live readings logged.*
 - Upright, gravity reads on the IMU's Y axis (−9.76 m/s² in a logged sample), and tilt is rotation about X. *Code defaults, matched by logged readings.*
 - A stale saved gyro offset gave a false −3.2 °/s at rest and made the angle drift. Recalibrating fixed it. The old calibration never checked that the robot was still. *Live readings, 2026-09-22.*
+- On a stand, about 1.5° from vertical, it read 0.00, −9.81 and −0.26 m/s². The uncalibrated gyro read 0.25, −0.28 and −1.05 °/s at rest. Fusion assumes Z points up, so its output is off by 90° until the IMU's axes are remapped, which Fusion's `FusionRemap` does. *Slice 0 spike, 2026-11-03.*
 
 ### Motors and drivers
 
@@ -42,6 +49,9 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - Starting a move abruptly at 3,000 microsteps/s or more could stall a motor; a 0.1 s ramp up to 3,500 didn't. *Owner observation, repeated 10 times with the wheels unloaded.*
 - SpreadCycle recovered far better than StealthChop: the closest approach to upright was about 0.07° versus 4.65°, at 1200 mA and 4 microsteps. *Fixed-speed trial data.*
 - The right driver sometimes flags open load (`0x080`) at power-up. A power cycle usually clears it, and the datasheet warns of false alarms at standstill. Once, it ignored STEP entirely until a full power cycle; a reboot over WiFi doesn't cut driver power. *Driver readbacks and trial logs; root cause unknown.*
+- Over UART both drivers answer as TMC2209s (version 0x21) and read back the version 1 settings. GCONF reads 0x1C4: SpreadCycle, `pdn_disable`, `mstep_reg_select` and the multistep filter on, and `I_scale_analog` off, so the trim pot is ignored. Microsteps read 8, and current reads 1,160 mA for the 1,200 mA requested, the nearest step. No fault flags were set at that power-up (DRV_STATUS 0x800A0000). *Slice 0 spike, 2026-11-03.*
+- A driver's step counter (MSCNT) counts STEP pulses even while the driver is disabled: 8 microsteps moved it by 256 on both drivers, enabled or not. *Slice 0 spike, 2026-11-03.*
+- Under FastAccelStepper, each wheel turned one revolution forward and back at 800 steps/s, and its step count came back to 0. *Slice 0 spike, 2026-11-03.*
 
 ### Power and wiring
 
@@ -68,5 +78,5 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
 7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
 8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
-9. **Motor current:** one doc says a trim pot sets it; the others say UART.
+9. **Resolved:** the motor current is set over UART. `I_scale_analog` reads back off, so the drivers ignore the trim pot (slice 0, 2026-11-03).
 10. **Drawing the eye while balancing.** The old firmware paused the eye whenever the motors were on, so its SPI drawing couldn't delay the control loop. How long a frame takes was never measured; by calculation, a full 128×128 frame at 8 MHz is about 33 ms.
