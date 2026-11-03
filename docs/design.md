@@ -21,6 +21,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `Supervisor` | mode, stop reason, timers, battery average | The modes and stop reasons below, the 0.5 s drive-command timeout, the battery warning. | Own code: a five-mode state machine, too small and specific for a library | 120 |
 | `EyeAnimator` | blink timer | What the eye shows, from the time and the robot's status. | Own code: the old firmware's blink. Robot-eye libraries draw cartoon eyes, not your iris image. | 60 |
 | `Messages` | — | Commands from the page in, status out, as JSON. | **ArduinoJson** | 30 |
+| `Units` | — | Converts metres, m/s and m/s² to microsteps, for `Motors` alone. | Own code: one formula, 200 full steps × microsteps per wheel circumference | 20 |
 | *Hardware and tasks, in `src/`* | | | | |
 | `ControlTask` | the 200 Hz task, timing stats, status LED | One tick, as in the sequence diagram. Reads the battery every 20th tick (GPIO 8 is on ADC1, which WiFi doesn't use). Lights the LED while the motors are on. A watchdog stops the motors if a tick is 50 ms late. | FreeRTOS, esp_timer; the watchdog is own code (choice 3) | 120 |
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
@@ -31,7 +32,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
 | `EyeDisplay` | SPI bus, frame buffer | Draws the eye; shows the IP address at start. | **Adafruit SSD1351**, Adafruit GFX, which worked in `legacy-v1` | 70 |
 | `main.cpp`, `config.h` | pins, constants | Wires the modules together and starts the tasks. | Arduino core | 100 |
-| | | | **Total, estimated** | **~990** |
+| | | | **Total, estimated** | **~1,010** |
 
 **Balancing, on core 1:**
 
@@ -78,6 +79,9 @@ classDiagram
         +emergencyStop()
         +wheelSpeed() float
     }
+    class Units {
+        +toMicrosteps(float metres) float
+    }
     class Adafruit_LSM6DS {
         <<library>>
     }
@@ -105,6 +109,7 @@ classDiagram
     BalanceController --> QuickPID : speed PI, tilt PD
     Motors --> FastAccelStepper : steps
     Motors --> TMCStepper : driver setup
+    Motors --> Units : metres to microsteps
 ```
 
 </details>
@@ -375,7 +380,7 @@ Approved by Chris, 2026-11-02.
 
 | Signal | Limit |
 |---|---|
-| Firmware: C++, not counting tests, generated files or library copies | ~1,500 lines (brief); estimated ~990 |
+| Firmware: C++, not counting tests, generated files or library copies | ~1,500 lines (brief); estimated ~1,010 |
 | The page: HTML, CSS and JavaScript | ~250 lines, budgeted apart from the brief's 1,500 by choice |
 | Lines per file / per change | ~300 / ~150 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |

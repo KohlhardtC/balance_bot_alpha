@@ -11,7 +11,7 @@ Applies to every slice:
 | # | Slice | Status |
 |---|---|---|
 | 0 | Spike: the platform and libraries work together | done |
-| 1 | Walking skeleton: WiFi, a page, updates over WiFi | next |
+| 1 | Walking skeleton: WiFi, a page, updates over WiFi | current |
 | 2 | Motors under the control loop | next |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
