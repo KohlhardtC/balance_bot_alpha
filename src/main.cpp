@@ -12,11 +12,13 @@ void setup() {
   // Holds both drivers off first, then sets them up and self-tests them.
   const bool motorsOk = motors::begin();
   Serial.begin(115200);
-  Serial.printf("simple-balance-bot %s\n", cfg::kFirmwareVersion);
-  Serial.printf("Motor drivers' self-test: %s\n", motorsOk ? "passed" : "FAILED");
-
   network::begin();
   webui::begin();
+
+  // Printed after WiFi, seconds into boot: USB serial drops at a reset, and
+  // anything printed before the monitor reconnects is lost.
+  Serial.printf("simple-balance-bot %s\n", cfg::kFirmwareVersion);
+  Serial.printf("Motor drivers' self-test: %s\n", motorsOk ? "passed" : "FAILED");
 }
 
 // Empty on purpose: every task is started and pinned to a core explicitly
