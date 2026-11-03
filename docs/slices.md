@@ -12,7 +12,7 @@ Applies to every slice:
 |---|---|---|
 | 0 | Spike: the platform and libraries work together | done |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
-| 2 | Motors under the control loop | next |
+| 2 | Motors under the control loop | current |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
 | 5 | Holds its place and stands itself up | next |
@@ -39,7 +39,7 @@ Applies to every slice:
   1. Pass: built on Chris's Mac on pioarduino 55.03.312-1 (Arduino core 3.3.12, ESP-IDF 5.5.5). The app is 597 KB of 1,408 KB.
   2. Pass: flashed over USB and booted.
   3. Pass: the IMU read 0.00, −9.81 and −0.26 m/s², gravity on Y.
-  4. Pass: both drivers answered and read back 8 microsteps, SpreadCycle, the trim pot switched out, and 1,160 mA.
+  4. Pass: both drivers answered and read back 8 microsteps, SpreadCycle, current set over UART with the trim pots ignored, and 1,160 mA.
   5. Pass: both wheels turned one revolution and back, ending at position 0, and Chris saw each wheel turn once each way.
   6. Recorded in `docs/facts.md`: the step counter moves with the drivers disabled; FastAccelStepper's task runs at priority 24, unpinned; the app size.
 
@@ -82,7 +82,7 @@ Applies to every slice:
 ## 2. Motors under the control loop
 
 - **Goal:** both drivers are set up and self-tested over UART, and the 200 Hz control task turns each wheel at commanded speeds and accelerations. The watchdog stops the motors if the task stalls.
-- **Builds:** `Motors` (FastAccelStepper; TMCStepper at 1.2 A RMS over UART with the trim pot switched out, 8 microsteps with interpolation, SpreadCycle; self-test; emergency stop) and `ControlTask` (200 Hz on core 1 at priority 23, tick timing, watchdog). Also the first bench tests on the robot.
+- **Builds:** `Motors` (FastAccelStepper; TMCStepper with the current, 1.2 A RMS, set over UART so the drivers ignore their trim pots; 8 microsteps with interpolation, SpreadCycle; self-test; emergency stop) and `ControlTask` (200 Hz on core 1 at priority 23, tick timing, watchdog). Also the first bench tests on the robot.
 - **Acceptance test,** with the wheels off the floor:
   1. Both drivers answer, and their settings read back as written. The right driver's open-load flag at power-up doesn't fail the self-test; the datasheet warns it gives false alarms at standstill (`docs/facts.md`).
   2. The self-test passes on both drivers, and a laptop test shows it fails when a step counter doesn't move.

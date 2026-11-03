@@ -1,19 +1,19 @@
 // simple-balance-bot firmware, version 1 (docs/design.md).
-// Slice 1: joins WiFi, serves a placeholder page and installs updates over
-// WiFi, with the motor drivers held off.
+// Slice 2, change 1: sets up and self-tests the motor drivers with the
+// motors off, joins WiFi, serves a placeholder page and installs updates.
 #include <Arduino.h>
 
+#include "Motors.h"
 #include "RobotNetwork.h"
 #include "WebUi.h"
 #include "config.h"
 
 void setup() {
-  // Hold both drivers off first. Their enable pin is active low (docs/facts.md).
-  pinMode(cfg::kPinDriverEnable, OUTPUT);
-  digitalWrite(cfg::kPinDriverEnable, HIGH);
-
+  // Holds both drivers off first, then sets them up and self-tests them.
+  const bool motorsOk = motors::begin();
   Serial.begin(115200);
   Serial.printf("simple-balance-bot %s\n", cfg::kFirmwareVersion);
+  Serial.printf("Motor drivers' self-test: %s\n", motorsOk ? "passed" : "FAILED");
 
   network::begin();
   webui::begin();

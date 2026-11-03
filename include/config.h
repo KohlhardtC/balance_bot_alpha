@@ -13,11 +13,31 @@ constexpr const char* kHostname = "balancebot";    // balancebot.local
 constexpr const char* kHotspotSsid = "BalanceBot";  // the fallback hotspot
 constexpr uint32_t kWifiJoinTimeoutMs = 15000;      // then start the hotspot
 
-// Pins (docs/facts.md)
+// Pins (docs/facts.md). Arrays are {left, right}.
 constexpr int kPinDriverEnable = 11;  // both drivers; active low, so HIGH is off
+constexpr int kPinStep[2] = {5, 9};
+constexpr int kPinDir[2] = {6, 10};
+constexpr int kPinDriverUartRx = 17;
+constexpr int kPinDriverUartTx = 18;  // through 1 kΩ to the shared UART line
+
+// Drivers (docs/facts.md, docs/design.md "Parameters")
+constexpr uint32_t kDriverUartBaud = 115200;
+constexpr uint8_t kDriverAddress[2] = {0, 1};  // set by MS1/MS2 at power-up
+constexpr float kSenseResistorOhm = 0.11f;     // from the legacy config, unconfirmed
+constexpr uint16_t kMotorCurrentMa = 1200;     // RMS
+constexpr int kSelfTestMicrosteps = 8;         // sent with the drivers disabled
+// The motors are mounted mirror-image, so one wheel's DIR is reversed.
+// A guess until slice 2's check 4 (docs/facts.md, open question 7).
+constexpr bool kDirHighIsForward[2] = {true, false};
 
 // Wheels and motors (docs/facts.md, docs/design.md "Parameters")
 constexpr float kWheelDiameterM = 0.100f;  // measured by Chris
 constexpr int kMicrosteps = 8;
+constexpr float kWheelSpeedLimitMps = 0.6f;  // each wheel's cap
+constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
+
+// Control task (docs/design.md, Timing)
+constexpr uint32_t kControlPeriodUs = 5000;  // 200 Hz
+constexpr int kStepperTaskCore = 1;          // FastAccelStepper's own task
 
 }  // namespace cfg

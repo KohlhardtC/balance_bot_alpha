@@ -26,6 +26,7 @@ NOT_MODULES = {"main", "config", "secrets", "secrets.example"}  # wiring and set
 # that isn't here fails the check: add it to the diagram and to this map.
 LIBRARY_HEADERS = {
     "ESPAsyncWebServer.h": "ESPAsyncWebServer",
+    "FastAccelStepper.h": "FastAccelStepper", "TMCStepper.h": "TMCStepper",
     "ArduinoOTA.h": "ArduinoCore", "ESPmDNS.h": "ArduinoCore",
     "WiFi.h": "ArduinoCore", "WiFiMulti.h": "ArduinoCore",
 }

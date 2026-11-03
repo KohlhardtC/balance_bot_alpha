@@ -82,6 +82,9 @@ classDiagram
     class Units {
         +toMicrosteps(float metres) float
     }
+    class DriverCheck {
+        +passed(Readback r) bool
+    }
     class Adafruit_LSM6DS {
         <<library>>
     }
@@ -110,6 +113,7 @@ classDiagram
     Motors --> FastAccelStepper : steps
     Motors --> TMCStepper : driver setup
     Motors --> Units : metres to microsteps
+    Motors --> DriverCheck : self-test verdict
 ```
 
 </details>
@@ -372,7 +376,7 @@ Approved by Chris, 2026-11-02.
 | IMU fault | no new sample for 3 ticks (15 ms) | Starting guess |
 | Battery warning, stop | 14.0 V, 13.2 V | Starting guesses at 3.5 and 3.3 V a cell for the 4S Li-ion pack, averaged over 5 s; the old firmware warned at 13.6 V |
 | *Motors (3)* | | |
-| Microsteps, current, chopper mode | 8 with interpolation, 1.2 A RMS, SpreadCycle | The old firmware's values; SpreadCycle measured better (`docs/facts.md`). The current is set over UART with the trim pot switched out (`I_scale_analog` off, `pdn_disable` and `mstep_reg_select` on); the real current also depends on the 0.11 Ω sense resistor, which isn't confirmed. |
+| Microsteps, current, chopper mode | 8 with interpolation, 1.2 A RMS, SpreadCycle | The old firmware's values; SpreadCycle measured better (`docs/facts.md`). The current is set over UART, so the drivers ignore their trim pots (`I_scale_analog` off, `pdn_disable` and `mstep_reg_select` on); the real current also depends on the 0.11 Ω sense resistor, which isn't confirmed. |
 | *Measured once (1)* | | |
 | Battery scale | — | A meter reading; fixes the 0.35 V error (open question 6) |
 

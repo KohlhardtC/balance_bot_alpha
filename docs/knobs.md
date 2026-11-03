@@ -9,6 +9,22 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kHotspotSsid` | `BalanceBot`, the fallback hotspot's name (slice 1 plan) |
 | `kWifiJoinTimeoutMs` | 15 s of trying known WiFi before the hotspot starts (slice 1 plan) |
 | `kPinDriverEnable` | GPIO 11, both drivers' enable pin (`docs/facts.md`) |
+| `kPinStep` | GPIO 5 and 9, left and right STEP (`docs/facts.md`) |
+| `kPinDir` | GPIO 6 and 10, left and right DIR (`docs/facts.md`) |
+| `kPinDriverUartRx` | GPIO 17, the drivers' shared UART (`docs/facts.md`) |
+| `kPinDriverUartTx` | GPIO 18, through 1 kΩ (`docs/facts.md`) |
+| `kDriverUartBaud` | 115200, as the drivers were read in slice 0 (`docs/facts.md`) |
+| `kDriverAddress` | 0 left, 1 right, set by MS1/MS2 (`docs/facts.md`) |
+| `kSenseResistorOhm` | 0.11 Ω from the legacy config, unconfirmed (`docs/facts.md`) |
+| `kMotorCurrentMa` | 1,200 mA RMS (design, Parameters) |
+| `kSelfTestMicrosteps` | 8 microsteps sent in the self-test, as slice 0 did (slice 2 plan) |
+| `kDirHighIsForward` | Each wheel's DIR level for forward; mirror-mounted, so one is reversed. Settled by slice 2's check 4 (slice 2 plan) |
+| `kGconf` | The drivers' GCONF: SpreadCycle, current from UART, trim pot ignored (design, Parameters; read back in slice 0) |
+| `kTmc2209Version` | 0x21, what a TMC2209 reports; a fixed fact, not a setting |
+| `kWheelSpeedLimitMps` | 0.6 m/s per wheel (design, Parameters) |
+| `kAccelLimitMps2` | 4 m/s², FastAccelStepper's ramp (design, Parameters) |
+| `kControlPeriodUs` | 5,000 µs, the 200 Hz control tick (design, Timing) |
+| `kStepperTaskCore` | Core 1 for FastAccelStepper's task (slice 2 plan; check 6 confirms) |
 | `kWheelDiameterM` | 100 mm, measured (`docs/facts.md`) |
 | `kMicrosteps` | 8 (design, Parameters) |
 | `kPi` | Used by `Units`; a fixed fact, not a setting |
