@@ -4,7 +4,7 @@ A reusable process for building software with AI coding agents, so the result st
 
 "Vibe coding" here means building software mostly by directing an AI agent in plain language. The kit doesn't try to slow that down. It adds the few checkpoints that keep a project from turning into code nobody understands.
 
-**Status:** v0.8. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
+**Status:** v0.9. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
 
 ## Why this exists
 
@@ -80,7 +80,7 @@ The aliases follow new model releases, so the table rarely needs updating. When 
 
 ### Every change
 
-4. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+4. **MUST** keep each change small enough to review: about 250 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
 5. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
 6. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
 7. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*
@@ -115,7 +115,7 @@ Cruft shows up in the numbers before it shows up as bugs. Each project sets its 
 | Signal | Example limit |
 |---|---|
 | Lines per file | ~400 |
-| Lines per change | ~150 |
+| Lines per change | ~250 |
 | Tunable parameters per subsystem | ~10 |
 | Work since last commit | One working step |
 
@@ -148,7 +148,7 @@ Each file gets written when a real project needs it, then refined from how it we
 
 | File | Covers | Status |
 |---|---|---|
-| `README.md` | Overview, models, rules, budgets, installing the kit | v0.8 |
+| `README.md` | Overview, models, rules, budgets, installing the kit | v0.9 |
 | `process/00-existing-code.md` | Starting from a messy codebase: snapshot it; sort what carries over into measured facts, decisions and open questions | v0.3 |
 | `process/01-brief.md` | Writing the brief: goal, what "done" means, out of scope, constraints, risks | v0.5 |
 | `process/02-design.md` | The one-page design and its UML diagrams: modules and what they're built on, modes, timing, how the brief is met, choices, budgets | v0.7 |
@@ -160,7 +160,7 @@ Each file gets written when a real project needs it, then refined from how it we
 | `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.7 |
 | `templates/CLAUDE.template.md` | One line so Claude Code loads `AGENTS.md` | v0.2 |
 | `templates/` (more) | Brief, design, slices, decisions | Planned |
-| `CHANGELOG.md` | Kit versions and why each one changed | v0.8 |
+| `CHANGELOG.md` | Kit versions and why each one changed | v0.9 |
 
 ## Improving the kit
 

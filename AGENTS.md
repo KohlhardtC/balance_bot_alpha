@@ -2,7 +2,7 @@
 
 <!-- Instructions for AI coding agents, loaded at the start of every session. Made from ck-vibe-code-kit's templates/AGENTS.template.md. Keep this file under 200 lines; project detail belongs in docs/. -->
 
-This project follows **ck-vibe-code-kit v0.8** (commit `7252723`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
+This project follows **ck-vibe-code-kit v0.9** (commit `7d4308d`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
 
 ## Project
 
@@ -56,7 +56,7 @@ The owner can waive a MUST rule for one specific case by saying so explicitly. R
 
 ### Every change
 
-4. **MUST** keep each change small enough to review: about 150 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
+4. **MUST** keep each change small enough to review: about 250 lines, not counting tests or generated files. Split anything bigger, or get approval first. *Prevents: changes nobody actually reads.*
 5. **MUST** end each change with what changed, why, how it was tested, and what the owner should look at closely. *Prevents: rubber-stamp reviews.*
 6. **MUST** commit after every working step, with a message that says why. *Prevents: months of work with no history and no way back.*
 7. **MUST** ask before adding a mode, flag, tunable parameter or dependency, with a one-line justification. *Prevents: 40 tuning knobs.*

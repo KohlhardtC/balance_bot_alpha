@@ -2,6 +2,10 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.9 (2026-11-03)
+
+- Raised the per-change line budget (rule 4 and the example budgets) from about 150 lines to about 250, still not counting tests or generated files. Why: on the balance bot, the owner found 150 too low. The first change of its motor slice, one driver module with its self-test and the pure logic it uses, came to about 215 lines with comments, and splitting it further would have made pieces that can't be reviewed or tested on their own.
+
 ## v0.8 (2026-11-02)
 
 - Added `process/03-slices.md`: cutting the approved design into thin, ordered slices, each with an acceptance test the owner can run and judge, a coverage table for the brief's "done" items, and statuses a fresh session can find. Why: the balance bot needs its slice plan next. Its old firmware grew without slice boundaries or acceptance tests, so "done" was never defined. Its design names assumptions to check first, which ordering by doubt puts up front. And its owner wants proof on the real robot rather than in a model, so a simulation never counts as an acceptance test.

@@ -386,7 +386,7 @@ Approved by Chris, 2026-11-02.
 |---|---|
 | Firmware: C++, not counting tests, generated files or library copies | ~1,500 lines (brief); estimated ~1,010 |
 | The page: HTML, CSS and JavaScript | ~250 lines, budgeted apart from the brief's 1,500 by choice |
-| Lines per file / per change | ~300 / ~150 |
+| Lines per file / per change | ~300 / ~250 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |
 | Control tick | work under 1 ms; worst period under 5.5 ms, shown on the page |
 | Flash / RAM | app under 1,408 KB / eye frame 32 KB and recorder 64 KB in internal RAM |
