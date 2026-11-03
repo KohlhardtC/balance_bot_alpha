@@ -33,6 +33,12 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - Building needs PlatformIO running on Python 3.10–3.14, which the platform checks at startup. The copy that came with VS Code ran on macOS's Python 3.9 and failed. *Chris's Mac, 2026-11-03.*
 - FastAccelStepper 2.0.1 runs its own task, `StepperTask`, at priority 24, the highest there is. It isn't pinned to a core unless `engine.init()` is given one, and it wakes every 4 ms to refill the step queues. *Spike readback and the library's source, 2026-11-03.*
 
+### Network and tools
+
+- The robot joins a known network only if it shows up in a scan during the 15 s after start; it doesn't retry once it has fallen back to its hotspot. With the core's debug log on (`PLATFORMIO_BUILD_FLAGS="-DCORE_DEBUG_LEVEL=4"`, a full rebuild, never committed), `WiFiMulti` lists every network each scan finds. *Slice 1, 2026-11-03.*
+- An iPhone hotspot is visible to the robot only with the phone's WiFi on but not joined to a network, and "Maximize Compatibility" on. With the phone's WiFi off, the robot's scans never saw it, though Chris's Mac still could. *Slice 1, 2026-11-03.*
+- The Claude desktop app needs macOS's Local Network permission (System Settings → Privacy & Security → Local Network) for its browser pane to reach the robot; without it, public sites load but the robot's IP and `balancebot.local` don't. *Slice 1, 2026-11-03.*
+
 ### IMU
 
 - Adafruit 4565 FeatherWing: LSM6DSOX accel and gyro at I2C `0x6A`, LIS3MDL magnetometer at `0x1C`. The old firmware ran I2C at 400 kHz and the IMU at 208 Hz, ±4 g, ±500 °/s. *Config and code; live readings logged.*

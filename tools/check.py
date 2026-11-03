@@ -34,6 +34,12 @@ IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h
 errors, notes = [], []
 
 
+def source_files(dirs, suffixes=(".h", ".hpp", ".c", ".cpp")):
+    """C++ files under dirs, skipping hidden files such as editor swap files."""
+    return sorted(p for d in dirs for p in d.rglob("*")
+                  if p.suffix in suffixes and not p.name.startswith("."))
+
+
 def strip_comments(text):
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
@@ -101,7 +107,7 @@ def check_design():
     classes, arrows = read_diagrams()
     by_lower = {name.lower(): name for name in classes}
     modules = {}  # header stem -> design class name
-    for header in sorted(p for d in CODE_DIRS[:2] for p in d.rglob("*.h")):
+    for header in source_files(CODE_DIRS[:2], (".h", ".hpp")):
         if header.stem in NOT_MODULES:
             continue
         rel = header.relative_to(ROOT)
@@ -121,7 +127,7 @@ def check_design():
     if unbuilt:
         notes.append("in the design, not built yet: " + ", ".join(unbuilt))
     stems = {stem + ".h": name for stem, name in modules.items()}
-    for path in sorted(p for d in CODE_DIRS[:2] for p in d.rglob("*.[ch]*")):
+    for path in source_files(CODE_DIRS[:2]):
         user = modules.get(path.stem)
         if not user:
             continue
@@ -143,7 +149,7 @@ def check_design():
 def knobs_in_code():
     """Named constants (kName), enum values, #if lines, #defines and -D flags."""
     found = {}
-    for path in sorted(p for d in CODE_DIRS for p in d.rglob("*.[ch]*")):
+    for path in source_files(CODE_DIRS):
         if path.stem.startswith("secrets"):
             continue
         rel, text = path.relative_to(ROOT), path.read_text(encoding="utf-8")

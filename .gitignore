@@ -1,3 +1,8 @@
 .DS_Store
 .pio/
-include/secrets.h
+# Passwords, and any copy an editor or tool makes of that file (swap, backup)
+include/*secrets.h*
+# Editor swap and backup files
+*.swp
+*.swo
+*~
