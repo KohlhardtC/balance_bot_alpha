@@ -32,3 +32,5 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
 ## 2026-11-03
 
 - **The version 1 slice plan is approved** (`docs/slices.md`): a spike on Arduino core 3 and the libraries first, then eight slices. It adds one thing to the design: bench checks that move the motors run as Unity tests on the robot (`pio test -e feather`), so no test code ends up in the firmware; slice 2 adds the command to `docs/design.md` and `AGENTS.md`. Why: Chris approved the plan without changes.
+- **Slice 0 is done** (Chris signed off). Version 1 stays on Arduino core 3.3.12 (pioarduino 55.03.312-1), with the library versions listed in `docs/slices.md`. None of the spike's code is used: the branch `spike/platform` is deleted, and the tag `slice-0-spike` keeps its commit. Why: all five checks passed, and the spike was throwaway by plan.
+- **The Stand up self-test runs with the motors disabled** (a design change, with Chris's OK). Each driver's step counter must still move when sent a few microsteps, but the wheels no longer twitch. Why: slice 0 showed the counter counts while a driver is disabled.

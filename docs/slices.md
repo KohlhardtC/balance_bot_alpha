@@ -10,7 +10,7 @@ Applies to every slice:
 
 | # | Slice | Status |
 |---|---|---|
-| 0 | Spike: the platform and libraries work together | passed; awaiting Chris's sign-off |
+| 0 | Spike: the platform and libraries work together | done |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | next |
 | 2 | Motors under the control loop | next |
 | 3 | Live status on the page | next |
@@ -35,13 +35,15 @@ Applies to every slice:
 - **Needs from Chris:** the robot on a stand with its wheels off the floor, the USB cable, motor power on, and an OK to flash and to turn the wheels.
 - **Size:** about 100 lines, thrown away; 1 change.
 - **Not in this slice:** anything kept.
-- **Results, 2026-11-03** (commit `a6a4357` on `spike/platform`):
+- **Results, 2026-11-03** (commit `a6a4357`, tag `slice-0-spike`), signed off by Chris the same day:
   1. Pass: built on Chris's Mac on pioarduino 55.03.312-1 (Arduino core 3.3.12, ESP-IDF 5.5.5). The app is 597 KB of 1,408 KB.
   2. Pass: flashed over USB and booted.
   3. Pass: the IMU read 0.00, −9.81 and −0.26 m/s², gravity on Y.
   4. Pass: both drivers answered and read back 8 microsteps, SpreadCycle, the trim pot switched out, and 1,160 mA.
-  5. Pass on the step counts: both wheels turned one revolution and back, ending at position 0. Chris to confirm he saw each wheel turn once each way.
+  5. Pass: both wheels turned one revolution and back, ending at position 0, and Chris saw each wheel turn once each way.
   6. Recorded in `docs/facts.md`: the step counter moves with the drivers disabled; FastAccelStepper's task runs at priority 24, unpinned; the app size.
+
+  None of the spike's code is used. Its branch is deleted, and the tag keeps the commit.
 
   Libraries as built, which slices 1–8 use: FastAccelStepper 2.0.1, TMCStepper 0.7.3, QuickPID 3.1.9, Adafruit LSM6DS 4.7.4, Adafruit SSD1351 1.3.3, Adafruit GFX 1.13.0, Adafruit BusIO 1.17.4, Adafruit Unified Sensor 1.1.15, ArduinoJson 7.4.3, AsyncTCP 3.5.0, ESPAsyncWebServer 3.12.1, and x-io Fusion v1.3.3.
 
