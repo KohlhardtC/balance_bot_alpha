@@ -1,0 +1,161 @@
+# Slices: simple-balance-bot, version 1
+
+Status: draft for Chris's approval, 2026-11-02. Written to `docs/kit/process/03-slices.md`, from `docs/brief.md` and `docs/design.md`. A fresh session works on the first slice that isn't done, and marks it current when it starts.
+
+Applies to every slice:
+
+- **Review before done.** Each slice ends with the end-of-slice review: the code matches the design and its budgets, nothing unused is left, and Chris can explain each module the slice added.
+- **Chris's OK to flash.** Every slice flashes firmware, which needs Chris's OK (`AGENTS.md`). Slices that turn the motors need him there.
+- **Motor checks run as tests on the robot.** Bench checks that move the motors are written as Unity tests run on the robot (`pio test -e feather`), so no test code ends up in the firmware. That's an addition to the design's test commands; approving this plan approves it, and slice 2 adds the command to `docs/design.md` and `AGENTS.md`.
+
+| # | Slice | Status |
+|---|---|---|
+| 0 | Spike: the platform and libraries work together | next |
+| 1 | Walking skeleton: WiFi, a page, updates over WiFi | next |
+| 2 | Motors under the control loop | next |
+| 3 | Live status on the page | next |
+| 4 | Balances when let go | next |
+| 5 | Holds its place and stands itself up | next |
+| 6 | Drives from the page | next |
+| 7 | The eye | next |
+| 8 | Version 1 sign-off | next |
+
+## 0. Spike: the platform and libraries work together
+
+- **Goal:** confirm that Arduino core 3 and every version 1 library build and run together on the robot, before anything is built on them. If they don't, the design's fallback (core 2.0.17 and `PulseStepper`) would change the plan.
+- **Builds:** a throwaway program on the branch `spike/platform`. It includes every library the design names, reads the IMU once, reads both drivers over UART, and turns each wheel slowly. The branch stays until Chris decides what to do with it (rule 11).
+- **Acceptance test:**
+  1. It builds for the Feather on the pinned pioarduino release, and the app is under 1,408 KB.
+  2. It flashes over USB and boots.
+  3. The IMU answers, reading gravity (about 9.8 m/s²) on its Y axis with the robot upright (`docs/facts.md`).
+  4. Both TMC2209s answer over UART, and the settings read back as written.
+  5. Each wheel turns one revolution forward and back under FastAccelStepper.
+  6. Recorded for the next slices: whether a driver's step counter (`MSCNT`) moves with the driver disabled, which core and priority FastAccelStepper's own task runs at, and the app size.
+  If 1–5 pass, slices 1–8 go ahead on core 3. If not, work stops and Chris chooses between fixing it and the fallback, recorded in `docs/decisions.md`.
+- **Needs from Chris:** the robot on a stand with its wheels off the floor, the USB cable, motor power on, and an OK to flash and to turn the wheels.
+- **Size:** about 100 lines, thrown away; 1 change.
+- **Not in this slice:** anything kept.
+
+## 1. Walking skeleton: WiFi, a page, updates over WiFi
+
+- **Goal:** the robot runs the new firmware, joins your home WiFi or starts its own hotspot, shows a placeholder page at `balancebot.local`, and installs new firmware over WiFi.
+- **Builds:**
+  - `platformio.ini`, with the platform and this slice's library versions pinned, and `feather`, `feather_ota` and `native` environments.
+  - `config.h`, `secrets.example.h` and a git-ignored `secrets.h`.
+  - `main.cpp`, with `loop()` empty and the motor enable pin held off.
+  - `Network` (`WiFiMulti`, hotspot fallback, `ESPmDNS`, `ArduinoOTA`).
+  - A first cut of `WebUi` (ESPAsyncWebServer) serving a placeholder page that shows the firmware version.
+  - The laptop test setup, with a first test.
+- **Acceptance test:**
+  1. `pio run -e feather` builds, and the app is under 1,408 KB.
+  2. `pio test -e native` passes. The first test converts wheel speed to microsteps at 8 microsteps for 100 mm wheels.
+  3. After a USB flash, the robot joins home WiFi, and both `balancebot.local` and its IP address open the page from your laptop, which keeps its internet.
+  4. With home WiFi unavailable, the robot starts its BalanceBot hotspot within 30 s, and a phone on the hotspot opens the page at 192.168.4.1.
+  5. A version bump installs over WiFi with `pio run -e feather_ota -t upload`, and the page shows the new version.
+  6. `secrets.h` doesn't appear in `git status`, and the wheels turn freely by hand because the drivers are held off.
+- **Needs from Chris:** the USB cable for the first flash; your WiFi names and passwords typed into `secrets.h` (a 2.4 GHz home network, and "Maximize Compatibility" on for an iPhone hotspot); an OK to flash.
+- **Size:** about 160 lines of C++ and 20 of page; 2 changes.
+- **Not in this slice:** motors, the IMU, the eye, live status, and refusing updates while balancing (slice 4).
+
+## 2. Motors under the control loop
+
+- **Goal:** both drivers are set up and self-tested over UART, and the 200 Hz control task turns each wheel at commanded speeds and accelerations. The watchdog stops the motors if the task stalls.
+- **Builds:** `Motors` (FastAccelStepper; TMCStepper at 1.2 A RMS over UART with the trim pot switched out, 8 microsteps with interpolation, SpreadCycle; self-test; emergency stop) and `ControlTask` (200 Hz on core 1 at priority 23, tick timing, watchdog). Also the first bench tests on the robot.
+- **Acceptance test,** with the wheels off the floor:
+  1. Both drivers answer, and their settings read back as written. The right driver's open-load flag at power-up doesn't fail the self-test; the datasheet warns it gives false alarms at standstill (`docs/facts.md`).
+  2. The self-test passes on both drivers, and a laptop test shows it fails when a step counter doesn't move.
+  3. Each wheel ramps to 0.6 m/s at 4 m/s² and back, forward and in reverse, 10 times, and returns to a chalk mark, so no steps were skipped.
+  4. A positive speed turns both wheels forward (`docs/facts.md`, open question 7).
+  5. With the control task held up on purpose, the motors stop within 60 ms.
+  6. Over 5 minutes of running, the worst tick period stays under 5.5 ms.
+- **Needs from Chris:** the robot on a stand with its wheels off the floor, motor power, chalk, and an OK to flash and run the motors.
+- **Size:** about 180 lines; 2 changes.
+- **Not in this slice:** the IMU and balancing.
+
+## 3. Live status on the page
+
+- **Goal:** the page shows the robot's tilt, battery voltage and control-loop timing live, and downloads the last 10 s as a CSV recording.
+- **Builds:** `Imu` (Adafruit LSM6DS at 416 Hz, short Wire timeout), `TiltEstimator` (Fusion, with the startup calibration once the robot is still), `StatusBox`, `Recorder`, status messages over a WebSocket, and the battery reading with its scale constant.
+- **Acceptance test:**
+  1. Laptop tests: `TiltEstimator`'s axes and signs, using steady readings at known angles, and the status message format.
+  2. Sitting still for 60 s, the tilt reading changes by less than 0.2°, and the gyro rate averages within 0.2 °/s of zero (open question 2).
+  3. Leaning forward reads as positive tilt. Resting on each skirt reads that skirt's angle, and both angles go in `docs/facts.md` (open question 7).
+  4. After the scale constant is set from a meter reading, the page's battery voltage stays within 0.1 V of the meter (open question 6).
+  5. Status updates 10 times a second. A recording downloads with 10 s of rows at 200 Hz. The worst tick period stays under 5.5 ms with the page open.
+- **Needs from Chris:** a multimeter, a minute with the robot sitting still, and an OK to flash.
+- **Size:** about 230 lines of C++ and 80 of page; 3 changes.
+
+## 4. Balances when let go
+
+- **Goal:** held upright and let go, the robot balances on the tilt loop alone for at least 10 s. Stop and the safety stops cut the motors, and updates are refused while it balances.
+- **Builds:** `Supervisor` (modes, stop reasons, battery warning and stop), `BalanceController` (both QuickPID loops, with the speed loop's gains at zero), `Events`, Stand up and Stop buttons, live gains, the mode on the page, and updates answered only while resting or in a fault.
+- **Acceptance test:**
+  1. Laptop tests cover every mode change and stop reason in the design: Stop, tilt past 25°, not upright for 3 s, 0.5 s at the speed cap, battery below 13.2 V for 5 s, IMU fault, and the watchdog. They also cover the 14.0 V battery warning and the loops' signs and limits: leaning forward gives forward acceleration, and the outputs stop at ±4 m/s² and ±5°. One-shot commands aren't lost.
+  2. Held upright on a hard floor and let go, it balances for at least 10 s. It may drift, so be ready to catch it.
+  3. Stop cuts the motors, and so does tipping it past 25° by hand. Held tilted with its wheels in the air, it stops 0.5 s after hitting the speed cap.
+  4. An upload sent while it's balancing gets no answer; one sent while it's resting installs.
+  5. The page shows the mode and the stop reason. The tilt loop's tuned gains are committed, with a line in `docs/decisions.md`.
+- **Needs from Chris:** hard floor space, a hand ready to catch it, and an OK to run the motors.
+- **Size:** about 220 lines of C++ and 60 of page; 3 changes.
+
+## 5. Holds its place and stands itself up
+
+- **Goal:** with the speed loop tuned, it stands up from either skirt and balances in place, meeting brief items 1 and 2.
+- **Builds:** the speed loop's gains, tuned at the bench, and standing up from the skirt. No new modules.
+- **Acceptance test:**
+  1. Held upright and let go on a hard floor, and again on carpet, it stands on its own for 60 s and recovers from a light push.
+  2. From resting on each skirt, Stand up brings it upright and balancing in all 10 tries.
+  3. The tuned speed-loop gains are committed, with a line in `docs/decisions.md`.
+- **Needs from Chris:** a hard floor and carpet, and an OK to run the motors.
+- **Size:** under 50 lines; 1 change.
+
+## 6. Drives from the page
+
+- **Goal:** hold-to-drive buttons on the page drive the robot forward and back and turn it in place, and it stops when the commands stop.
+- **Builds:** `DriveBox`, drive commands in `Messages` and `WebUi`, the hold-to-drive buttons, the target-speed ramp, turning, the 0.5 s drive-command timeout, and "driving" in the status.
+- **Acceptance test:**
+  1. Laptop tests: the ramp and limits (0.3 m/s, 0.5 m/s², ±0.15 m/s per wheel); a command older than 0.5 s counts as zero; Stand up and Stop aren't lost among drive commands.
+  2. From a phone and from a laptop, it goes forward and back, turns in place and stops, while balancing.
+  3. While it drives, the phone stays on home WiFi and loads another website.
+  4. Closing the page mid-drive, it stops driving within about half a second and balances in place.
+  5. The page shows "driving" while it drives.
+- **Needs from Chris:** a phone and a laptop on home WiFi, floor space, and an OK to run the motors.
+- **Size:** about 55 lines of C++ and 70 of page; 1 or 2 changes.
+
+## 7. The eye
+
+- **Goal:** the eye shows the iris and blinks while the robot balances and drives, shows the IP address at start, and never disturbs balancing.
+- **Builds:** `EyeDisplay` (Adafruit SSD1351 and GFX, on core 0 at the lowest priority), `EyeAnimator`, and the iris image from `legacy-v1`.
+- **Acceptance test:**
+  1. Laptop tests: blink timing, every 5–10 s, closing, holding and opening as the old firmware did.
+  2. At start the eye shows the IP address, then the iris.
+  3. Over 5 minutes of balancing and driving with the page open, the eye blinks and the worst tick period stays under 5.5 ms.
+  4. The time to draw a frame at 8 MHz is measured and recorded (open question 10).
+- **Needs from Chris:** an OK to run the motors.
+- **Size:** about 130 lines, plus the generated image header; 1 or 2 changes.
+
+## 8. Version 1 sign-off
+
+- **Goal:** every brief item passes on the final build, and the code meets its budgets.
+- **Builds:** nothing new; anything unused is removed.
+- **Acceptance test:**
+  1. All nine "done" items pass again, in one session, on the final build.
+  2. The firmware is under 1,500 lines of C++, not counting tests, generated files or library copies. No file is over 300 lines, and the page is under 250.
+  3. Chris can explain every module.
+  4. The final build is tagged `v1.0` locally.
+- **Needs from Chris:** about an hour for the run-through.
+- **Size:** removals only.
+
+## Coverage
+
+| Done item in the brief | Shown by |
+|---|---|
+| 1. Balances 60 s, recovers from a push | Slice 5 |
+| 2. Stands itself up | Slice 5 |
+| 3. Drives from a web page | Slice 6 |
+| 4. Devices keep their internet | Slice 6, first checked in slice 1 |
+| 5. Fails safe | Slice 4 (tip cut-off, battery) and slice 6 (commands stop) |
+| 6. Shows its status | Slice 3 (tilt, battery), slice 4 (mode) and slice 6 (driving) |
+| 7. Animated eye, balance undisturbed | Slice 7 |
+| 8. Updates over WiFi | Slice 1 (installs) and slice 4 (refused while balancing) |
+| 9. Stays small | Every slice's review, and slice 8 for the whole version |
