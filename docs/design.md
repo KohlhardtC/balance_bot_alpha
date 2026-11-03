@@ -1,6 +1,6 @@
 # Design: simple-balance-bot, version 1
 
-Status: second draft, with the fresh-eyes review's fixes, 2026-11-02. Click any diagram to open it full size.
+Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added the same day (`docs/decisions.md`). Changes from here on need his OK and a line in `docs/decisions.md`. Click any diagram to open it full size.
 
 ## Approach
 

@@ -10,8 +10,8 @@ This project follows **ck-vibe-code-kit v0.7** (commit `a38915b`). A pinned copy
 - **Owner:** Chris, who approves the design, the slice plan and every change.
 - **Docs:** `docs/brief.md`, `docs/design.md`, `docs/slices.md`, `docs/decisions.md`, `docs/facts.md`
 - **Legacy reference:** `~/Documents/Claude/Projects/2 wheel robot project`, frozen at tag `legacy-v1`. Read it to look things up; never copy its code without a decision in `docs/decisions.md`.
-- **Build:** not set yet; the design decides
-- **Test:** not set yet; the design decides
+- **Build:** `pio run -e feather`, set up in the first slice
+- **Test:** `pio test -e native`, set up in the first slice
 
 ## Never without the owner's explicit OK
 
