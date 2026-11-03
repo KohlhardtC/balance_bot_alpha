@@ -1,6 +1,6 @@
 # Slices: simple-balance-bot, version 1
 
-Status: draft for Chris's approval, 2026-11-02. Written to `docs/kit/process/03-slices.md`, from `docs/brief.md` and `docs/design.md`. A fresh session works on the first slice that isn't done, and marks it current when it starts.
+Status: approved by Chris, 2026-11-03. Changes need his OK and a line in `docs/decisions.md`. Written to `docs/kit/process/03-slices.md`, from `docs/brief.md` and `docs/design.md`. A fresh session works on the first slice that isn't done, and marks it current when it starts.
 
 Applies to every slice:
 
@@ -10,7 +10,7 @@ Applies to every slice:
 
 | # | Slice | Status |
 |---|---|---|
-| 0 | Spike: the platform and libraries work together | next |
+| 0 | Spike: the platform and libraries work together | current |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | next |
 | 2 | Motors under the control loop | next |
 | 3 | Live status on the page | next |
