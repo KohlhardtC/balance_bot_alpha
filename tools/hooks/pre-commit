@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the design and knob checks before every commit (tools/check.py).
+# Turned on once per clone with: git config core.hooksPath tools/hooks
+exec python3 tools/check.py

@@ -29,9 +29,15 @@ This project follows **ck-vibe-code-kit v0.8** (commit `7252723`). A pinned copy
 
 ## After every change
 
-1. When the step works and its tests pass, commit it with a message that says why. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` and re-render their images in the same commit.
+1. When the step works and its tests pass, commit it with a message that says why. The pre-commit hook runs `python3 tools/check.py`: the code must match the design's class diagrams, and every knob must be in `docs/knobs.md`. Don't bypass it; fix the code, or ask Chris to approve the design change or the knob. If it changed a module's public functions, dependencies or modes, update the diagrams in `docs/design.md` and re-render their images in the same commit.
 2. Report what changed, why, how it was tested, and what the owner should look at closely.
 3. Wait for the owner's review before starting the next step.
+
+## At the end of every slice
+
+1. `python3 tools/check.py` passes, and its "not built yet" list matches the slices still to come.
+2. **Explain-back review:** a fresh agent, given only the code (not the design, the other docs or this conversation), writes a short paragraph per module: what it does, what it depends on, and anything it found hard to follow. Chris compares that with `docs/design.md`. Each difference is drift to fix in the code, or a design change for Chris to approve.
+3. The kit's end-of-slice review: budgets, nothing unused left, and Chris can explain each module.
 
 ## Waivers
 
