@@ -67,6 +67,17 @@ Applies to every slice:
 - **Needs from Chris:** the USB cable for the first flash; your WiFi names and passwords typed into `secrets.h` (a 2.4 GHz home network, and "Maximize Compatibility" on for an iPhone hotspot); an OK to flash.
 - **Size:** about 160 lines of C++ and 20 of page; 2 changes.
 - **Not in this slice:** motors, the IMU, the eye, live status, and refusing updates while balancing (slice 4).
+- **Results, 2026-11-03** (commits `07923df` to `2414d07`), awaiting Chris's sign-off:
+  1. Pass: `pio run -e feather` builds with no warnings; the app is 1,156 KB of 1,408 KB. Almost all of it is Arduino core 3's WiFi stack, which a slice 0 build without WiFi didn't include.
+  2. Pass: `pio test -e native` runs 4 tests of `Units::toMicrosteps()`: one wheel turn is 1,600 microsteps, and 0.6 m/s is 3,055.8 microsteps/s.
+  3. Pass: after a USB flash the robot joined home WiFi (Pie) at 10.0.5.167, and both that address and `balancebot.local` opened the page from Chris's laptop, which kept its internet.
+  4. Pass: with the home network's details wrong in `secrets.h`, the robot started its BalanceBot hotspot 19.1 s after boot, and Chris's phone opened the page at 192.168.4.1. It also joined Chris's iPhone hotspot once the phone's WiFi was on (`docs/facts.md`).
+  5. Pass: version 0.1.1 installed with `pio run -e feather_ota -t upload`, and the page then showed it.
+  6. Pass: git ignores `secrets.h`, and the wheels turned freely by hand with motor power on.
+
+  Also in this slice, at Chris's request: `tools/check.py` and its pre-commit hook, `docs/knobs.md`, and the end-of-slice explain-back review (`docs/decisions.md`). The first review matched the design, and its five small findings are fixed. The firmware is 193 lines of C++, counting comments, and a 19-line page.
+
+  Carried to slice 2: Arduino's loop task keeps calling the empty `loop()` on core 1, where the control task will run; ending that task is a small design change that needs Chris's OK.
 
 ## 2. Motors under the control loop
 
