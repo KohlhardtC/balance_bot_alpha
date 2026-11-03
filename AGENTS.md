@@ -2,7 +2,7 @@
 
 <!-- Instructions for AI coding agents, loaded at the start of every session. Made from ck-vibe-code-kit's templates/AGENTS.template.md. Keep this file under 200 lines; project detail belongs in docs/. -->
 
-This project follows **ck-vibe-code-kit v0.7** (commit `a38915b`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
+This project follows **ck-vibe-code-kit v0.8** (commit `7252723`). A pinned copy of the kit is in `docs/kit/`, and `docs/kit/README.md` explains the full process. Never edit `docs/kit/` here: change the kit itself, then re-copy.
 
 ## Project
 

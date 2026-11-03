@@ -2,6 +2,10 @@
 
 Each version says what changed and why. Projects record the version they follow in their `AGENTS.md`.
 
+## v0.8 (2026-11-02)
+
+- Added `process/03-slices.md`: cutting the approved design into thin, ordered slices, each with an acceptance test the owner can run and judge, a coverage table for the brief's "done" items, and statuses a fresh session can find. Why: the balance bot needs its slice plan next. Its old firmware grew without slice boundaries or acceptance tests, so "done" was never defined. Its design names assumptions to check first, which ordering by doubt puts up front. And its owner wants proof on the real robot rather than in a model, so a simulation never counts as an acceptance test.
+
 ## v0.7 (2026-11-02)
 
 - Added rule 3: build on battle-tested libraries and published algorithms before writing new code, and name what each module is built on. Why: in the balance bot's design review, the owner found a controller and a tilt filter that looked home-grown. Both were standard (the cascaded PID used by stepper balancing robots, and a complementary filter), but the design didn't say so, and it planned new code where proven libraries exist.

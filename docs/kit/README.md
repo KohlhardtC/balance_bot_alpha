@@ -4,7 +4,7 @@ A reusable process for building software with AI coding agents, so the result st
 
 "Vibe coding" here means building software mostly by directing an AI agent in plain language. The kit doesn't try to slow that down. It adds the few checkpoints that keep a project from turning into code nobody understands.
 
-**Status:** v0.7. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
+**Status:** v0.8. This README holds the overview and the rules, and `templates/` holds the files a project starts with. The rest of the process gets written one file at a time (see [Roadmap](#roadmap)).
 
 ## Why this exists
 
@@ -148,11 +148,11 @@ Each file gets written when a real project needs it, then refined from how it we
 
 | File | Covers | Status |
 |---|---|---|
-| `README.md` | Overview, models, rules, budgets, installing the kit | v0.7 |
+| `README.md` | Overview, models, rules, budgets, installing the kit | v0.8 |
 | `process/00-existing-code.md` | Starting from a messy codebase: snapshot it; sort what carries over into measured facts, decisions and open questions | v0.3 |
 | `process/01-brief.md` | Writing the brief: goal, what "done" means, out of scope, constraints, risks | v0.5 |
 | `process/02-design.md` | The one-page design and its UML diagrams: modules and what they're built on, modes, timing, how the brief is met, choices, budgets | v0.7 |
-| `process/03-slices.md` | Slicing the work; acceptance tests | Planned |
+| `process/03-slices.md` | Cutting the design into thin, ordered slices, each with an acceptance test the owner can run; coverage of the brief | v0.8 |
 | `process/04-build-loop.md` | Starting a session, change size, review, commit | Planned |
 | `process/05-debugging.md` | Hypothesis-driven debugging | Planned |
 | `process/06-review-prune.md` | Slice review, budgets, deletion | Planned |
@@ -160,7 +160,7 @@ Each file gets written when a real project needs it, then refined from how it we
 | `templates/AGENTS.template.md` | Each project's agent instructions: session start, rules, project details | v0.7 |
 | `templates/CLAUDE.template.md` | One line so Claude Code loads `AGENTS.md` | v0.2 |
 | `templates/` (more) | Brief, design, slices, decisions | Planned |
-| `CHANGELOG.md` | Kit versions and why each one changed | v0.7 |
+| `CHANGELOG.md` | Kit versions and why each one changed | v0.8 |
 
 ## Improving the kit
 
