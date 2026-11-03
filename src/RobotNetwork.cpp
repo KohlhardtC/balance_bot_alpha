@@ -15,7 +15,7 @@
 namespace {
 
 WiFiMulti wifiMulti;
-bool onHomeWifi = false;
+bool joinedKnownNetwork = false;
 
 // ArduinoOTA has to be polled. Pinned to core 0, away from balancing
 // (docs/design.md, Timing).
@@ -44,14 +44,17 @@ void begin() {
   WiFi.persistent(false);  // never save credentials to flash (docs/design.md, Timing)
   WiFi.setHostname(cfg::kHostname);
   WiFi.mode(WIFI_STA);
-  onHomeWifi = joinKnownWifi();
-  if (!onHomeWifi) {
+  joinedKnownNetwork = joinKnownWifi();
+  if (joinedKnownNetwork) {
+    Serial.printf("Joined %s, at %s\n", WiFi.SSID().c_str(), ipAddress().toString().c_str());
+  } else {
     WiFi.mode(WIFI_AP);
-    WiFi.softAP(cfg::kHotspotSsid, secrets::kHotspotPassword);
+    if (WiFi.softAP(cfg::kHotspotSsid, secrets::kHotspotPassword)) {
+      Serial.printf("Started hotspot %s, at %s\n", cfg::kHotspotSsid, ipAddress().toString().c_str());
+    } else {
+      Serial.println("Hotspot failed to start: is kHotspotPassword at least 8 characters?");
+    }
   }
-  Serial.printf("%s %s, at %s\n", onHomeWifi ? "Joined" : "Started hotspot",
-                onHomeWifi ? WiFi.SSID().c_str() : cfg::kHotspotSsid,
-                ipAddress().toString().c_str());
 
   // ArduinoOTA also starts mDNS, so this name makes balancebot.local.
   ArduinoOTA.setHostname(cfg::kHostname);
@@ -61,6 +64,6 @@ void begin() {
   xTaskCreatePinnedToCore(updateTask, "update", 4096, nullptr, 1, nullptr, 0);
 }
 
-IPAddress ipAddress() { return onHomeWifi ? WiFi.localIP() : WiFi.softAPIP(); }
+IPAddress ipAddress() { return joinedKnownNetwork ? WiFi.localIP() : WiFi.softAPIP(); }
 
 }  // namespace network

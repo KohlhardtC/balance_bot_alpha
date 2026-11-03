@@ -9,8 +9,8 @@ struct WifiNetwork {
   const char* password;
 };
 
-// Networks the robot tries at start, strongest first. The ESP32-S3 is
-// 2.4 GHz only. For an iPhone hotspot: "Maximize Compatibility" on, the
+// Networks the robot may join at start. It joins whichever of these has the
+// strongest signal; the order here doesn't matter. The ESP32-S3 is 2.4 GHz only. For an iPhone hotspot: "Maximize Compatibility" on, the
 // phone's WiFi on (but not joined to a network), and the hotspot running
 // before the robot starts; with WiFi off, iOS shares only over Bluetooth
 // and USB (docs/facts.md).
