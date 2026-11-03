@@ -11,7 +11,7 @@ Applies to every slice:
 | # | Slice | Status |
 |---|---|---|
 | 0 | Spike: the platform and libraries work together | done |
-| 1 | Walking skeleton: WiFi, a page, updates over WiFi | current |
+| 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
 | 2 | Motors under the control loop | next |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
@@ -67,7 +67,7 @@ Applies to every slice:
 - **Needs from Chris:** the USB cable for the first flash; your WiFi names and passwords typed into `secrets.h` (a 2.4 GHz home network, and "Maximize Compatibility" on for an iPhone hotspot); an OK to flash.
 - **Size:** about 160 lines of C++ and 20 of page; 2 changes.
 - **Not in this slice:** motors, the IMU, the eye, live status, and refusing updates while balancing (slice 4).
-- **Results, 2026-11-03** (commits `07923df` to `2414d07`), awaiting Chris's sign-off:
+- **Results, 2026-11-03** (commits `07923df` to `2414d07`), signed off by Chris the same day:
   1. Pass: `pio run -e feather` builds with no warnings; the app is 1,156 KB of 1,408 KB. Almost all of it is Arduino core 3's WiFi stack, which a slice 0 build without WiFi didn't include.
   2. Pass: `pio test -e native` runs 4 tests of `Units::toMicrosteps()`: one wheel turn is 1,600 microsteps, and 0.6 m/s is 3,055.8 microsteps/s.
   3. Pass: after a USB flash the robot joined home WiFi (Pie) at 10.0.5.167, and both that address and `balancebot.local` opened the page from Chris's laptop, which kept its internet.
