@@ -1,7 +1,10 @@
 // simple-balance-bot firmware, version 1 (docs/design.md).
-// Slice 1 so far: boots with the motor drivers held off.
+// Slice 1: joins WiFi, serves a placeholder page and installs updates over
+// WiFi, with the motor drivers held off.
 #include <Arduino.h>
 
+#include "RobotNetwork.h"
+#include "WebUi.h"
 #include "config.h"
 
 void setup() {
@@ -11,6 +14,9 @@ void setup() {
 
   Serial.begin(115200);
   Serial.printf("simple-balance-bot %s\n", cfg::kFirmwareVersion);
+
+  network::begin();
+  webui::begin();
 }
 
 // Empty on purpose: every task is started and pinned to a core explicitly

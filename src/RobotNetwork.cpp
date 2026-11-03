@@ -1,0 +1,66 @@
+#include "RobotNetwork.h"
+
+#include <ArduinoOTA.h>
+#include <ESPmDNS.h>
+#include <WiFi.h>
+#include <WiFiMulti.h>
+
+#include "config.h"
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#error "Copy include/secrets.example.h to include/secrets.h and fill in your WiFi details"
+#endif
+
+namespace {
+
+WiFiMulti wifiMulti;
+bool onHomeWifi = false;
+
+// ArduinoOTA has to be polled. Pinned to core 0, away from balancing
+// (docs/design.md, Timing).
+void updateTask(void*) {
+  for (;;) {
+    ArduinoOTA.handle();
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}
+
+// Tries the known networks until one answers or the timeout passes.
+bool joinKnownWifi() {
+  for (const auto& net : secrets::kWifiNetworks) wifiMulti.addAP(net.ssid, net.password);
+  const uint32_t start = millis();
+  while (millis() - start < cfg::kWifiJoinTimeoutMs) {
+    if (wifiMulti.run() == WL_CONNECTED) return true;
+  }
+  return false;
+}
+
+}  // namespace
+
+namespace network {
+
+void begin() {
+  WiFi.persistent(false);  // never save credentials to flash (docs/design.md, Timing)
+  WiFi.setHostname(cfg::kHostname);
+  WiFi.mode(WIFI_STA);
+  onHomeWifi = joinKnownWifi();
+  if (!onHomeWifi) {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(cfg::kHotspotSsid, secrets::kHotspotPassword);
+  }
+  Serial.printf("%s %s, at %s\n", onHomeWifi ? "Joined" : "Started hotspot",
+                onHomeWifi ? WiFi.SSID().c_str() : cfg::kHotspotSsid,
+                ipAddress().toString().c_str());
+
+  // ArduinoOTA also starts mDNS, so this name makes balancebot.local.
+  ArduinoOTA.setHostname(cfg::kHostname);
+  ArduinoOTA.setPassword(secrets::kOtaPassword);
+  ArduinoOTA.begin();
+  MDNS.addService("http", "tcp", 80);
+  xTaskCreatePinnedToCore(updateTask, "update", 4096, nullptr, 1, nullptr, 0);
+}
+
+IPAddress ipAddress() { return onHomeWifi ? WiFi.localIP() : WiFi.softAPIP(); }
+
+}  // namespace network
