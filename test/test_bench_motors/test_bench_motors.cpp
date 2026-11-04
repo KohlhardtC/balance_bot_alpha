@@ -65,7 +65,8 @@ void test_positive_speed_turns_both_wheels_forward() {
 }
 
 // Check 3: 10 trips out and back at the limits. Chalk both wheels first; they
-// must end on their marks, or steps were skipped.
+// must end on their marks, or steps were skipped. Runs first, since every other
+// test moves the wheels, and holds them still for 15 s to look at the marks.
 void test_ten_ramps_each_way_return_to_the_chalk_mark() {
   TEST_MESSAGE("WATCH: both wheels should end on their chalk marks");
   motors::enable(true);
@@ -77,6 +78,8 @@ void test_ten_ramps_each_way_return_to_the_chalk_mark() {
       delay(200);
     }
   }
+  TEST_MESSAGE("LOOK NOW: the wheels hold still for 15 s");
+  delay(15000);
 }
 
 // Check 5. Last, since the stall spoils worstPeriodUs().
@@ -100,8 +103,8 @@ void setup() {
   controltask::start(onTick);
   RUN_TEST(test_the_drivers_hold_their_settings);
   if (ready) {  // the wheels turn only if both drivers answered
-    RUN_TEST(test_positive_speed_turns_both_wheels_forward);
     RUN_TEST(test_ten_ramps_each_way_return_to_the_chalk_mark);
+    RUN_TEST(test_positive_speed_turns_both_wheels_forward);
     RUN_TEST(test_the_watchdog_stops_the_motors_within_60_ms);
   }
   UNITY_END();
