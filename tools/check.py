@@ -29,6 +29,7 @@ LIBRARY_HEADERS = {
     "FastAccelStepper.h": "FastAccelStepper", "TMCStepper.h": "TMCStepper",
     "ArduinoOTA.h": "ArduinoCore", "ESPmDNS.h": "ArduinoCore",
     "WiFi.h": "ArduinoCore", "WiFiMulti.h": "ArduinoCore",
+    "esp_timer.h": "esp_timer",
 }
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h"}
 

@@ -1,0 +1,60 @@
+#include "ControlTask.h"
+
+#include <Arduino.h>
+#include <esp_timer.h>
+
+#include <atomic>
+
+#include "Motors.h"
+#include "config.h"
+
+namespace {
+
+// Times in µs, cut to 32 bits so reading them is atomic on this chip. They
+// wrap after 71 minutes, but the differences between them stay right.
+std::atomic<uint32_t> lastTickUs{0};  // written by tick(), read by the watchdog
+std::atomic<uint32_t> worstUs{0};
+
+uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
+
+void tick() {
+  const uint32_t now = nowUs();
+  const uint32_t period = now - lastTickUs;
+  lastTickUs = now;
+  if (period > worstUs) worstUs = period;
+}
+
+void run(void*) {
+  TickType_t wake = xTaskGetTickCount();
+  for (;;) {
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS(cfg::kControlPeriodUs / 1000));
+    tick();
+  }
+}
+
+// Runs in esp_timer's task on core 0, so a stalled core 1 task can't hold it
+// up. Stays stopped: only motors::enable(true) starts the motors again.
+void watchdog(void*) {
+  if (nowUs() - lastTickUs > cfg::kWatchdogTimeoutUs) motors::emergencyStop();
+}
+
+}  // namespace
+
+namespace controltask {
+
+void start() {
+  lastTickUs = nowUs();
+  // The stack the loop task had; setup() ends that task.
+  xTaskCreatePinnedToCore(run, "control", CONFIG_ARDUINO_LOOP_STACK_SIZE, nullptr,
+                          cfg::kControlTaskPriority, nullptr, cfg::kControlTaskCore);
+  esp_timer_create_args_t timer = {};
+  timer.callback = watchdog;
+  timer.name = "watchdog";
+  esp_timer_handle_t handle;
+  ESP_ERROR_CHECK(esp_timer_create(&timer, &handle));
+  ESP_ERROR_CHECK(esp_timer_start_periodic(handle, cfg::kWatchdogCheckUs));
+}
+
+uint32_t worstPeriodUs() { return worstUs; }
+
+}  // namespace controltask

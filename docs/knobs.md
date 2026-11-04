@@ -23,10 +23,15 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kWheelSpeedLimitMps` | 0.6 m/s per wheel (design, Parameters) |
 | `kAccelLimitMps2` | 4 m/s², FastAccelStepper's ramp (design, Parameters) |
 | `kControlPeriodUs` | 5,000 µs, the 200 Hz control tick (design, Timing) |
+| `kControlTaskCore` | Core 1 for the control task (design, Timing) |
+| `kControlTaskPriority` | 23, under the system's IPC task (design, Timing) |
+| `kWatchdogTimeoutUs` | 50 ms with no tick stops the motors (design, Timing) |
+| `kWatchdogCheckUs` | The watchdog looks every 10 ms (design, Timing) |
 | `kStepperTaskCore` | Core 1 for FastAccelStepper's task (slice 2 plan; check 6 confirms) |
 | `kWheelDiameterM` | 100 mm, measured (`docs/facts.md`) |
 | `kMicrosteps` | 8 (design, Parameters) |
 | `kPi` | Used by `Units`; a fixed fact, not a setting |
 | `kFullStepsPerRev` | 200, the motors' full steps per turn; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
+| `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |
 | `#if __has_include("secrets.h")` | Stops the build with a clear message when `secrets.h` is missing (design, choice 8) |

@@ -47,9 +47,9 @@ classDiagram
     class ControlTask {
         <<core 1, 200 Hz>>
         +start()
+        +worstPeriodUs() uint32_t
         -tick()
         -watchdog()
-        -worstPeriodUs
     }
     class Imu {
         +begin() bool
@@ -102,11 +102,15 @@ classDiagram
     class TMCStepper {
         <<library>>
     }
+    class esp_timer {
+        <<built in>>
+    }
     ControlTask --> Imu
     ControlTask --> TiltEstimator
     ControlTask --> Supervisor
     ControlTask --> BalanceController
     ControlTask --> Motors
+    ControlTask --> esp_timer : watchdog
     Imu --> Adafruit_LSM6DS
     TiltEstimator --> Fusion
     BalanceController --> QuickPID : speed PI, tilt PD
@@ -259,7 +263,7 @@ stateDiagram-v2
 - **Balancing** includes driving. A drive command older than 0.5 s counts as zero, so the robot stops and balances in place. If it lands on its skirt it tries to stand back up, and gives up after 3 s, or after 0.5 s pinned at the speed cap, so a stuck robot can't drive off at full speed.
 - **Fault** means something didn't answer: the IMU, a driver, or the self-test. The motors stay off and the page and eye show the reason. A power cycle clears it, since a restart over WiFi doesn't reset the drivers (`docs/facts.md`).
 - **Updating:** `Network` answers an upload only while the status says Resting or Fault, so an upload sent while the robot balances goes unanswered. When one starts, its handler raises the update event and waits until the status shows Updating, with the motors off, before anything is written to flash.
-- **Stand up** first runs `Motors::selfTest()` in the control task, while the motors are still off; it's the only time the control task uses the UART. Both drivers must answer and still hold their settings. It sends no steps, so nothing at startup checks that the step signal reaches a driver (`docs/decisions.md`, 2026-11-04).
+- **Stand up** first runs `Motors::selfTest()` in the control task, while the motors are still off; it's the only time the control task uses the UART. Both drivers must answer and still hold their settings. It takes 32 ms (`docs/facts.md`), so the control task misses about six ticks and the watchdog is paused while it runs; that pause is built with Stand up. It sends no steps, so nothing at startup checks that the step signal reaches a driver (`docs/decisions.md`, 2026-11-04).
 
 ## Timing
 
@@ -289,7 +293,7 @@ sequenceDiagram
     C->>S: update(tilt, battery, drive and its age, events, faults)
     S-->>C: mode, drive command
     alt Stand up requested, motors still off
-        C->>M: selfTest() over UART, a few ms
+        C->>M: selfTest() over UART, 32 ms, watchdog paused
     else Balancing
         C->>B: update(tilt, wheel speed, drive command)
         Note over B: speed PI sets the target tilt, tilt PD sets the acceleration (QuickPID)
@@ -305,10 +309,11 @@ sequenceDiagram
 
 </details>
 
-- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART only for the self-test, with the motors off, and never touches the network, the display or flash.
+- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART only for the self-test, with the motors off, and never touches the network, the display or flash. **It never prints:** USB serial can block it.
 - **Nothing writes flash while the motors run.** A flash write stalls both cores and holds off most interrupts, so no watchdog could act during one; this rule is the protection. Updates happen only in Resting or Fault, `WiFi.persistent(false)` stops WiFi saving credentials, and the radio's calibration data is written only at first boot, during Starting.
 - **The watchdog guards a stalled control task, not a stalled chip.** A 10 ms timer calls `Motors::emergencyStop()` if no tick has run for 50 ms. `Motors` alone drives the enable pin.
-- **Core placement is set, not assumed.** `loop()` is left empty. The control task is pinned to core 1 at priority 23, where the system's IPC task outranks it. The network, page and eye tasks are pinned to core 0, and AsyncTCP is built with `CONFIG_ASYNC_TCP_RUNNING_CORE=0`. FastAccelStepper runs its own task at priority 24, above the control task, and doesn't pin it to a core unless told to (`docs/facts.md`). Slice 2 pins it to a core and checks that the control task's timing holds, along with the other priority numbers, which are ESP-IDF defaults.
+- **Core placement is set, not assumed.** `setup()` ends Arduino's loop task. The control task is pinned to core 1 at priority 23, where the system's IPC task outranks it. The network, page and eye tasks are pinned to core 0, and AsyncTCP and Arduino's WiFi event task are built to run there (`CONFIG_ASYNC_TCP_RUNNING_CORE=0`, `ARDUINO_EVENT_RUNNING_CORE=0`). FastAccelStepper's own task runs at priority 24, above the control task, pinned to core 1.
+- **Core 1's allow-list:** the control task, `StepperTask`, and the system's `ipc1` and idle task, which must be there. Nothing else is pinned to core 1. Three system tasks are unpinned and can run on either core: `usbd` and `arduino_usb_events` at priority 24, and `Tmr Svc` at 1. They stay that way unless slice 2's check 6 shows harm (`docs/decisions.md`, 2026-11-04). Anything new on core 1 needs Chris's OK and a line here.
 - **Other rates:** IMU sampling 416 Hz, so the sample read each tick is at most 2.4 ms old (4.8 ms at the old firmware's 208 Hz). Battery 10 Hz, averaged over 5 s. Status to the page 10 Hz; drive commands 20 Hz while a control is held. Eye frames only when the picture changes; a full frame takes about 33 ms at 8 MHz (calculated).
 
 ## Controller

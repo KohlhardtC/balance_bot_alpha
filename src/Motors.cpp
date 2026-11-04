@@ -38,8 +38,16 @@ void configure(TMC2209Stepper& d) {
   d.intpol(true);
 }
 
+// Four register reads, at about 4 ms each (docs/facts.md). IOIN and CHOPCONF
+// are decoded here because the library's getters read the register again for
+// each field; rms_current() has to, for the driver's current range.
 drivercheck::Readback readBack(TMC2209Stepper& d) {
-  return {d.test_connection() == 0, d.version(), d.GCONF(), d.microsteps(), d.intpol(),
+  TMC2209_n::IOIN_t io{0};
+  io.sr = d.IOIN();
+  TMC2208_n::CHOPCONF_t chop{0};
+  chop.sr = d.CHOPCONF();
+  const bool answered = io.sr != 0 && io.sr != 0xFFFFFFFF;
+  return {answered, io.version, d.GCONF(), uint16_t(256 >> chop.mres), chop.intpol,
           d.rms_current()};
 }
 

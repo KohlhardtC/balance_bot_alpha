@@ -1,8 +1,9 @@
 // simple-balance-bot firmware, version 1 (docs/design.md).
-// Slice 2, change 1: sets up and self-tests the motor drivers with the
-// motors off, joins WiFi, serves a placeholder page and installs updates.
+// Slice 2: sets up and self-tests the motor drivers with the motors off, joins
+// WiFi, serves a placeholder page, installs updates and runs the control task.
 #include <Arduino.h>
 
+#include "ControlTask.h"
 #include "Motors.h"
 #include "RobotNetwork.h"
 #include "WebUi.h"
@@ -22,8 +23,13 @@ void setup() {
   Serial.printf("simple-balance-bot %s\n", cfg::kFirmwareVersion);
   Serial.printf("Motor drivers' self-test: %s, setup took %lu ms\n",
                 motorsOk ? "passed" : "FAILED", (unsigned long)motorsMs);
+
+  // Core 1 is for balancing, so Arduino's loop task ends here
+  // (docs/design.md, Timing).
+  controltask::start();
+  vTaskDelete(nullptr);
 }
 
-// Empty on purpose: every task is started and pinned to a core explicitly
-// (docs/design.md, Timing).
+// Never runs, since setup() ends the task that would call it; the Arduino
+// core needs it to link.
 void loop() {}

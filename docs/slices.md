@@ -96,13 +96,14 @@ Applies to every slice:
 - **Not in this slice:** the IMU and balancing.
 - **Where it stands, 2026-11-04** (for the next session; replace with results when done):
   - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
-  - Next: change 2, `ControlTask` with the watchdog and `worstPeriodUs()`, ending Arduino's loop task, the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`), and the diagrams re-rendered.
+  - Done: change 2's first commit, `ControlTask` with the watchdog and `worstPeriodUs()`, the loop task ended, `selfTest()` at 32 ms, and the core 1 allow-list. Installed over WiFi as 0.1.2; results in `docs/facts.md`.
+  - Next: change 2's second commit, the per-tick callback and the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`).
   - Also in change 2, approved by Chris:
     - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task. They stay as they are unless check 6 shows a problem.
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
     - Check 6 runs with WiFi active, once with USB plugged in and once unplugged.
     - The first commit has no motor commands, so it can install over WiFi; the bench tests are a second commit.
-  - Decided for change 2 (`docs/decisions.md`, 2026-11-04): `selfTest()` loses its duplicate reads, the watchdog pauses while it runs, and the design gives its measured time. Slice 4 confirms the missed ticks don't upset the tilt estimate.
+  - Decided for change 2 (`docs/decisions.md`, 2026-11-04): `selfTest()` loses its duplicate reads, and the design gives its measured time. The watchdog's pause is built with Stand up. Slice 4 confirms the missed ticks don't upset the tilt estimate.
 
 ## 2.5. A log you can read without USB
 
