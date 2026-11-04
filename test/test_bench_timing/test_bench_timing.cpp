@@ -2,8 +2,8 @@
 // for 5 minutes: wheels off the floor, with Chris there. Run with
 // pio test -e feather -f test_bench_timing
 // Keep the page busy from the laptop while it runs, so WiFi is active. It runs
-// once with USB plugged in and once unplugged: pull the cable once the wheels
-// turn, and read the result with curl balancebot.local:8080
+// once on the laptop's USB, and once on the robot's own USB power path: it
+// starts by itself at power-up, and curl balancebot.local:8080 gives the result.
 #include <Arduino.h>
 #include <ESPAsyncWebServer.h>
 #include <unity.h>

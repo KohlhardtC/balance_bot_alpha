@@ -17,7 +17,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kDriverAddress` | 0 left, 1 right, set by MS1/MS2 (`docs/facts.md`) |
 | `kSenseResistorOhm` | 0.11 Ω from the legacy config, unconfirmed (`docs/facts.md`) |
 | `kMotorCurrentMa` | 1,200 mA RMS (design, Parameters) |
-| `kDirHighIsForward` | Each wheel's DIR level for forward; mirror-mounted, so one is reversed. Settled by slice 2's check 4 (slice 2 plan) |
+| `kDirHighIsForward` | Each wheel's DIR level for forward; mirror-mounted, so one is reversed. Confirmed by slice 2's check 4 (`docs/facts.md`) |
 | `kGconf` | The drivers' GCONF: SpreadCycle, current from UART, trim pot ignored (design, Parameters; read back in slice 0) |
 | `kTmc2209Version` | 0x21, what a TMC2209 reports; a fixed fact, not a setting |
 | `kWheelSpeedLimitMps` | 0.6 m/s per wheel (design, Parameters) |

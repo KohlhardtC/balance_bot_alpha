@@ -70,11 +70,16 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - Sent 8 steps forward and back through FastAccelStepper's `move()`, with the drivers disabled, both counters moved exactly 256 each way: no step lost on a change of direction. An earlier run with `forwardStep()` / `backwardStep()` moved 256 forward and 224 back. That may have been the single-step call or a reading taken mid-glide; it's unresolved, and the firmware no longer uses those calls. *Slice 2, 2026-11-03.*
 - The left driver's counter changed across a restart with no steps sent (1008 to 993), while the right's didn't (272). Cause unknown; a glitch on the STEP pin at reset is a guess. *Slice 2, 2026-11-03.*
 - Each register read over the drivers' UART takes about 4 ms. `motors::begin()`, which includes the self-test, takes 88 ms. *Slice 2, 2026-11-04.*
+- With `kDirHighIsForward` at left true, right false, a positive speed turns both wheels forward: the top of each wheel moves towards the front. The opposite values turned both backward. *Slice 2's check 4, 2026-11-04.*
+- Ten ramps each way to 0.6 m/s at 4 m/s², both wheels together, ended on the chalk marks, so no steps were skipped that a mark would show. *Slice 2's check 3, wheels off the floor, 2026-11-04.*
+- With the wheels at 0.2 m/s and the control task held up, the motors stopped 51 to 56 ms after the last tick, depending on where the 10 ms watchdog check falls. *Slice 2's check 5, 2026-11-04.*
+- Over 5 minutes with the wheels swinging between ±0.3 m/s and 11,010 page requests, on USB from the laptop, the worst tick period was 5,463 µs, against about 5,070 µs with the motors off. The extra 400 µs isn't explained. *Slice 2's check 6, 2026-11-04.*
 - Under FastAccelStepper, each wheel turned one revolution forward and back at 800 steps/s, and its step count came back to 0. *Slice 0 spike, 2026-11-03.*
 
 ### Power and wiring
 
 - The pack is 4S Li-ion: 16.8 V full, 14.8 V nominal. *Chris confirmed, 2026-11-02; the wiring diagram's LiFePO₄ label is wrong.*
+- The board gets its power only through its USB port, from a laptop or from the robot's own USB power path. Pulling a laptop's cable turns the board off, even with the battery in; moving it to the robot's path restarts it. *Chris, 2026-11-04; a slice 2 bench run stopped dead when the cable was pulled.*
 - Battery sense: a 100 kΩ / 20 kΩ divider into GPIO 8, so pack voltage is 6 × pin voltage. *Config and wiring doc.*
 - JBD SP04S010A BMS, common-port, switching the negative side. *Wiring diagram; the build isn't verified against it.*
 - Loose power wiring has twice caused faults that looked like firmware bugs (WiFi dropping, driver errors). Check the wiring before debugging code. *Owner diagnosis, 2026-06-24 and 2026-07-01.*
@@ -95,7 +100,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 4. **Resolved:** wheel diameter, mass and centre-of-mass height were measured on 2026-11-02 (see Body and wheels).
 5. **Can the robot read the BMS directly?** That would give cell voltages, current and temperature rather than one voltage reading. The BMS was read with a phone app, so it likely has Bluetooth, and the ESP32-S3 has Bluetooth too. That route needs no wiring, if Bluetooth and WiFi can run together without hurting either. A wired link needs care: the BMS's UART port isn't isolated, and because this BMS switches the negative side, connecting its ground to the ESP32 could bypass its cut-off. Its isolated RS485 port is safer but needs a transceiver, which is a hardware change. *Out of version 1; RS485 is a candidate for version 2.*
 6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
-7. **Wheel directions and IMU mounting** need checking on the bench. The motors were swapped left to right once, which reversed the balance direction.
+7. **IMU mounting** needs checking on the bench. The wheel directions are settled (see Motors and drivers). The motors were swapped left to right once, which reversed the balance direction.
 8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
 9. **Resolved:** the motor current is set over UART. `I_scale_analog` reads back off, so the drivers ignore the trim pot (slice 0, 2026-11-03).
 10. **Drawing the eye while balancing.** The old firmware paused the eye whenever the motors were on, so its SPI drawing couldn't delay the control loop. How long a frame takes was never measured; by calculation, a full 128×128 frame at 8 MHz is about 33 ms.

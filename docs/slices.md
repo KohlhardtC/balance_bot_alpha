@@ -97,12 +97,12 @@ Applies to every slice:
 - **Where it stands, 2026-11-04** (for the next session; replace with results when done):
   - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
   - Done: change 2's first commit, `ControlTask` with the watchdog and `worstPeriodUs()`, the loop task ended, `selfTest()` at 32 ms, and the core 1 allow-list. Installed over WiFi as 0.1.2; results in `docs/facts.md`.
-  - Written, not yet run: change 2's second commit, the per-tick callback and the bench tests (`test/test_bench_motors`, checks 1 to 5; `test/test_bench_timing`, check 6).
-  - Next, with Chris there, the wheels off the floor, motor power and chalk: `pio test -e feather -f test_bench_motors`, then check 6 with `-f test_bench_timing` twice, keeping the page busy from the laptop. For the USB-unplugged run, pull the cable once the wheels turn; `pio test` stops, the robot carries on, and `curl balancebot.local:8080` gives the result.
+  - Done: change 2's second commit, the per-tick callback and the bench tests (`test/test_bench_motors`, checks 1 to 5; `test/test_bench_timing`, check 6). Checks 1 to 5 pass, and check 6 passes on the laptop's USB at 5,463 µs (`docs/facts.md`).
+  - Next: check 6 without the laptop. The board has no battery feed of its own (`docs/facts.md`), so "USB unplugged" means on the robot's own USB power path. The timing test starts by itself at power-up; keep the page busy from the laptop, and `curl balancebot.local:8080` gives the result.
   - Also in change 2, approved by Chris:
     - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task. They stay as they are unless check 6 shows a problem.
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
-    - Check 6 runs with WiFi active, once with USB plugged in and once unplugged.
+    - Check 6 runs with WiFi active, once on the laptop's USB and once on the robot's own USB power path.
     - The first commit has no motor commands, so it can install over WiFi; the bench tests are a second commit.
   - Decided for change 2 (`docs/decisions.md`, 2026-11-04): `selfTest()` loses its duplicate reads, and the design gives its measured time. The watchdog's pause is built with Stand up. Slice 4 confirms the missed ticks don't upset the tilt estimate.
 
@@ -124,12 +124,12 @@ Applies to every slice:
 - **Acceptance test:**
   1. Laptop tests: the buffer keeps the newest lines in order, drops the oldest whole, and cuts an overlong line without overrunning.
   2. `pio run -e feather` builds, with the app under 1,408 KB.
-  3. On battery with USB unplugged, `curl balancebot.local/log` shows the version, the WiFi join, the self-test result and the reset reason.
+  3. On the robot's own USB power path, `curl balancebot.local/log` shows the version, the WiFi join, the self-test result and the reset reason.
   4. The reset reason reads as a software restart after an update over WiFi, and as power-on after a power cycle.
   5. A watchdog stop appears in the log with its time, with the motors off.
-  6. With USB unplugged and `/log` fetched once a second, the worst tick period stays under 5.5 ms over 5 minutes.
+  6. On the robot's own USB power path, with `/log` fetched once a second, the worst tick period stays under 5.5 ms over 5 minutes.
   7. No line in the log contains a password.
-- **Needs from Chris:** the battery in, the USB cable pulled for checks 3 and 6, and an OK to flash if the watchdog check needs it.
+- **Needs from Chris:** the board on the robot's own USB power path for checks 3 and 6, and an OK to flash if the watchdog check needs it.
 - **Size:** about 60 lines of C++ and 1 of page; 1 change.
 - **Not in this slice:** live streaming of the log to the page, keeping the log across a restart, and writing it to flash, which the design forbids while the motors run.
 
