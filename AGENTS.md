@@ -17,7 +17,7 @@ This project follows **ck-vibe-code-kit v0.9** (commit `7d4308d`). A pinned copy
 
 - Deleting files, branches or data.
 - Pushing, deploying or publishing anything.
-- Flashing firmware, enabling the motors, or running anything that can make the robot move.
+- Flashing firmware over USB, enabling the motors, or running anything that can make the robot move. Installing firmware over WiFi is fine without asking (`docs/decisions.md`, 2026-11-03), as long as it can't turn the motors.
 - Changing anything in the frozen legacy project.
 
 ## At the start of every session

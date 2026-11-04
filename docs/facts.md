@@ -37,6 +37,8 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 
 - The robot joins a known network only if it shows up in a scan during the 15 s after start; it doesn't retry once it has fallen back to its hotspot. With the core's debug log on (`PLATFORMIO_BUILD_FLAGS="-DCORE_DEBUG_LEVEL=4"`, a full rebuild, never committed), `WiFiMulti` lists every network each scan finds. *Slice 1, 2026-11-03.*
 - An iPhone hotspot is visible to the robot only with the phone's WiFi on but not joined to a network, and "Maximize Compatibility" on. With the phone's WiFi off, the robot's scans never saw it, though Chris's Mac still could. *Slice 1, 2026-11-03.*
+- A cloud agent session's shell on Chris's Mac runs in a Linux virtual machine (172.16.10.x) behind the Mac. It can open the robot's page, but an ArduinoOTA upload from it times out ("No response from device"): the robot connects back to the address it saw, the Mac's, where nothing listens. It also can't reach USB. A local Claude Code session runs natively and has neither problem. *Slice 2, 2026-11-03.*
+- The board's serial port is its built-in USB, which drops at a reset; lines printed in the first second or two after boot are lost before the monitor reconnects. *Slice 2, 2026-11-03.*
 - The Claude desktop app needs macOS's Local Network permission (System Settings → Privacy & Security → Local Network) for its browser pane to reach the robot; without it, public sites load but the robot's IP and `balancebot.local` don't. *Slice 1, 2026-11-03.*
 
 ### IMU
@@ -57,6 +59,8 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - The right driver sometimes flags open load (`0x080`) at power-up. A power cycle usually clears it, and the datasheet warns of false alarms at standstill. Once, it ignored STEP entirely until a full power cycle; a reboot over WiFi doesn't cut driver power. *Driver readbacks and trial logs; root cause unknown.*
 - Over UART both drivers answer as TMC2209s (version 0x21) and read back the version 1 settings. GCONF reads 0x1C4: SpreadCycle, `pdn_disable`, `mstep_reg_select` and the multistep filter on, and `I_scale_analog` off, so the trim pot is ignored. Microsteps read 8, and current reads 1,160 mA for the 1,200 mA requested, the nearest step. No fault flags were set at that power-up (DRV_STATUS 0x800A0000). *Slice 0 spike, 2026-11-03.*
 - A driver's step counter (MSCNT) counts STEP pulses even while the driver is disabled: 8 microsteps moved it by 256 on both drivers, enabled or not. *Slice 0 spike, 2026-11-03.*
+- After the microstep setting is changed to 8, a driver's step counter can sit between 8-microstep positions (it read 33 and 202; the 8-microstep positions are 16 + 32k), and the first step snaps it onto one. So the self-test must step once before taking its starting reading. *Slice 2, 2026-11-03.*
+- Sent 8 single steps forward then 8 back with FastAccelStepper's `forwardStep()` / `backwardStep()`, with the drivers disabled, both counters moved 8 steps forward but only 7 back (224, not 256). Cause unknown: suspected to be the single-step call on a direction change, since slice 0's hand-made pulses moved exactly 256 both ways. *Slice 2, 2026-11-03.*
 - Under FastAccelStepper, each wheel turned one revolution forward and back at 800 steps/s, and its step count came back to 0. *Slice 0 spike, 2026-11-03.*
 
 ### Power and wiring
