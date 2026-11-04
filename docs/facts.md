@@ -33,6 +33,9 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - Building needs PlatformIO running on Python 3.10–3.14, which the platform checks at startup. The copy that came with VS Code ran on macOS's Python 3.9 and failed. *Chris's Mac, 2026-11-03.*
 - FastAccelStepper 2.0.1 runs its own task, `StepperTask`, at priority 24, the highest there is. It isn't pinned to a core unless `engine.init()` is given one, and it wakes every 4 ms to refill the step queues. *Spike readback and the library's source, 2026-11-03.*
 
+- What runs on each core, listed on the robot with WiFi joined and the motors off. Core 1: `StepperTask` and `ipc1` at priority 24, `arduino_events` at 19, `loopTask` and its idle task. Core 0: `wifi` at 23, `esp_timer` at 22, `sys_evt`, `tiT`, `async_tcp`, `mdns`, `update`, `ipc0` and its idle task. Unpinned, so they can run on either core: `usbd` and `arduino_usb_events` at priority 24, and `Tmr Svc` at 1. Core 1's interrupts are the step generator (RMT), the drivers' UART, the system tick and the cross-core signal; USB and the timer tasks' interrupts are on core 0. No network interrupt is named on core 1. *Slice 2 audit, 2026-11-04.*
+- `selfTest()`, with no steps, takes 48 ms. *Slice 2 audit, 2026-11-04.*
+
 ### Network and tools
 
 - The robot joins a known network only if it shows up in a scan during the 15 s after start; it doesn't retry once it has fallen back to its hotspot. With the core's debug log on (`PLATFORMIO_BUILD_FLAGS="-DCORE_DEBUG_LEVEL=4"`, a full rebuild, never committed), `WiFiMulti` lists every network each scan finds. *Slice 1, 2026-11-03.*

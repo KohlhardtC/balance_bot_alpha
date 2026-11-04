@@ -97,10 +97,10 @@ Applies to every slice:
   - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
   - Next: change 2, `ControlTask` with the watchdog and `worstPeriodUs()`, ending Arduino's loop task, the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`), and the diagrams re-rendered.
   - Also in change 2, approved by Chris:
-    - Core audit first: on a debug branch, with the motors off, list every task with its core and priority, and the interrupts on each core. Bring anything unexpected on core 1 to Chris before changing it, such as Arduino's event task or interrupts from starting WiFi in `setup()`.
+    - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task: pin them or show they're harmless, with Chris's OK.
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
     - Check 6 runs with WiFi active.
-  - Open for change 2: the design says the self-test takes a few ms, but the 88 ms and the roughly 4 ms per UART read (`docs/facts.md`) suggest about 50 ms, an estimate, which is a long time inside the control task and about the watchdog's 50 ms. Measure `selfTest()` alone, then settle it with Chris before the control task runs it.
+  - Open for change 2: the design says the self-test takes a few ms, but it measures 48 ms (`docs/facts.md`), which is a long time inside the control task and about the watchdog's 50 ms. Settle it with Chris before the control task runs it.
 
 ## 3. Live status on the page
 
