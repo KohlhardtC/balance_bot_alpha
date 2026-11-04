@@ -10,9 +10,8 @@ namespace motors {
 // if a driver doesn't answer or doesn't hold its settings.
 bool begin();
 
-// Checks both drivers over UART, and that each one's step counter moves when
-// sent a few microsteps forward and back. Runs only while the motors are off,
-// so the wheels don't move; takes a few milliseconds.
+// Checks over UART that both drivers answer and hold their settings. Runs
+// only while the motors are off.
 bool selfTest();
 
 // On: clears an emergency stop and enables the drivers at zero speed.

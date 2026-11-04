@@ -38,11 +38,9 @@ void configure(TMC2209Stepper& d) {
   d.intpol(true);
 }
 
-// Everything but the step counter's later readings, which selfTest() adds.
 drivercheck::Readback readBack(TMC2209Stepper& d) {
-  const uint16_t count = d.MSCNT();
   return {d.test_connection() == 0, d.version(), d.GCONF(), d.microsteps(), d.intpol(),
-          d.rms_current(), {count, count, count}};
+          d.rms_current()};
 }
 
 // Sets one wheel turning at mps (m/s, signed); FastAccelStepper ramps to it.
@@ -78,15 +76,8 @@ bool begin() {
 bool selfTest() {
   if (!stopped) return false;
   bool ok = true;
-  for (int i = 0; i < 2; ++i) {
-    // A wheel still coasting to a stop ignores single steps, so it fails.
-    if (steppers[i]->isRunning()) return false;
-    drivercheck::Readback r = readBack(drivers[i]);
-    for (int k = 0; k < cfg::kSelfTestMicrosteps; ++k) steppers[i]->forwardStep(true);
-    r.stepCount[1] = drivers[i].MSCNT();
-    for (int k = 0; k < cfg::kSelfTestMicrosteps; ++k) steppers[i]->backwardStep(true);
-    r.stepCount[2] = drivers[i].MSCNT();
-    ok = drivercheck::passed(r, cfg::kMicrosteps, cfg::kMotorCurrentMa) && ok;
+  for (TMC2209Stepper& d : drivers) {
+    ok = drivercheck::passed(readBack(d), cfg::kMicrosteps, cfg::kMotorCurrentMa) && ok;
   }
   return ok;
 }

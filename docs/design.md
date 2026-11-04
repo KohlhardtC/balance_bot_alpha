@@ -259,7 +259,7 @@ stateDiagram-v2
 - **Balancing** includes driving. A drive command older than 0.5 s counts as zero, so the robot stops and balances in place. If it lands on its skirt it tries to stand back up, and gives up after 3 s, or after 0.5 s pinned at the speed cap, so a stuck robot can't drive off at full speed.
 - **Fault** means something didn't answer: the IMU, a driver, or the self-test. The motors stay off and the page and eye show the reason. A power cycle clears it, since a restart over WiFi doesn't reset the drivers (`docs/facts.md`).
 - **Updating:** `Network` answers an upload only while the status says Resting or Fault, so an upload sent while the robot balances goes unanswered. When one starts, its handler raises the update event and waits until the status shows Updating, with the motors off, before anything is written to flash.
-- **Stand up** first runs `Motors::selfTest()` in the control task, while the motors are still off; it's the only time the control task uses the UART. Both drivers must answer, and each driver's step counter (`MSCNT`) must move when the driver is sent a few microsteps forward and back. The counter counts even while the drivers are disabled (`docs/facts.md`), so the wheels don't move. That catches the driver that once ignored STEP until a power cycle.
+- **Stand up** first runs `Motors::selfTest()` in the control task, while the motors are still off; it's the only time the control task uses the UART. Both drivers must answer and still hold their settings. It sends no steps, so nothing at startup checks that the step signal reaches a driver (`docs/decisions.md`, 2026-11-04).
 
 ## Timing
 

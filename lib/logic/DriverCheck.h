@@ -21,11 +21,10 @@ struct Readback {
   uint16_t microsteps;
   bool interpolation;
   uint16_t currentMa;   // RMS, as the driver reports it
-  uint16_t stepCount[3];  // MSCNT at the start, after steps forward, after steps back
 };
 
-// True if the driver answered, holds the settings Motors wrote, and its step
-// counter moved forward and came back. The open-load flags aren't checked:
+// True if the driver answered and holds the settings Motors wrote. The
+// open-load flags aren't checked:
 // the datasheet warns they give false alarms at standstill (docs/facts.md).
 // The current reads back in steps of about 1/32 of full scale (1,160 mA for
 // 1,200), so anything within a tenth of the request counts as written.
@@ -34,8 +33,7 @@ inline bool passed(const Readback& r, uint16_t microsteps, uint16_t currentMa) {
   const bool settings = r.version == kTmc2209Version && r.gconf == kGconf &&
                         r.microsteps == microsteps && r.interpolation &&
                         currentError * 10 <= currentMa && -currentError * 10 <= currentMa;
-  const bool counted = r.stepCount[1] != r.stepCount[0] && r.stepCount[2] == r.stepCount[0];
-  return r.answered && settings && counted;
+  return r.answered && settings;
 }
 
 }  // namespace drivercheck

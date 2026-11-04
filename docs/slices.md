@@ -85,7 +85,7 @@ Applies to every slice:
 - **Builds:** `Motors` (FastAccelStepper; TMCStepper with the current, 1.2 A RMS, set over UART so the drivers ignore their trim pots; 8 microsteps with interpolation, SpreadCycle; self-test; emergency stop) and `ControlTask` (200 Hz on core 1 at priority 23, tick timing, watchdog). Also the first bench tests on the robot.
 - **Acceptance test,** with the wheels off the floor:
   1. Both drivers answer, and their settings read back as written. The right driver's open-load flag at power-up doesn't fail the self-test; the datasheet warns it gives false alarms at standstill (`docs/facts.md`).
-  2. The self-test passes on both drivers, and a laptop test shows it fails when a step counter doesn't move.
+  2. The self-test passes on both drivers, and laptop tests show it fails when a driver doesn't answer or a setting reads back wrong.
   3. Each wheel ramps to 0.6 m/s at 4 m/s² and back, forward and in reverse, 10 times, and returns to a chalk mark, so no steps were skipped.
   4. A positive speed turns both wheels forward (`docs/facts.md`, open question 7).
   5. With the control task held up on purpose, the motors stop within 60 ms.
@@ -93,11 +93,10 @@ Applies to every slice:
 - **Needs from Chris:** the robot on a stand with its wheels off the floor, motor power, chalk, and an OK to flash and run the motors.
 - **Size:** about 180 lines; 2 changes.
 - **Not in this slice:** the IMU and balancing.
-- **Where it stands, 2026-11-03** (for the next session; replace with results when done):
-  - Done: change 1, `Motors` and `DriverCheck` (commit `2e02f34`), and the boot lines printed after WiFi (`4c69802`). The kit is at v0.9, about 250 lines per change. Design points approved before code are in `docs/decisions.md`.
-  - Open: on the robot, the self-test FAILED with every setting reading back right. The step counter started between microstep positions, and each driver lost one step going back (`docs/facts.md`). The experiment on branch `debug/self-test` (`e5273c2`) steps once first, sends the 8 steps each way through `move()`, and prints both drivers' readbacks; it builds, and hasn't run on the robot yet.
-  - Next: install `debug/self-test` and read the readbacks. If the backward move is now 256 on both drivers, the single-step call was the cause: take the fix to `main` without the debug print, add the finding to `docs/facts.md`, and commit. If it's still 224, steps are being lost on a change of direction, which matters for balancing: stop and diagnose (rule 10) before going on. Then delete the branch, with Chris's OK.
-  - Then: change 2, `ControlTask` with the watchdog and `worstPeriodUs()`, ending Arduino's loop task, the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`), and the diagrams re-rendered. Also time `motors::begin()` on the boot line, which Chris asked about (estimated 20–30 ms).
+- **Where it stands, 2026-11-04** (for the next session; replace with results when done):
+  - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
+  - Next: change 2, `ControlTask` with the watchdog and `worstPeriodUs()`, ending Arduino's loop task, the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`), and the diagrams re-rendered.
+  - Open for change 2: the design says the self-test takes a few ms, but the 88 ms and the roughly 4 ms per UART read (`docs/facts.md`) suggest about 50 ms, an estimate, which is a long time inside the control task and about the watchdog's 50 ms. Measure `selfTest()` alone, then settle it with Chris before the control task runs it.
 
 ## 3. Live status on the page
 

@@ -25,7 +25,6 @@ constexpr uint32_t kDriverUartBaud = 115200;
 constexpr uint8_t kDriverAddress[2] = {0, 1};  // set by MS1/MS2 at power-up
 constexpr float kSenseResistorOhm = 0.11f;     // from the legacy config, unconfirmed
 constexpr uint16_t kMotorCurrentMa = 1200;     // RMS
-constexpr int kSelfTestMicrosteps = 8;         // sent with the drivers disabled
 // The motors are mounted mirror-image, so one wheel's DIR is reversed.
 // A guess until slice 2's check 4 (docs/facts.md, open question 7).
 constexpr bool kDirHighIsForward[2] = {true, false};
