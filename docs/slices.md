@@ -94,17 +94,14 @@ Applies to every slice:
 - **Needs from Chris:** the robot on a stand with its wheels off the floor, motor power, chalk, and an OK to flash and run the motors.
 - **Size:** about 180 lines; 2 changes.
 - **Not in this slice:** the IMU and balancing.
-- **Where it stands, 2026-11-04** (for the next session; replace with results when done):
-  - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
-  - Done: change 2's first commit, `ControlTask` with the watchdog and `worstPeriodUs()`, the loop task ended, `selfTest()` at 32 ms, and the core 1 allow-list. Installed over WiFi as 0.1.2; results in `docs/facts.md`.
-  - Done: change 2's second commit, the per-tick callback and the bench tests (`test/test_bench_motors`, checks 1 to 5; `test/test_bench_timing`, check 6). Checks 1 to 5 pass, and check 6 passes on the laptop's USB at 5,463 µs (`docs/facts.md`).
-  - Next: check 6 without the laptop. The board has no battery feed of its own (`docs/facts.md`), so "USB unplugged" means on the robot's own USB power path. The timing test starts by itself at power-up; keep the page busy from the laptop, and `curl balancebot.local:8080` gives the result.
-  - Also in change 2, approved by Chris:
-    - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task. They stay as they are unless check 6 shows a problem.
-    - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
-    - Check 6 runs with WiFi active, once on the laptop's USB and once on the robot's own USB power path.
-    - The first commit has no motor commands, so it can install over WiFi; the bench tests are a second commit.
-  - Decided for change 2 (`docs/decisions.md`, 2026-11-04): `selfTest()` loses its duplicate reads, and the design gives its measured time. The watchdog's pause is built with Stand up. Slice 4 confirms the missed ticks don't upset the tilt estimate.
+- **Results, 2026-11-04,** with the wheels off the floor (details in `docs/facts.md`):
+  1. Both drivers answer and hold their settings.
+  2. The self-test passes on the robot, and laptop tests show it fails.
+  3. Ten ramps each way ended on the chalk marks.
+  4. A positive speed turns both wheels forward; `kDirHighIsForward` was right.
+  5. The motors stopped 51 to 56 ms after the task was held up.
+  6. Worst tick 5,017 µs over 5 minutes on the robot's USB power, with `StepperTask` on core 0 and about 9 page requests a second. On the laptop's USB it ran only with `StepperTask` on core 1: 5,463 µs.
+- **Left over:** the watchdog's pause is built with Stand up, and slice 4 confirms the missed ticks don't upset the tilt estimate. Both wheels went free once, unexplained (`docs/facts.md`).
 
 ## 2.5. A log you can read without USB
 
