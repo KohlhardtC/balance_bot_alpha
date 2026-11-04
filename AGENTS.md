@@ -12,7 +12,7 @@ This project follows **ck-vibe-code-kit v0.9** (commit `7d4308d`). A pinned copy
 - **Legacy reference:** `~/Documents/Claude/Projects/2 wheel robot project`, frozen at tag `legacy-v1`. Read it to look things up; never copy its code without a decision in `docs/decisions.md`.
 - **Build:** `pio run -e feather`, set up in the first slice
 - **Test:** `pio test -e native`, set up in the first slice
-- **Bench tests on the robot:** `pio test -e feather`. They flash over USB and turn the motors, so they need the owner's OK, with him there.
+- **Bench tests on the robot:** `pio test -e feather_ota -f <test> --without-testing`, then `curl balancebot.local:8080` for the result. They install over WiFi and turn the motors by themselves, so they need the owner's OK, with him there. USB (`pio test -e feather`) is the fallback.
 
 ## Never without the owner's explicit OK
 

@@ -1,7 +1,10 @@
 // Bench tests on the robot: slice 2's checks 1 to 5 (docs/slices.md). They TURN
-// THE MOTORS: wheels off the floor, with Chris there. Run with
-// pio test -e feather -f test_bench_motors
+// THE MOTORS: wheels off the floor, with Chris there. Install over WiFi with
+// pio test -e feather_ota -f test_bench_motors --without-testing
+// It starts by itself once installed, and at every power-up. Follow it with
+// curl balancebot.local:8080
 #include <Arduino.h>
+#include <ESPAsyncWebServer.h>
 #include <unity.h>
 
 #include "ControlTask.h"
@@ -17,6 +20,10 @@ volatile float accel = 0;      // m/s²
 volatile int ticksLeft = 0;    // accel applies for this many ticks
 volatile bool holdUp = false;  // stall the task once, for the watchdog
 volatile uint32_t heldAtUs = 0;
+
+AsyncWebServer resultServer(8080);
+volatile bool finished = false;
+volatile uint32_t stoppedAfterUs = 0;  // check 5's result
 
 void onTick() {
   if (holdUp) {
@@ -91,7 +98,7 @@ void test_the_watchdog_stops_the_motors_within_60_ms() {
   TEST_ASSERT_TRUE(motors::wheelSpeed() > 0);
   holdUp = true;
   while (motors::wheelSpeed() != 0 && !(heldAtUs && micros() - heldAtUs > 150000)) delay(1);
-  const uint32_t stoppedAfterUs = micros() - heldAtUs;
+  stoppedAfterUs = micros() - heldAtUs;
   char result[48];
   snprintf(result, sizeof result, "stopped after %lu us", (unsigned long)stoppedAfterUs);
   TEST_MESSAGE(result);
@@ -104,6 +111,14 @@ void setup() {
   const bool ready = motors::begin();
   network::begin();  // WiFi shares core 0 with StepperTask, so test the steps with it up
   webui::begin();
+  resultServer.on("/", HTTP_GET, [ready](AsyncWebServerRequest* request) {
+    String text = finished ? "finished" : String("running ") + Unity.CurrentTestName;
+    text += ready ? ", drivers ok" : ", DRIVERS FAILED";
+    text += ", failed tests " + String(Unity.TestFailures);
+    text += ", stopped after " + String(stoppedAfterUs) + " us\n";
+    request->send(200, "text/plain", text);
+  });
+  resultServer.begin();
   controltask::start(onTick);
   RUN_TEST(test_the_drivers_hold_their_settings);
   if (ready) {  // the wheels turn only if both drivers answered
@@ -111,6 +126,7 @@ void setup() {
     RUN_TEST(test_positive_speed_turns_both_wheels_forward);
     RUN_TEST(test_the_watchdog_stops_the_motors_within_60_ms);
   }
+  finished = true;
   UNITY_END();
 }
 

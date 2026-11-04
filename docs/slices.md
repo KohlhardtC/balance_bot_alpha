@@ -106,7 +106,7 @@ Applies to every slice:
 ## 2.5. A log you can read without USB
 
 - **Goal:** with no USB cable, Chris and the agent can read what the robot printed and why it last restarted, at `balancebot.local/log`. From then on, day-to-day work runs over WiFi: installs, logs and status. USB is still needed in three cases:
-  - Bench tests run with `pio test -e feather`, which report over serial. A later check written that way runs from the page or the log instead, or plugs in for that session.
+  - Bench tests, only as the fallback: they install over WiFi and report on port 8080 (`docs/decisions.md`, 2026-11-04).
   - Recovery, when a bad build crashes before WiFi comes up.
   - Crash traces: `/log` shows that the robot crashed and the kind of reset, but not where in the code.
 
