@@ -82,7 +82,7 @@ void test_ten_ramps_each_way_return_to_the_chalk_mark() {
   delay(15000);
 }
 
-// Check 5. Last, since the stall spoils worstPeriodUs().
+// Check 5. Last, since the motors stay stopped afterwards.
 void test_the_watchdog_stops_the_motors_within_60_ms() {
   motors::enable(true);
   ramp(1.0f, ticksFor(0.2f, 1.0f));

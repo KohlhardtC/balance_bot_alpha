@@ -20,7 +20,7 @@ struct Readback {
   uint32_t gconf;
   uint16_t microsteps;
   bool interpolation;
-  uint16_t currentMa;   // RMS, as the driver reports it
+  uint16_t currentMa;   // RMS; the library works it out from its own copy of IRUN
 };
 
 // True if the driver answered and holds the settings Motors wrote. The

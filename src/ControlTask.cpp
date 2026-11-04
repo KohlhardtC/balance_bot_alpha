@@ -37,7 +37,10 @@ void run(void*) {
 // Runs in esp_timer's task on core 0, so a stalled core 1 task can't hold it
 // up. Stays stopped: only motors::enable(true) starts the motors again.
 void watchdog(void*) {
-  if (nowUs() - lastTickUs > cfg::kWatchdogTimeoutUs) motors::emergencyStop();
+  // Read the tick first: if one landed after reading the clock, the difference
+  // would wrap to a huge number and stop the motors for no reason.
+  const uint32_t last = lastTickUs;
+  if (nowUs() - last > cfg::kWatchdogTimeoutUs) motors::emergencyStop();
 }
 
 }  // namespace

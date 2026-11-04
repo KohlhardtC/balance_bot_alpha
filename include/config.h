@@ -6,7 +6,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.1.3";
+constexpr const char* kFirmwareVersion = "0.1.4";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";    // balancebot.local
@@ -32,7 +32,7 @@ constexpr bool kDirHighIsForward[2] = {true, false};
 // Wheels and motors (docs/facts.md, docs/design.md "Parameters")
 constexpr float kWheelDiameterM = 0.100f;  // measured by Chris
 constexpr int kMicrosteps = 8;
-constexpr float kWheelSpeedLimitMps = 0.6f;  // each wheel's cap
+constexpr float kWheelSpeedLimitMps = 0.6f;  // cap on the shared speed, before turn is added
 constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
 // Control task (docs/design.md, Timing)

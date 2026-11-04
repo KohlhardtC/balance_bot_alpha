@@ -8,7 +8,8 @@
 namespace network {
 
 // Joins WiFi, or starts the hotspot after kWifiJoinTimeoutMs, then starts
-// mDNS and updates. Blocks until WiFi is up; call before webui::begin().
+// mDNS and updates. Blocks while joining WiFi, and carries on if the hotspot
+// fails. Call before webui::begin().
 void begin();
 
 // The robot's address: on home WiFi, or 192.168.4.1 on its hotspot.

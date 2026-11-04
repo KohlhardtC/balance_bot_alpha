@@ -21,7 +21,7 @@ FastAccelStepperEngine engine;
 FastAccelStepper* steppers[2] = {nullptr, nullptr};
 
 std::atomic<bool> stopped{true};  // written by any task, read by the control task
-float speed = 0;                  // m/s; only the control task touches it
+float speed = 0;                  // m/s; enable() resets it, then drive() owns it
 
 float toSteps(float metres) {
   return units::toMicrosteps(metres, cfg::kMicrosteps, cfg::kWheelDiameterM);
@@ -49,6 +49,12 @@ drivercheck::Readback readBack(TMC2209Stepper& d) {
   const bool answered = io.sr != 0 && io.sr != 0xFFFFFFFF;
   return {answered, io.version, d.GCONF(), uint16_t(256 >> chop.mres), chop.intpol,
           d.rms_current()};
+}
+
+void haltSteppers() {
+  for (FastAccelStepper* s : steppers) {
+    if (s) s->forceStop();
+  }
 }
 
 // Sets one wheel turning at mps (m/s, signed); FastAccelStepper ramps to it.
@@ -103,14 +109,13 @@ void drive(float accel, float turn) {
   speed = fminf(fmaxf(speed + accel * dt, -cfg::kWheelSpeedLimitMps), cfg::kWheelSpeedLimitMps);
   setWheel(steppers[0], speed + turn);
   setWheel(steppers[1], speed - turn);
+  if (stopped) haltSteppers();  // a stop landed mid-way: keep what it halted halted
 }
 
 void emergencyStop() {
   stopped = true;
   digitalWrite(cfg::kPinDriverEnable, HIGH);  // the drivers stop at once
-  for (FastAccelStepper* s : steppers) {
-    if (s) s->forceStop();
-  }
+  haltSteppers();
 }
 
 float wheelSpeed() { return stopped ? 0 : speed; }
