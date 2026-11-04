@@ -6,6 +6,8 @@
 
 #include "ControlTask.h"
 #include "Motors.h"
+#include "RobotNetwork.h"
+#include "WebUi.h"
 #include "config.h"
 
 namespace {
@@ -100,6 +102,8 @@ void setup() {
   delay(5000);  // lets USB serial reconnect, and gives a moment to stand clear
   UNITY_BEGIN();
   const bool ready = motors::begin();
+  network::begin();  // WiFi shares core 0 with StepperTask, so test the steps with it up
+  webui::begin();
   controltask::start(onTick);
   RUN_TEST(test_the_drivers_hold_their_settings);
   if (ready) {  // the wheels turn only if both drivers answered
