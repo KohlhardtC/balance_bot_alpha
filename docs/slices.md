@@ -13,6 +13,7 @@ Applies to every slice:
 | 0 | Spike: the platform and libraries work together | done |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
 | 2 | Motors under the control loop | current |
+| 2.5 | A log you can read without USB | next |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
 | 5 | Holds its place and stands itself up | next |
@@ -101,6 +102,33 @@ Applies to every slice:
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
     - Check 6 runs with WiFi active.
   - Open for change 2: the design says the self-test takes a few ms, but it measures 48 ms (`docs/facts.md`), which is a long time inside the control task and about the watchdog's 50 ms. Settle it with Chris before the control task runs it.
+
+## 2.5. A log you can read without USB
+
+- **Goal:** with no USB cable, Chris and the agent can read what the robot printed and why it last restarted, at `balancebot.local/log`. From then on, day-to-day work runs over WiFi: installs, logs and status. USB is still needed in three cases:
+  - Bench tests run with `pio test -e feather`, which report over serial. A later check written that way runs from the page or the log instead, or plugs in for that session.
+  - Recovery, when a bad build crashes before WiFi comes up.
+  - Crash traces: `/log` shows that the robot crashed and the kind of reset, but not where in the code.
+
+  Installing over WiFi without asking still applies only to firmware that can't turn the motors (`docs/decisions.md`, 2026-11-03).
+- **Builds:**
+  - `LogBuffer` in `lib/logic/`: a fixed ring of text lines that drops the oldest whole lines when full. Own code: about 30 lines, and a library would add a dependency for less than it saves.
+  - `Log` in `src/`: `log::print()` adds a time-stamped line to the buffer and writes it to serial, guarded by a spinlock. It replaces every `Serial.printf` in the firmware.
+  - A `/log` route in `WebUi` that returns the buffer as plain text, and a link to it on the page.
+  - The reset reason (`esp_reset_reason()`) as a log line at every boot.
+  - For the control task: a non-waiting FreeRTOS queue of small records (an event code and the time). It never formats text or touches serial; `/log` turns the records into lines when it's read. The watchdog firing is the first event.
+  - One knob, `kLogBytes`, starting at 4 KB of internal RAM, a guess. Design changes, for Chris's OK with this slice: `Log` and `LogBuffer` in the modules table, the class diagrams and `docs/knobs.md`.
+- **Acceptance test:**
+  1. Laptop tests: the buffer keeps the newest lines in order, drops the oldest whole, and cuts an overlong line without overrunning.
+  2. `pio run -e feather` builds, with the app under 1,408 KB.
+  3. On battery with USB unplugged, `curl balancebot.local/log` shows the version, the WiFi join, the self-test result and the reset reason.
+  4. The reset reason reads as a software restart after an update over WiFi, and as power-on after a power cycle.
+  5. A watchdog stop appears in the log with its time, with the motors off.
+  6. With USB unplugged and `/log` fetched once a second, the worst tick period stays under 5.5 ms over 5 minutes.
+  7. No line in the log contains a password.
+- **Needs from Chris:** the battery in, the USB cable pulled for checks 3 and 6, and an OK to flash if the watchdog check needs it.
+- **Size:** about 60 lines of C++ and 1 of page; 1 change.
+- **Not in this slice:** live streaming of the log to the page, keeping the log across a restart, and writing it to flash, which the design forbids while the motors run.
 
 ## 3. Live status on the page
 
