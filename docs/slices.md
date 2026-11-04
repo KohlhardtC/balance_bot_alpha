@@ -98,10 +98,11 @@ Applies to every slice:
   - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
   - Next: change 2, `ControlTask` with the watchdog and `worstPeriodUs()`, ending Arduino's loop task, the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`), and the diagrams re-rendered.
   - Also in change 2, approved by Chris:
-    - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task: pin them or show they're harmless, with Chris's OK.
+    - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task. They stay as they are unless check 6 shows a problem.
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.
-    - Check 6 runs with WiFi active.
-  - Open for change 2: the design says the self-test takes a few ms, but it measures 48 ms (`docs/facts.md`), which is a long time inside the control task and about the watchdog's 50 ms. Settle it with Chris before the control task runs it.
+    - Check 6 runs with WiFi active, once with USB plugged in and once unplugged.
+    - The first commit has no motor commands, so it can install over WiFi; the bench tests are a second commit.
+  - Decided for change 2 (`docs/decisions.md`, 2026-11-04): `selfTest()` loses its duplicate reads, the watchdog pauses while it runs, and the design gives its measured time. Slice 4 confirms the missed ticks don't upset the tilt estimate.
 
 ## 2.5. A log you can read without USB
 
