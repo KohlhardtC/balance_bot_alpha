@@ -97,7 +97,8 @@ Applies to every slice:
 - **Where it stands, 2026-11-04** (for the next session; replace with results when done):
   - Done: change 1, `Motors` and `DriverCheck`, and the boot lines printed after WiFi. The self-test now only checks that both drivers answer and hold their settings, and it passes on the robot (`docs/decisions.md`, 2026-11-04). `motors::begin()` is timed on the boot line: 88 ms.
   - Done: change 2's first commit, `ControlTask` with the watchdog and `worstPeriodUs()`, the loop task ended, `selfTest()` at 32 ms, and the core 1 allow-list. Installed over WiFi as 0.1.2; results in `docs/facts.md`.
-  - Next: change 2's second commit, the per-tick callback and the bench tests on the robot (`pio test -e feather`, added to `docs/design.md` and `AGENTS.md`).
+  - Written, not yet run: change 2's second commit, the per-tick callback and the bench tests (`test/test_bench_motors`, checks 1 to 5; `test/test_bench_timing`, check 6).
+  - Next, with Chris there, the wheels off the floor, motor power and chalk: `pio test -e feather -f test_bench_motors`, then check 6 with `-f test_bench_timing` twice, keeping the page busy from the laptop. For the USB-unplugged run, pull the cable once the wheels turn; `pio test` stops, the robot carries on, and `curl balancebot.local:8080` gives the result.
   - Also in change 2, approved by Chris:
     - Core audit: done, results in `docs/facts.md`. The USB tasks `usbd` and `arduino_usb_events` are unpinned at priority 24, above the control task. They stay as they are unless check 6 shows a problem.
     - `docs/design.md` gains an allow-list for core 1, the control task, FastAccelStepper's task and the system tasks that must be there, and the rule that the control task never prints.

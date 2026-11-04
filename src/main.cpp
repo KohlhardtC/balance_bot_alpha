@@ -1,6 +1,9 @@
 // simple-balance-bot firmware, version 1 (docs/design.md).
 // Slice 2: sets up and self-tests the motor drivers with the motors off, joins
 // WiFi, serves a placeholder page, installs updates and runs the control task.
+// Left out of `pio test -e feather`, whose tests have their own setup().
+#ifndef PIO_UNIT_TESTING
+
 #include <Arduino.h>
 
 #include "ControlTask.h"
@@ -33,3 +36,5 @@ void setup() {
 // Never runs, since setup() ends the task that would call it; the Arduino
 // core needs it to link.
 void loop() {}
+
+#endif  // PIO_UNIT_TESTING

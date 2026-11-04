@@ -14,6 +14,7 @@ namespace {
 // wrap after 71 minutes, but the differences between them stay right.
 std::atomic<uint32_t> lastTickUs{0};  // written by tick(), read by the watchdog
 std::atomic<uint32_t> worstUs{0};
+void (*tickHook)() = nullptr;  // set before the task starts, then only read
 
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
@@ -22,6 +23,7 @@ void tick() {
   const uint32_t period = now - lastTickUs;
   lastTickUs = now;
   if (period > worstUs) worstUs = period;
+  if (tickHook) tickHook();
 }
 
 void run(void*) {
@@ -42,7 +44,8 @@ void watchdog(void*) {
 
 namespace controltask {
 
-void start() {
+void start(void (*onTick)()) {
+  tickHook = onTick;
   lastTickUs = nowUs();
   // The stack the loop task had; setup() ends that task.
   xTaskCreatePinnedToCore(run, "control", CONFIG_ARDUINO_LOOP_STACK_SIZE, nullptr,

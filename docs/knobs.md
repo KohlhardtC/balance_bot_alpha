@@ -34,4 +34,5 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kFullStepsPerRev` | 200, the motors' full steps per turn; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |
+| `#ifndef PIO_UNIT_TESTING` | Leaves `main.cpp` out of bench test builds, which have their own `setup()` (`docs/decisions.md`, 2026-11-04) |
 | `#if __has_include("secrets.h")` | Stops the build with a clear message when `secrets.h` is missing (design, choice 8) |

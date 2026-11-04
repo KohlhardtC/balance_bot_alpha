@@ -1,0 +1,82 @@
+// Bench test on the robot: slice 2's check 6 (docs/slices.md). TURNS THE MOTORS
+// for 5 minutes: wheels off the floor, with Chris there. Run with
+// pio test -e feather -f test_bench_timing
+// Keep the page busy from the laptop while it runs, so WiFi is active. It runs
+// once with USB plugged in and once unplugged: pull the cable once the wheels
+// turn, and read the result with curl balancebot.local:8080
+#include <Arduino.h>
+#include <ESPAsyncWebServer.h>
+#include <unity.h>
+
+#include "ControlTask.h"
+#include "Motors.h"
+#include "RobotNetwork.h"
+#include "WebUi.h"
+#include "config.h"
+
+namespace {
+
+constexpr uint32_t kRunMs = 5 * 60 * 1000;
+constexpr uint32_t kWorstAllowedUs = 5500;  // design, Budgets
+constexpr float kAccel = 2.0f;              // m/s²: swings between ±0.3 m/s
+constexpr int kSwingTicks = 60;             // ticks from one extreme to the other
+
+AsyncWebServer resultServer(8080);
+volatile bool running = false;
+volatile bool finished = false;
+volatile int tickCount = 0;
+bool driversOk = false;
+
+// Up to +0.3 m/s, then back and forth between ±0.3 m/s, so the step generator
+// keeps changing speed and direction.
+void onTick() {
+  if (!running) return motors::drive(0, 0);
+  const int t = tickCount;
+  tickCount = t + 1;
+  const int swing = (t + kSwingTicks / 2) / kSwingTicks;
+  motors::drive(swing % 2 == 0 ? kAccel : -kAccel, 0);
+}
+
+}  // namespace
+
+void setUp() {}
+
+// Runs after a failed assert too, so no test can leave the motors on.
+void tearDown() {
+  running = false;
+  motors::enable(false);
+}
+
+void test_the_drivers_answered() { TEST_ASSERT_TRUE(driversOk); }
+
+// Check 6.
+void test_worst_tick_stays_under_5_5_ms_for_5_minutes() {
+  motors::enable(true);
+  running = true;
+  delay(kRunMs);
+  running = false;
+  motors::enable(false);
+  finished = true;
+  TEST_ASSERT_LESS_THAN_UINT32(kWorstAllowedUs, controltask::worstPeriodUs());
+}
+
+void setup() {
+  delay(5000);  // lets USB serial reconnect, and gives a moment to stand clear
+  UNITY_BEGIN();
+  driversOk = motors::begin();
+  network::begin();
+  webui::begin();
+  resultServer.on("/", HTTP_GET, [](AsyncWebServerRequest* request) {
+    String text = finished ? "finished" : running ? "running" : "not started";
+    text += ", worst tick " + String(controltask::worstPeriodUs()) + " us\n";
+    request->send(200, "text/plain", text);
+  });
+  resultServer.begin();
+  controltask::start(onTick);
+  RUN_TEST(test_the_drivers_answered);
+  // The wheels turn only if both drivers answered.
+  if (driversOk) RUN_TEST(test_worst_tick_stays_under_5_5_ms_for_5_minutes);
+  UNITY_END();
+}
+
+void loop() {}

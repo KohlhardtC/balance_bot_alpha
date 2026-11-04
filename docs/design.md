@@ -46,7 +46,7 @@ classDiagram
     direction LR
     class ControlTask {
         <<core 1, 200 Hz>>
-        +start()
+        +start(onTick)
         +worstPeriodUs() uint32_t
         -tick()
         -watchdog()
@@ -402,5 +402,6 @@ Approved by Chris, 2026-11-02.
 - **Prerequisite:** PlatformIO running on Python 3.10–3.14; the Arduino core 3 platform refuses older ones, including macOS's built-in Python. One way: `uv tool install --python 3.13 platformio`, then use `~/.local/bin/pio`.
 - **Build:** `pio run -e feather` · **Update over WiFi:** `pio run -e feather_ota -t upload`
 - **Test:** `pio test -e native`
+- **Bench tests on the robot:** `pio test -e feather`, or one of them with `-f test_bench_motors` or `-f test_bench_timing`. They flash over USB and turn the motors, so they need Chris's OK, with him there. They command the motors through `controltask::start(onTick)`, which the firmware calls with nothing, so no test code ends up in the firmware.
 - **Design and knob check:** `python3 tools/check.py`, run before every commit by `tools/hooks/pre-commit` (once per clone: `git config core.hooksPath tools/hooks`). It fails when the code has a module, public function or dependency the class diagrams don't show, or a constant, enum value, `#if` or build flag missing from `docs/knobs.md`.
 - **Diagram images:** `python3 tools/render_diagrams.py`, after any diagram change (needs Node)

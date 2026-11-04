@@ -1,0 +1,110 @@
+// Bench tests on the robot: slice 2's checks 1 to 5 (docs/slices.md). They TURN
+// THE MOTORS: wheels off the floor, with Chris there. Run with
+// pio test -e feather -f test_bench_motors
+#include <Arduino.h>
+#include <unity.h>
+
+#include "ControlTask.h"
+#include "Motors.h"
+#include "config.h"
+
+namespace {
+
+// What the control task does each tick, set from the test.
+volatile float accel = 0;      // m/s²
+volatile int ticksLeft = 0;    // accel applies for this many ticks
+volatile bool holdUp = false;  // stall the task once, for the watchdog
+volatile uint32_t heldAtUs = 0;
+
+void onTick() {
+  if (holdUp) {
+    holdUp = false;
+    heldAtUs = micros();
+    vTaskDelay(pdMS_TO_TICKS(200));  // four times the watchdog's limit
+    return;
+  }
+  const bool ramping = ticksLeft > 0;
+  if (ramping) ticksLeft = ticksLeft - 1;
+  motors::drive(ramping ? accel : 0, 0);
+}
+
+// Changes the speed by accel for this many ticks, and returns when done.
+void ramp(float mps2, int ticks) {
+  accel = mps2;
+  ticksLeft = ticks;
+  while (ticksLeft > 0) delay(1);
+}
+
+// Ticks to reach a speed at an acceleration.
+int ticksFor(float mps, float mps2) {
+  return lroundf(mps / (mps2 * cfg::kControlPeriodUs * 1e-6f));
+}
+
+}  // namespace
+
+void setUp() {}
+
+// Runs after a failed assert too, so no test can leave the motors on.
+void tearDown() {
+  ticksLeft = 0;
+  motors::enable(false);
+}
+
+// Checks 1 and 2: begin() in setup() has already run the self-test once.
+void test_the_drivers_hold_their_settings() { TEST_ASSERT_TRUE(motors::selfTest()); }
+
+// Check 4, by eye: both wheels must turn the way the robot would drive
+// forward. If one doesn't, fix kDirHighIsForward.
+void test_positive_speed_turns_both_wheels_forward() {
+  TEST_MESSAGE("WATCH: both wheels should turn FORWARD for 3 s");
+  motors::enable(true);
+  const int ticks = ticksFor(0.1f, 1.0f);
+  ramp(1.0f, ticks);
+  delay(3000);
+  ramp(-1.0f, ticks);
+}
+
+// Check 3: 10 trips out and back at the limits. Chalk both wheels first; they
+// must end on their marks, or steps were skipped.
+void test_ten_ramps_each_way_return_to_the_chalk_mark() {
+  TEST_MESSAGE("WATCH: both wheels should end on their chalk marks");
+  motors::enable(true);
+  const int ticks = ticksFor(cfg::kWheelSpeedLimitMps, cfg::kAccelLimitMps2);
+  for (int i = 0; i < 10; ++i) {
+    for (float direction : {1.0f, -1.0f}) {
+      ramp(direction * cfg::kAccelLimitMps2, ticks);
+      ramp(-direction * cfg::kAccelLimitMps2, ticks);
+      delay(200);
+    }
+  }
+}
+
+// Check 5. Last, since the stall spoils worstPeriodUs().
+void test_the_watchdog_stops_the_motors_within_60_ms() {
+  motors::enable(true);
+  ramp(1.0f, ticksFor(0.2f, 1.0f));
+  TEST_ASSERT_TRUE(motors::wheelSpeed() > 0);
+  holdUp = true;
+  while (motors::wheelSpeed() != 0 && !(heldAtUs && micros() - heldAtUs > 150000)) delay(1);
+  const uint32_t stoppedAfterUs = micros() - heldAtUs;
+  char result[48];
+  snprintf(result, sizeof result, "stopped after %lu us", (unsigned long)stoppedAfterUs);
+  TEST_MESSAGE(result);
+  TEST_ASSERT_LESS_THAN_UINT32(60000, stoppedAfterUs);
+}
+
+void setup() {
+  delay(5000);  // lets USB serial reconnect, and gives a moment to stand clear
+  UNITY_BEGIN();
+  const bool ready = motors::begin();
+  controltask::start(onTick);
+  RUN_TEST(test_the_drivers_hold_their_settings);
+  if (ready) {  // the wheels turn only if both drivers answered
+    RUN_TEST(test_positive_speed_turns_both_wheels_forward);
+    RUN_TEST(test_ten_ramps_each_way_return_to_the_chalk_mark);
+    RUN_TEST(test_the_watchdog_stops_the_motors_within_60_ms);
+  }
+  UNITY_END();
+}
+
+void loop() {}
