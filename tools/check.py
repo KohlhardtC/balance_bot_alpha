@@ -30,8 +30,12 @@ LIBRARY_HEADERS = {
     "ArduinoOTA.h": "ArduinoCore", "ESPmDNS.h": "ArduinoCore",
     "WiFi.h": "ArduinoCore", "WiFiMulti.h": "ArduinoCore",
     "esp_timer.h": "esp_timer",
+    "Fusion.h": "Fusion",
+    "Adafruit_LSM6DSOX.h": "Adafruit_LSM6DS",
+    "ArduinoJson.h": "ArduinoJson",
 }
-IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h"}
+IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
+                   "Wire.h", "ImuTypes.h"}
 
 errors, notes = [], []
 

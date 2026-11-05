@@ -41,6 +41,17 @@ constexpr int kMicrosteps = 8;
 constexpr float kWheelSpeedLimitMps = 0.6f;  // cap on the shared speed, before turn is added
 constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
+// IMU (docs/facts.md, docs/design.md "Parameters")
+constexpr int kPinImuSda = 3;
+constexpr int kPinImuScl = 4;
+
+// Tilt estimator (docs/design.md, Fusion settings and TiltEstimator)
+constexpr float kFusionGain = 0.5f;
+constexpr float kFusionAccelRejection = 10.0f;   // degrees
+constexpr float kFusionRecoveryTime = 5.0f;       // seconds
+constexpr int kCalibrationSamples = 200;           // ~1 s at 200 Hz
+constexpr float kCalibrationThreshold = 1.0f;      // deg/s; still if below
+
 // Control task (docs/design.md, Timing)
 constexpr uint32_t kControlPeriodUs = 5000;     // 200 Hz
 constexpr int kControlTaskCore = 1;

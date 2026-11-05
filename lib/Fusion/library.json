@@ -1,0 +1,7 @@
+{
+    "name": "Fusion",
+    "version": "1.3.3",
+    "description": "AHRS and gyro bias tracking (x-io Technologies)",
+    "frameworks": "*",
+    "platforms": "*"
+}

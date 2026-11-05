@@ -36,6 +36,14 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kMicrosteps` | 8 (design, Parameters) |
 | `kPi` | Used by `Units`; a fixed fact, not a setting |
 | `kFullStepsPerRev` | 200, the motors' full steps per turn; a fixed fact, not a setting |
+| `kPinImuSda` | GPIO 3, I2C data for the LSM6DSOX (`docs/facts.md`) |
+| `kPinImuScl` | GPIO 4, I2C clock for the LSM6DSOX (`docs/facts.md`) |
+| `kFusionGain` | 0.5, Fusion's suggested AHRS gain (design, Parameters) |
+| `kFusionAccelRejection` | 10 deg, acceleration rejection threshold (design, Parameters) |
+| `kFusionRecoveryTime` | 5 s, recovery from rejection (design, Parameters) |
+| `kCalibrationSamples` | 200 (~1 s at 200 Hz), still samples to calibrate the gyro (design, TiltEstimator) |
+| `kCalibrationThreshold` | 1.0 deg/s, max gyro rate to count as still during calibration; a starting guess |
+| `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |
 | `#ifndef PIO_UNIT_TESTING` | Leaves `main.cpp` out of bench test builds, which have their own `setup()` (`docs/decisions.md`, 2026-11-04) |
