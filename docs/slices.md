@@ -129,13 +129,13 @@ Applies to every slice:
 - **Needs from Chris:** the board on the robot's own USB power path for checks 3 and 6, and an OK to flash if the watchdog check needs it.
 - **Size:** about 60 lines of C++ and 1 of page; 1 change.
 - **Not in this slice:** live streaming of the log to the page, keeping the log across a restart, and writing it to flash, which the design forbids while the motors run.
-- **Results, 2026-11-05,** on firmware 0.1.6. The module is `RobotLog`, not `Log` (`docs/decisions.md`). After them, 0.1.7 took out the log's serial output, so the log is `/log` alone. Checks 1, 2, 3 and 7 were repeated on it; 4, 5 and 6 weren't:
+- **Results, 2026-11-05,** on firmware 0.1.6. The module is `RobotLog`, not `Log` (`docs/decisions.md`). After them, 0.1.7 took out the log's serial output, so the log is `/log` alone. Checks 1, 2, 3, 6 and 7 were repeated on it; 4 and 5 weren't:
   1. Pass: 9 laptop tests of `LogBuffer`.
   2. Pass: the app is 1,189 KB of 1,408 KB.
   3. Pass: on the robot's own USB power path, confirmed by Chris, `/log` shows the version, the WiFi join, the self-test result and the reset reason.
   4. Pass: after an update over WiFi it reads "software restart (3)", and after a power cycle "power-on (1)".
   5. Pass: `test_bench_log` held up the control task twice, with the motors never enabled. Each stall logged one watchdog stop, 60 ms after the line before it.
-  6. Pass: worst tick 5,036 µs over 5 minutes running, in `test_bench_timing`, with `/log` fetched 254 times and none failed. That build's log held one line, so the fetches were small, not a full 4 KB.
+  6. Pass: worst tick 5,036 µs over 5 minutes running, in `test_bench_timing`, with `/log` fetched 254 times and none failed. On 0.1.7: 5,032 µs, again with 254 fetches and none failed. Both builds' logs held one line, so the fetches were small, not a full 4 KB.
   7. Pass: of the strings in `secrets.h`, only the WiFi name is in the log.
 
 ## 3. Live status on the page
