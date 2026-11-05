@@ -41,6 +41,10 @@ constexpr int kMicrosteps = 8;
 constexpr float kWheelSpeedLimitMps = 0.6f;  // cap on the shared speed, before turn is added
 constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
+// Battery (docs/facts.md, docs/design.md "Parameters")
+constexpr int kPinBatterySense = 8;     // ADC input, 100k/20k divider
+constexpr float kBatteryScale = 6.0f;   // divider ratio from meter reading
+
 // IMU (docs/facts.md, docs/design.md "Parameters")
 constexpr int kPinImuSda = 3;
 constexpr int kPinImuScl = 4;
@@ -59,5 +63,8 @@ constexpr int kControlTaskPriority = 23;        // the system's IPC task outrank
 constexpr int kStepperTaskCore = 0;             // FastAccelStepper's own task
 constexpr uint32_t kWatchdogTimeoutUs = 50000;  // no tick for this long stops the motors
 constexpr uint32_t kWatchdogCheckUs = 5000;     // how often the watchdog looks
+
+// Recorder (docs/design.md, Mailboxes)
+constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
 
 }  // namespace cfg

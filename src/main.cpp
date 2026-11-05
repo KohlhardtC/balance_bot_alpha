@@ -9,6 +9,7 @@
 #include <esp_system.h>
 
 #include "ControlTask.h"
+#include "Imu.h"
 #include "Motors.h"
 #include "RobotLog.h"
 #include "RobotNetwork.h"
@@ -42,6 +43,7 @@ void setup() {
   robotlog::print("Last reset: %s (%d)", resetReasonName(reason), (int)reason);
   robotlog::print("Motor drivers' self-test: %s, setup took %lu ms",
                   motorsOk ? "passed" : "FAILED", (unsigned long)motorsMs);
+  imu::begin();
   network::begin();
   webui::begin();
 

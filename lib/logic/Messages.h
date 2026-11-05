@@ -1,0 +1,29 @@
+#pragma once
+
+#include "ImuTypes.h"
+#include <ArduinoJson.h>
+#include <cstddef>
+
+namespace Messages {
+
+struct Command {
+    enum Type { kNone };
+    Type type = kNone;
+};
+
+inline size_t formatStatus(const Status& s, char* buf, size_t len) {
+    JsonDocument doc;
+    doc["tilt"] = s.tilt;
+    doc["tiltRate"] = s.tiltRate;
+    doc["battery"] = s.batteryV;
+    doc["worstUs"] = s.worstUs;
+    return serializeJson(doc, buf, len);
+}
+
+inline Command parseCommand(const char* json, size_t len) {
+    JsonDocument doc;
+    if (deserializeJson(doc, json, len)) return {};
+    return {};
+}
+
+}  // namespace Messages

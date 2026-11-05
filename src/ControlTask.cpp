@@ -5,8 +5,12 @@
 
 #include <atomic>
 
+#include "Imu.h"
 #include "Motors.h"
+#include "Recorder.h"
 #include "RobotLog.h"
+#include "StatusBox.h"
+#include "TiltEstimator.h"
 #include "config.h"
 
 namespace {
@@ -18,6 +22,13 @@ std::atomic<uint32_t> worstUs{0};
 void (*tickHook)() = nullptr;  // set before the task starts, then only read
 bool stalled = false;          // only the watchdog uses it
 
+TiltEstimator tiltEstimator(200.0f, cfg::kFusionGain, cfg::kFusionAccelRejection,
+                            cfg::kFusionRecoveryTime, cfg::kCalibrationSamples,
+                            cfg::kCalibrationThreshold);
+bool calibrated = false;
+uint32_t tickCount = 0;
+float batteryV = 0.0f;
+
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
 void tick() {
@@ -25,7 +36,29 @@ void tick() {
   const uint32_t period = now - lastTickUs;
   lastTickUs = now;
   if (period > worstUs) worstUs = period;
-  if (tickHook) tickHook();
+
+  if (tickHook) { tickHook(); return; }
+
+  ImuSample sample;
+  if (!imu::read(sample)) return;
+
+  if (!calibrated) {
+    calibrated = tiltEstimator.calibrate(sample);
+    return;
+  }
+
+  Tilt tilt = tiltEstimator.update(sample);
+  ++tickCount;
+
+  if (tickCount % 20 == 0) {
+    float rawV = analogReadMilliVolts(cfg::kPinBatterySense)
+                 * cfg::kBatteryScale / 1000.0f;
+    if (batteryV < 0.1f) batteryV = rawV;
+    else batteryV = batteryV * 0.98f + rawV * 0.02f;
+  }
+
+  StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs});
+  Recorder::append({now, tilt.angle, tilt.rate, batteryV});
 }
 
 void run(void*) {

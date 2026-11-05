@@ -43,8 +43,13 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kFusionRecoveryTime` | 5 s, recovery from rejection (design, Parameters) |
 | `kCalibrationSamples` | 200 (~1 s at 200 Hz), still samples to calibrate the gyro (design, TiltEstimator) |
 | `kCalibrationThreshold` | 1.0 deg/s, max gyro rate to count as still during calibration; a starting guess |
+| `kPinBatterySense` | GPIO 8, ADC input through 100k/20k divider (`docs/facts.md`) |
+| `kBatteryScale` | 6.0, the divider ratio from meter reading (design, Parameters) |
+| `kRecorderEntries` | 2000, 10 s of ticks at 200 Hz (design, Mailboxes) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |
 | `#ifndef PIO_UNIT_TESTING` | Leaves `main.cpp` out of bench test builds, which have their own `setup()` (`docs/decisions.md`, 2026-11-04) |
 | `#if __has_include("secrets.h")` | Stops the build with a clear message when `secrets.h` is missing (design, choice 8) |
+| `#ifdef ARDUINO` | Guards Arduino-only code (WString, etc.) so laptop tests can include the header |
+| `Type::kNone` | The "no command" sentinel in Messages::Command; stub for slice 4 |
