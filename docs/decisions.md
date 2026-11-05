@@ -62,4 +62,5 @@ Each decision, why, and when. To change one, add a new entry that replaces it; d
 
 - **The motor test's page shows the pack's voltage** (with Chris's OK). It's the raw reading of GPIO 8, not corrected. Why: the resets began on the first runs after a charge and faded, so each run needs a voltage beside its result. The firmware's battery reading still comes in slice 3.
 - **The board's resets are closed as unexplained** (Chris's call). They stopped on 2026-11-04 and 16 clean runs since, including a 15-minute soak, didn't bring them back. A forced stall and moving the wiring weren't tried. The facts record them as unexplained, not fixed. Why: with no way to reproduce them, more tests are guesses. If they return, slice 2.5's log gives the reset reason at every boot; start from `docs/facts.md`.
+- **The watchdog looks every 5 ms, not 10** (Chris's call). Why: its worst case was about 60 ms, right on check 5's limit, and the soak measured 60,014 µs. Looking twice as often leaves about 5 ms of margin on the last safety stop.
 - **The timing test waits for a start command too.** Why: the same reason as the motor test, so a crash can't loop the wheels.

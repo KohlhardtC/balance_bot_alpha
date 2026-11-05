@@ -26,7 +26,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kControlTaskCore` | Core 1 for the control task (design, Timing) |
 | `kControlTaskPriority` | 23, under the system's IPC task (design, Timing) |
 | `kWatchdogTimeoutUs` | 50 ms with no tick stops the motors (design, Timing) |
-| `kWatchdogCheckUs` | The watchdog looks every 10 ms (design, Timing) |
+| `kWatchdogCheckUs` | The watchdog looks every 5 ms, so the worst stop is about 55 ms (design, Timing; `docs/decisions.md`, 2026-11-05) |
 | `kStepperTaskCore` | Core 0 for FastAccelStepper's task, so core 1 only balances (`docs/decisions.md`, 2026-11-04) |
 | `kWheelDiameterM` | 100 mm, measured (`docs/facts.md`) |
 | `kMicrosteps` | 8 (design, Parameters) |

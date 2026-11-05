@@ -6,7 +6,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.1.4";
+constexpr const char* kFirmwareVersion = "0.1.5";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";    // balancebot.local
@@ -41,6 +41,6 @@ constexpr int kControlTaskCore = 1;
 constexpr int kControlTaskPriority = 23;        // the system's IPC task outranks it
 constexpr int kStepperTaskCore = 0;             // FastAccelStepper's own task
 constexpr uint32_t kWatchdogTimeoutUs = 50000;  // no tick for this long stops the motors
-constexpr uint32_t kWatchdogCheckUs = 10000;    // how often the watchdog looks
+constexpr uint32_t kWatchdogCheckUs = 5000;     // how often the watchdog looks
 
 }  // namespace cfg
