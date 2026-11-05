@@ -27,12 +27,17 @@ volatile bool started = false;
 volatile bool running = false;
 volatile bool finished = false;
 volatile int tickCount = 0;
+volatile uint32_t runWorstUs = 0;  // check 6 means while running, so not from boot
+uint32_t lastRunTickUs = 0;
 bool driversOk = false;
 
 // Up to +0.3 m/s, then back and forth between ±0.3 m/s, so the step generator
 // keeps changing speed and direction.
 void onTick() {
   if (!running) return motors::drive(0, 0);
+  const uint32_t now = micros();
+  if (lastRunTickUs && now - lastRunTickUs > runWorstUs) runWorstUs = now - lastRunTickUs;
+  lastRunTickUs = now;
   const int t = tickCount;
   tickCount = t + 1;
   const int swing = (t + kSwingTicks / 2) / kSwingTicks;
@@ -59,7 +64,7 @@ void test_worst_tick_stays_under_5_5_ms_for_5_minutes() {
   running = false;
   motors::enable(false);
   finished = true;
-  TEST_ASSERT_LESS_THAN_UINT32(kWorstAllowedUs, controltask::worstPeriodUs());
+  TEST_ASSERT_LESS_THAN_UINT32(kWorstAllowedUs, runWorstUs);
 }
 
 void setup() {
@@ -70,7 +75,9 @@ void setup() {
   webui::begin();
   resultServer.on("/", HTTP_GET, [](AsyncWebServerRequest* request) {
     String text = finished ? "finished" : running ? "running" : "not started";
-    text += ", worst tick " + String(controltask::worstPeriodUs()) + " us\n";
+    text += ", worst tick running " + String(runWorstUs) + " us";
+    text += ", since boot " + String(controltask::worstPeriodUs()) + " us";
+    text += ", failed tests " + String(Unity.TestFailures) + "\n";
     request->send(200, "text/plain", text);
   });
   resultServer.on("/start", HTTP_POST, [](AsyncWebServerRequest* request) {
