@@ -12,7 +12,7 @@ Applies to every slice:
 |---|---|---|
 | 0 | Spike: the platform and libraries work together | done |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
-| 2 | Motors under the control loop | current |
+| 2 | Motors under the control loop | done |
 | 2.5 | A log you can read without USB | next |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
