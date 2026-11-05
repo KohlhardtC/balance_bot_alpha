@@ -1,8 +1,10 @@
 // Bench test on the robot: slice 2's check 6 (docs/slices.md). TURNS THE MOTORS
 // for 5 minutes: wheels off the floor, with Chris there. Run with
 // pio test -e feather_ota -f test_bench_timing --without-testing
-// Keep the page busy from the laptop while it runs, so WiFi is active. It starts
-// by itself once installed, and curl balancebot.local:8080 gives the result.
+// Keep the page busy from the laptop while it runs, so WiFi is active. The wheels
+// stay still after every start, so a crash can't loop them: start them with
+// curl -X POST balancebot.local:8080/start, and curl balancebot.local:8080 gives
+// the result.
 #include <Arduino.h>
 #include <ESPAsyncWebServer.h>
 #include <unity.h>
@@ -21,6 +23,7 @@ constexpr float kAccel = 2.0f;              // m/s²: swings between ±0.3 m/s
 constexpr int kSwingTicks = 60;             // ticks from one extreme to the other
 
 AsyncWebServer resultServer(8080);
+volatile bool started = false;
 volatile bool running = false;
 volatile bool finished = false;
 volatile int tickCount = 0;
@@ -70,9 +73,14 @@ void setup() {
     text += ", worst tick " + String(controltask::worstPeriodUs()) + " us\n";
     request->send(200, "text/plain", text);
   });
+  resultServer.on("/start", HTTP_POST, [](AsyncWebServerRequest* request) {
+    started = true;
+    request->send(200, "text/plain", "started\n");
+  });
   resultServer.begin();
   controltask::start(onTick);
   RUN_TEST(test_the_drivers_answered);
+  while (!started) delay(10);
   // The wheels turn only if both drivers answered.
   if (driversOk) RUN_TEST(test_worst_tick_stays_under_5_5_ms_for_5_minutes);
   UNITY_END();
