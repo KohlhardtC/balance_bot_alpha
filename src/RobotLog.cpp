@@ -18,13 +18,10 @@ portMUX_TYPE bufferLock = portMUX_INITIALIZER_UNLOCKED;
 // Made here, not in a begin(), because the bench tests run the watchdog too.
 QueueHandle_t events = xQueueCreate(cfg::kLogEventSlots, sizeof(EventRecord));
 
-// The lock covers only the buffer: serial takes a semaphore and can wait,
-// which isn't allowed inside a spinlock.
 void addLine(const char* line) {
   portENTER_CRITICAL(&bufferLock);
   buffer.add(line);
   portEXIT_CRITICAL(&bufferLock);
-  Serial.println(line);
 }
 
 // Writes the time, as seconds since boot, and returns its length.
@@ -67,9 +64,10 @@ String text() {
     snprintf(line + length, sizeof(line) - length, "%s", eventName(record.event));
     addLine(line);
   }
-  // Reserved first, so nothing is allocated inside the spinlock.
+  // Reserved first, so nothing is allocated inside the spinlock: concat() would
+  // try again if this had failed.
   String copy;
-  copy.reserve(cfg::kLogBytes);
+  if (!copy.reserve(cfg::kLogBytes)) return "Log: out of memory\n";
   portENTER_CRITICAL(&bufferLock);
   copy.concat(buffer.text().data(), buffer.text().size());
   portEXIT_CRITICAL(&bufferLock);

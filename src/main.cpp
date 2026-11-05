@@ -37,17 +37,13 @@ void setup() {
   const uint32_t motorsStartMs = millis();
   const bool motorsOk = motors::begin();
   const uint32_t motorsMs = millis() - motorsStartMs;
-  Serial.begin(115200);
-  network::begin();
-  webui::begin();
-
-  // Printed after WiFi, seconds into boot: USB serial drops at a reset, and
-  // anything printed before the monitor reconnects misses it, though not /log.
   robotlog::print("simple-balance-bot %s", cfg::kFirmwareVersion);
   const esp_reset_reason_t reason = esp_reset_reason();
   robotlog::print("Last reset: %s (%d)", resetReasonName(reason), (int)reason);
   robotlog::print("Motor drivers' self-test: %s, setup took %lu ms",
                   motorsOk ? "passed" : "FAILED", (unsigned long)motorsMs);
+  network::begin();
+  webui::begin();
 
   // Core 1 is for balancing, so Arduino's loop task ends here
   // (docs/design.md, Timing).

@@ -129,7 +129,7 @@ Applies to every slice:
 - **Needs from Chris:** the board on the robot's own USB power path for checks 3 and 6, and an OK to flash if the watchdog check needs it.
 - **Size:** about 60 lines of C++ and 1 of page; 1 change.
 - **Not in this slice:** live streaming of the log to the page, keeping the log across a restart, and writing it to flash, which the design forbids while the motors run.
-- **Results, 2026-11-05,** on firmware 0.1.6. The module is `RobotLog`, not `Log` (`docs/decisions.md`):
+- **Results, 2026-11-05,** on firmware 0.1.6. The module is `RobotLog`, not `Log` (`docs/decisions.md`). After them, 0.1.7 took out the log's serial output, so the log is `/log` alone. Checks 1, 2, 3 and 7 were repeated on it; 4, 5 and 6 weren't:
   1. Pass: 9 laptop tests of `LogBuffer`.
   2. Pass: the app is 1,189 KB of 1,408 KB.
   3. Pass: on the robot's own USB power path, confirmed by Chris, `/log` shows the version, the WiFi join, the self-test result and the reset reason.
