@@ -22,17 +22,19 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `EyeAnimator` | blink timer | What the eye shows, from the time and the robot's status. | Own code: the old firmware's blink. Robot-eye libraries draw cartoon eyes, not your iris image. | 60 |
 | `Messages` | — | Commands from the page in, status out, as JSON. | **ArduinoJson** | 30 |
 | `Units` | — | Converts metres, m/s and m/s² to microsteps, for `Motors` alone. | Own code: one formula, 200 full steps × microsteps per wheel circumference | 20 |
+| `LogBuffer` | the log's text | Keeps the newest whole lines in a fixed block of memory, dropping the oldest and cutting an overlong line. | Own code: about 30 lines, and a library would add a dependency for less than it saves | 30 |
 | *Hardware and tasks, in `src/`* | | | | |
 | `ControlTask` | the 200 Hz task, timing stats, status LED | One tick, as in the sequence diagram. Reads the battery every 20th tick (GPIO 8 is on ADC1, which WiFi doesn't use). Lights the LED while the motors are on. A watchdog stops the motors if a tick is 50 ms late. | FreeRTOS, esp_timer; the watchdog is own code (choice 3) | 120 |
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
 | `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 100 |
 | `Mailboxes` | `DriveBox`, `Events`, `StatusBox` | Latest drive command and latest status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 30 |
 | `Recorder` | a 64 KB ring buffer | Keeps the last 10 s of ticks; the page downloads it as CSV while recording is paused. | C++ `std::array` | 60 |
+| `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line and writes it to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
 | `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
 | `EyeDisplay` | SPI bus, frame buffer | Draws the eye; shows the IP address at start. | **Adafruit SSD1351**, Adafruit GFX, which worked in `legacy-v1` | 70 |
 | `main.cpp`, `config.h` | pins, constants | Wires the modules together and starts the tasks. | Arduino core | 100 |
-| | | | **Total, estimated** | **~1,010** |
+| | | | **Total, estimated** | **~1,090** |
 
 **Balancing, on core 1:**
 
@@ -153,6 +155,15 @@ classDiagram
     class EyeAnimator {
         +frame(uint32_t ms, Status s) EyeFrame
     }
+    class RobotLog {
+        +print(format)
+        +event(LogEvent e)
+        +text() String
+    }
+    class LogBuffer {
+        +add(line)
+        +text() string_view
+    }
     class ESPAsyncWebServer {
         <<library>>
     }
@@ -172,6 +183,9 @@ classDiagram
     WebUi --> ESPAsyncWebServer
     Messages --> ArduinoJson
     Network --> ArduinoCore
+    WebUi --> RobotLog : /log
+    Network --> RobotLog : prints
+    RobotLog --> LogBuffer
     EyeDisplay --> EyeAnimator
     EyeDisplay --> Adafruit_SSD1351
 ```
@@ -220,6 +234,10 @@ classDiagram
     class ControlTask {
         <<core 1>>
     }
+    class RobotLog {
+        <<FreeRTOS queue>>
+        +event(LogEvent e)
+    }
     WebUi ..> DriveBox : drive
     WebUi ..> Events : stand up, stop, gains
     Network ..> Events : update starting
@@ -231,6 +249,7 @@ classDiagram
     Events <.. ControlTask : takes
     StatusBox <.. ControlTask : writes
     Recorder <.. ControlTask : appends
+    RobotLog <.. ControlTask : watchdog stop
 ```
 
 </details>
@@ -309,9 +328,9 @@ sequenceDiagram
 
 </details>
 
-- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART only for the self-test, with the motors off, and never touches the network, the display or flash. **It never prints:** USB serial can block it.
+- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART only for the self-test, with the motors off, and never touches the network, the display or flash. **It never prints:** USB serial can block it. It and the watchdog report through `robotlog::event()`, which doesn't wait, format text or touch serial; `/log` turns the records into lines when it's read, so they reach serial then, and can sit out of order among other lines, each with its own time.
 - **Nothing writes flash while the motors run.** A flash write stalls both cores and holds off most interrupts, so no watchdog could act during one; this rule is the protection. Updates happen only in Resting or Fault, `WiFi.persistent(false)` stops WiFi saving credentials, and the radio's calibration data is written only at first boot, during Starting.
-- **The watchdog guards a stalled control task, not a stalled chip.** A 5 ms timer calls `Motors::emergencyStop()` if no tick has run for 50 ms. `Motors` alone drives the enable pin.
+- **The watchdog guards a stalled control task, not a stalled chip.** A 5 ms timer calls `Motors::emergencyStop()` if no tick has run for 50 ms, and logs one event per stall. `Motors` alone drives the enable pin.
 - **Core placement is set, not assumed.** `setup()` ends Arduino's loop task. The control task is pinned to core 1 at priority 23, where the system's IPC task outranks it. The network, page and eye tasks are pinned to core 0, and AsyncTCP and Arduino's WiFi event task are built to run there (`CONFIG_ASYNC_TCP_RUNNING_CORE=0`, `ARDUINO_EVENT_RUNNING_CORE=0`). FastAccelStepper's own task, which only refills the step queues, is pinned to core 0 at priority 24, above WiFi, so nothing on core 1 but system tasks outranks the control task.
 - **Core 1's allow-list:** the control task, and the system's `ipc1` and idle task, which must be there. Nothing else is pinned to core 1. Three system tasks are unpinned and can run on either core: `usbd` and `arduino_usb_events` at priority 24, and `Tmr Svc` at 1. They stay that way unless slice 2's check 6 shows harm (`docs/decisions.md`, 2026-11-04). Anything new on core 1 needs Chris's OK and a line here.
 - **Other rates:** IMU sampling 416 Hz, so the sample read each tick is at most 2.4 ms old (4.8 ms at the old firmware's 208 Hz). Battery 10 Hz, averaged over 5 s. Status to the page 10 Hz; drive commands 20 Hz while a control is held. Eye frames only when the picture changes; a full frame takes about 33 ms at 8 MHz (calculated).
@@ -394,7 +413,7 @@ Approved by Chris, 2026-11-02.
 | Lines per file / per change | ~300 / ~250 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |
 | Control tick | work under 1 ms; worst period under 5.5 ms, shown on the page |
-| Flash / RAM | app under 1,408 KB / eye frame 32 KB and recorder 64 KB in internal RAM |
+| Flash / RAM | app under 1,408 KB / eye frame 32 KB, recorder 64 KB and log 4 KB in internal RAM |
 
 ## Build and test
 
@@ -402,6 +421,6 @@ Approved by Chris, 2026-11-02.
 - **Prerequisite:** PlatformIO running on Python 3.10–3.14; the Arduino core 3 platform refuses older ones, including macOS's built-in Python. One way: `uv tool install --python 3.13 platformio`, then use `~/.local/bin/pio`.
 - **Build:** `pio run -e feather` · **Update over WiFi:** `pio run -e feather_ota -t upload`
 - **Test:** `pio test -e native`
-- **Bench tests on the robot:** `pio test -e feather_ota -f test_bench_motors --without-testing` (or `-f test_bench_timing`), then `curl balancebot.local:8080` for the result. They install over WiFi and turn the motors by themselves once installed, so they need Chris's OK, with him there. `pio test -e feather` runs them over USB, the fallback. They command the motors through `controltask::start(onTick)`, which the firmware calls with nothing, so no test code ends up in the firmware.
+- **Bench tests on the robot:** `pio test -e feather_ota -f test_bench_motors --without-testing` (or `-f test_bench_timing`), then `curl balancebot.local:8080` for the result. `-f test_bench_log` never enables the motors, so it needs no OK, and reports at `balancebot.local/log`. They install over WiFi and turn the motors by themselves once installed, so they need Chris's OK, with him there. `pio test -e feather` runs them over USB, the fallback. They command the motors through `controltask::start(onTick)`, which the firmware calls with nothing, so no test code ends up in the firmware.
 - **Design and knob check:** `python3 tools/check.py`, run before every commit by `tools/hooks/pre-commit` (once per clone: `git config core.hooksPath tools/hooks`). It fails when the code has a module, public function or dependency the class diagrams don't show, or a constant, enum value, `#if` or build flag missing from `docs/knobs.md`.
 - **Diagram images:** `python3 tools/render_diagrams.py`, after any diagram change (needs Node)

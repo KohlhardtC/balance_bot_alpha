@@ -5,6 +5,7 @@
 #include <WiFi.h>
 #include <WiFiMulti.h>
 
+#include "RobotLog.h"
 #include "config.h"
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -46,13 +47,13 @@ void begin() {
   WiFi.mode(WIFI_STA);
   joinedKnownNetwork = joinKnownWifi();
   if (joinedKnownNetwork) {
-    Serial.printf("Joined %s, at %s\n", WiFi.SSID().c_str(), ipAddress().toString().c_str());
+    robotlog::print("Joined %s, at %s", WiFi.SSID().c_str(), ipAddress().toString().c_str());
   } else {
     WiFi.mode(WIFI_AP);
     if (WiFi.softAP(cfg::kHotspotSsid, secrets::kHotspotPassword)) {
-      Serial.printf("Started hotspot %s, at %s\n", cfg::kHotspotSsid, ipAddress().toString().c_str());
+      robotlog::print("Started hotspot %s, at %s", cfg::kHotspotSsid, ipAddress().toString().c_str());
     } else {
-      Serial.println("Hotspot failed to start: is kHotspotPassword at least 8 characters?");
+      robotlog::print("Hotspot failed to start: is kHotspotPassword at least 8 characters?");
     }
   }
 

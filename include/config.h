@@ -2,16 +2,22 @@
 // No Arduino headers, so the laptop tests can include it too.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.1.5";
+constexpr const char* kFirmwareVersion = "0.1.6";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";    // balancebot.local
 constexpr const char* kHotspotSsid = "BalanceBot";  // the fallback hotspot
 constexpr uint32_t kWifiJoinTimeoutMs = 15000;      // then start the hotspot
+
+// Log (docs/design.md, RobotLog). All three sizes are guesses.
+constexpr size_t kLogBytes = 4096;     // internal RAM; oldest lines drop when full
+constexpr size_t kLogLineBytes = 128;  // longer lines are cut
+constexpr size_t kLogEventSlots = 16;  // events waiting for /log; more are lost
 
 // Pins (docs/facts.md). Arrays are {left, right}.
 constexpr int kPinDriverEnable = 11;  // both drivers; active low, so HIGH is off

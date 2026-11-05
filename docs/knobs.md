@@ -28,6 +28,10 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kWatchdogTimeoutUs` | 50 ms with no tick stops the motors (design, Timing) |
 | `kWatchdogCheckUs` | The watchdog looks every 5 ms, so the worst stop is about 55 ms (design, Timing; `docs/decisions.md`, 2026-11-05) |
 | `kStepperTaskCore` | Core 0 for FastAccelStepper's task, so core 1 only balances (`docs/decisions.md`, 2026-11-04) |
+| `kLogBytes` | 4 KB of internal RAM for the log, a guess (`docs/slices.md`, slice 2.5) |
+| `kLogLineBytes` | 128, the longest log line, a guess (`docs/decisions.md`, 2026-11-05) |
+| `kLogEventSlots` | 16 event records waiting for `/log` to read them, a guess (`docs/decisions.md`, 2026-11-05) |
+| `LogEvent::kWatchdogStop` | The watchdog stopped the motors; the first log event (`docs/slices.md`, slice 2.5) |
 | `kWheelDiameterM` | 100 mm, measured (`docs/facts.md`) |
 | `kMicrosteps` | 8 (design, Parameters) |
 | `kPi` | Used by `Units`; a fixed fact, not a setting |

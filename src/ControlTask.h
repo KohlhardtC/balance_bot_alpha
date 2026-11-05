@@ -1,6 +1,7 @@
 // ControlTask (docs/design.md, Timing): the 200 Hz task pinned to core 1, and
 // the watchdog that stops the motors if it stalls. It never prints, and never
-// touches the network, the display or flash.
+// touches the network, the display or flash; the watchdog logs through
+// robotlog::event(), which doesn't wait.
 #pragma once
 
 #include <cstdint>

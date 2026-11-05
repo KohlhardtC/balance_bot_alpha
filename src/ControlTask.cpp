@@ -6,6 +6,7 @@
 #include <atomic>
 
 #include "Motors.h"
+#include "RobotLog.h"
 #include "config.h"
 
 namespace {
@@ -15,6 +16,7 @@ namespace {
 std::atomic<uint32_t> lastTickUs{0};  // written by tick(), read by the watchdog
 std::atomic<uint32_t> worstUs{0};
 void (*tickHook)() = nullptr;  // set before the task starts, then only read
+bool stalled = false;          // only the watchdog uses it
 
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
@@ -40,7 +42,10 @@ void watchdog(void*) {
   // Read the tick first: if one landed after reading the clock, the difference
   // would wrap to a huge number and stop the motors for no reason.
   const uint32_t last = lastTickUs;
-  if (nowUs() - last > cfg::kWatchdogTimeoutUs) motors::emergencyStop();
+  const bool late = nowUs() - last > cfg::kWatchdogTimeoutUs;
+  if (late) motors::emergencyStop();
+  if (late && !stalled) robotlog::event(robotlog::LogEvent::kWatchdogStop);  // once per stall
+  stalled = late;
 }
 
 }  // namespace

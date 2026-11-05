@@ -2,6 +2,7 @@
 
 #include <ESPAsyncWebServer.h>
 
+#include "RobotLog.h"
 #include "config.h"
 
 // The page, embedded at build time from src/web/index.html (platformio.ini).
@@ -26,6 +27,9 @@ void begin() {
     // The build adds a terminating zero to the embedded file; it isn't page.
     request->send(200, "text/html", indexHtmlStart, indexHtmlEnd - indexHtmlStart - 1,
                   fillPlaceholder);
+  });
+  server.on("/log", HTTP_GET, [](AsyncWebServerRequest* request) {
+    request->send(200, "text/plain", robotlog::text());
   });
   server.begin();
 }
