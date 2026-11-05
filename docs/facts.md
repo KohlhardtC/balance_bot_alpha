@@ -46,6 +46,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - An iPhone hotspot is visible to the robot only with the phone's WiFi on but not joined to a network, and "Maximize Compatibility" on. With the phone's WiFi off, the robot's scans never saw it, though Chris's Mac still could. *Slice 1, 2026-11-03.*
 - A cloud agent session's shell on Chris's Mac runs in a Linux virtual machine (172.16.10.x) behind the Mac. It can open the robot's page, but an ArduinoOTA upload from it times out ("No response from device"): the robot connects back to the address it saw, the Mac's, where nothing listens. It also can't reach USB. A local Claude Code session runs natively and has neither problem. *Slice 2, 2026-11-03.*
 - The board's serial port is its built-in USB, which drops at a reset; lines printed in the first second or two after boot are lost before the monitor reconnects. *Slice 2, 2026-11-03.*
+- On Chris's Mac, `curl balancebot.local` spends about 5 s looking up the name, while `curl -4 balancebot.local` takes 10 ms, so a curl with a timeout of 5 s or less fails though the robot is fine. The wait going away with `-4` points at the IPv6 lookup; that's a guess at the cause. *Slice 2.5, 2026-11-05.*
 - The Claude desktop app needs macOS's Local Network permission (System Settings → Privacy & Security → Local Network) for its browser pane to reach the robot; without it, public sites load but the robot's IP and `balancebot.local` don't. *Slice 1, 2026-11-03.*
 
 ### IMU

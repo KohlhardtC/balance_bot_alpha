@@ -129,6 +129,14 @@ Applies to every slice:
 - **Needs from Chris:** the board on the robot's own USB power path for checks 3 and 6, and an OK to flash if the watchdog check needs it.
 - **Size:** about 60 lines of C++ and 1 of page; 1 change.
 - **Not in this slice:** live streaming of the log to the page, keeping the log across a restart, and writing it to flash, which the design forbids while the motors run.
+- **Results so far, 2026-11-05,** on firmware 0.1.6. The module is `RobotLog`, not `Log` (`docs/decisions.md`):
+  1. Pass: 9 laptop tests of `LogBuffer`.
+  2. Pass: the app is 1,189 KB of 1,408 KB.
+  3. Pass, with the USB power path still to confirm: `/log` shows the version, the WiFi join, the self-test result and the reset reason, with no USB connection to the laptop.
+  4. Half done: after an update over WiFi it reads "software restart (3)". The power cycle is still to do.
+  5. Pass: `test_bench_log` held up the control task twice, with the motors never enabled. Each stall logged one watchdog stop, 60 ms after the line before it.
+  6. Not run yet.
+  7. Pass: of the strings in `secrets.h`, only the WiFi name is in the log.
 
 ## 3. Live status on the page
 
