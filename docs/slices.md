@@ -97,7 +97,7 @@ Applies to every slice:
 - **Results, 2026-11-04,** with the wheels off the floor (details in `docs/facts.md`):
   1. Both drivers answer and hold their settings.
   2. The self-test passes on the robot, and laptop tests show it fails.
-  3. Ten ramps each way ended on the chalk marks.
+  3. Ten ramps each way ended on the chalk marks, again on 2026-11-05 with `StepperTask` on core 0, the watchdog at 5 ms and about 28 page requests a second.
   4. A positive speed turns both wheels forward; `kDirHighIsForward` was right.
   5. The motors stopped within 55,006 µs of the task being held up, over 20 stops with the page requested about 26 times a second, after the watchdog went to looking every 5 ms. At 10 ms the worst was 60,014 µs.
   6. Worst tick 5,017 µs over 5 minutes on the robot's USB power, with `StepperTask` on core 0 and about 9 page requests a second. On the laptop's USB it ran only with `StepperTask` on core 1: 5,463 µs.
