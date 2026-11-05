@@ -100,7 +100,7 @@ Applies to every slice:
   3. Ten ramps each way ended on the chalk marks, again on 2026-11-05 with `StepperTask` on core 0, the watchdog at 5 ms and about 28 page requests a second.
   4. A positive speed turns both wheels forward; `kDirHighIsForward` was right.
   5. The motors stopped within 55,006 µs of the task being held up, over 20 stops with the page requested about 26 times a second, after the watchdog went to looking every 5 ms. At 10 ms the worst was 60,014 µs.
-  6. Worst tick 5,017 µs over 5 minutes on the robot's USB power, with `StepperTask` on core 0 and about 9 page requests a second. On the laptop's USB it ran only with `StepperTask` on core 1: 5,463 µs.
+  6. Worst tick 5,035 µs over 5 minutes on the robot's USB power, on 2026-11-05, with the watchdog at 5 ms, `StepperTask` on core 0 and about 28 page requests a second, measured from the start command. Before that, 5,017 µs at about 9 requests a second. On the laptop's USB it ran only with `StepperTask` on core 1: 5,463 µs.
 - **Left over:** the watchdog's pause is built with Stand up, and slice 4 confirms the missed ticks don't upset the tilt estimate. Both wheels went free once, and the board reset repeatedly on 2026-11-04; both are unexplained (`docs/facts.md`).
 
 ## 2.5. A log you can read without USB

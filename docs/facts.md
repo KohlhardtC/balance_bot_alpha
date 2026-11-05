@@ -81,6 +81,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - A 15-minute soak on 2026-11-05 ran the motor test's whole sequence 59 times, with the main page requested about 27 times a second (24,740 requests, none failed), and didn't reset. The drivers' heat sinks warmed but stayed comfortable to touch. Check 5's worst stop was 60,014 µs, just over the 60 ms limit, against 55 ms in every earlier run; only the worst was kept, so how often is unknown. With 50 ms allowed and a look every 10 ms, the design's own worst case is about 60 ms. *Slice 2, 2026-11-05.*
 - Two tasks reading GPIO 8 at once gave false low readings: exactly 3/4 or 2/4 of the true value, as if some reads returned 0 (a guess at the cause). The soak's page and its main task did this. Keep the battery to one reader. *Slice 2, 2026-11-05.*
 - With the watchdog looking every 5 ms, a 5-minute soak under the same page load made 20 stops, the worst 55,006 µs, with no reset. With one task reading GPIO 8, read about every millisecond during ramps, the false lows went and the lowest reading was 15.63 V raw. *Slice 2, 2026-11-05.*
+- The worst tick since boot comes from startup, before the wheels move: 5,474 and 5,511 µs in two runs, above the 5,035 µs worst while running. Cause not looked into. *Slice 2, 2026-11-05.*
 - Under FastAccelStepper, each wheel turned one revolution forward and back at 800 steps/s, and its step count came back to 0. *Slice 0 spike, 2026-11-03.*
 
 ### Power and wiring
