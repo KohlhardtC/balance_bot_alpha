@@ -179,8 +179,12 @@ classDiagram
     class Adafruit_SSD1351 {
         <<library>>
     }
+    class esp_timer {
+        <<built in>>
+    }
     WebUi --> Messages
     WebUi --> ESPAsyncWebServer
+    WebUi --> esp_timer : 10 Hz status
     Messages --> ArduinoJson
     Network --> ArduinoCore
     WebUi --> RobotLog : /log

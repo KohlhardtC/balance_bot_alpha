@@ -1,6 +1,5 @@
-// WebUi (docs/design.md): serves the page and the log at /log. The page is a
-// placeholder showing the firmware version; status and commands come in later
-// slices.
+// WebUi (docs/design.md): serves the page, the log at /log, status over a
+// WebSocket at /ws, and the recording at /recording.
 #pragma once
 
 namespace webui {
