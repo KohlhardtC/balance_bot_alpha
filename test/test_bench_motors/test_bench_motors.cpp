@@ -1,10 +1,13 @@
 // Bench tests on the robot: slice 2's checks 1 to 5 (docs/slices.md). They TURN
 // THE MOTORS: wheels off the floor, with Chris there. Install over WiFi with
 // pio test -e feather_ota -f test_bench_motors --without-testing
-// It starts by itself once installed, and at every power-up. Follow it with
-// curl balancebot.local:8080
+// The wheels stay still after every start, so a crash can't loop them. Read the
+// page with curl balancebot.local:8080, which gives the last reset's reason
+// (esp_reset_reason_t), and start the wheels with
+// curl -X POST balancebot.local:8080/start
 #include <Arduino.h>
 #include <ESPAsyncWebServer.h>
+#include <esp_system.h>
 #include <unity.h>
 
 #include "ControlTask.h"
@@ -22,6 +25,7 @@ volatile bool holdUp = false;  // stall the task once, for the watchdog
 volatile uint32_t heldAtUs = 0;
 
 AsyncWebServer resultServer(8080);
+volatile bool started = false;
 volatile bool finished = false;
 volatile uint32_t stoppedAfterUs = 0;  // check 5's result
 
@@ -112,15 +116,23 @@ void setup() {
   network::begin();  // WiFi shares core 0 with StepperTask, so test the steps with it up
   webui::begin();
   resultServer.on("/", HTTP_GET, [ready](AsyncWebServerRequest* request) {
-    String text = finished ? "finished" : String("running ") + Unity.CurrentTestName;
+    String text = finished  ? "finished"
+                  : started ? String("running ") + Unity.CurrentTestName
+                            : "waiting for start";
+    text += ", last reset " + String(esp_reset_reason());
     text += ready ? ", drivers ok" : ", DRIVERS FAILED";
     text += ", failed tests " + String(Unity.TestFailures);
     text += ", stopped after " + String(stoppedAfterUs) + " us\n";
     request->send(200, "text/plain", text);
   });
+  resultServer.on("/start", HTTP_POST, [](AsyncWebServerRequest* request) {
+    started = true;
+    request->send(200, "text/plain", "started\n");
+  });
   resultServer.begin();
   controltask::start(onTick);
   RUN_TEST(test_the_drivers_hold_their_settings);
+  while (!started) delay(10);
   if (ready) {  // the wheels turn only if both drivers answered
     RUN_TEST(test_ten_ramps_each_way_return_to_the_chalk_mark);
     RUN_TEST(test_positive_speed_turns_both_wheels_forward);
