@@ -13,7 +13,7 @@ Applies to every slice:
 | 0 | Spike: the platform and libraries work together | done |
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
 | 2 | Motors under the control loop | done |
-| 2.5 | A log you can read without USB | current |
+| 2.5 | A log you can read without USB | done |
 | 3 | Live status on the page | next |
 | 4 | Balances when let go | next |
 | 5 | Holds its place and stands itself up | next |
@@ -101,7 +101,7 @@ Applies to every slice:
   4. A positive speed turns both wheels forward; `kDirHighIsForward` was right.
   5. The motors stopped within 55,006 µs of the task being held up, over 20 stops with the page requested about 26 times a second, after the watchdog went to looking every 5 ms. At 10 ms the worst was 60,014 µs.
   6. Worst tick 5,035 µs over 5 minutes on the robot's USB power, on 2026-11-05, with the watchdog at 5 ms, `StepperTask` on core 0 and about 28 page requests a second, measured from the start command. Before that, 5,017 µs at about 9 requests a second. On the laptop's USB it ran only with `StepperTask` on core 1: 5,463 µs.
-- **Left over:** the watchdog's pause is built with Stand up, and slice 4 confirms the missed ticks don't upset the tilt estimate. Both wheels went free once, and the board reset repeatedly on 2026-11-04; both are unexplained (`docs/facts.md`).
+- **Left over:** the watchdog's pause is built with Stand up, and slice 4 confirms the missed ticks don't upset the tilt estimate. Both wheels went free once, and the board reset repeatedly on 2026-11-04; both are unexplained (`docs/facts.md`). Three `Motors` items from slice 2.5's explain-back review, harmless until the motors run under `Supervisor`, for slice 4 to settle: `enable(true)` clears `stopped` before the pin goes low, so it can lose a stop; `setWheel` has no null check after a failed `begin()`; and `forceStop` on core 0 can overlap `setWheel` on core 1, where FastAccelStepper's safety is unverified.
 
 ## 2.5. A log you can read without USB
 
