@@ -3,7 +3,7 @@
 // pio test -e feather_ota -f test_bench_motors --without-testing
 // The wheels stay still after every start, so a crash can't loop them. Read the
 // page with curl balancebot.local:8080, which gives the last reset's reason
-// (esp_reset_reason_t), and start the wheels with
+// (esp_reset_reason_t) and the pack's voltage, and start the wheels with
 // curl -X POST balancebot.local:8080/start
 #include <Arduino.h>
 #include <ESPAsyncWebServer.h>
@@ -51,6 +51,15 @@ void ramp(float mps2, int ticks) {
 // Ticks to reach a speed at an acceleration.
 int ticksFor(float mps, float mps2) {
   return lroundf(mps / (mps2 * cfg::kControlPeriodUs * 1e-6f));
+}
+
+// The pack's voltage, from the divider on GPIO 8 (6 × the pin, docs/facts.md).
+// Not corrected: slice 3 sets the scale from a meter. Averages 16 reads, since
+// the page reads it only now and then.
+float packVolts() {
+  uint32_t millivolts = 0;
+  for (int i = 0; i < 16; ++i) millivolts += analogReadMilliVolts(8);
+  return millivolts * 6 / 16 / 1000.0f;
 }
 
 }  // namespace
@@ -120,6 +129,7 @@ void setup() {
                   : started ? String("running ") + Unity.CurrentTestName
                             : "waiting for start";
     text += ", last reset " + String(esp_reset_reason());
+    text += ", pack " + String(packVolts(), 2) + " V";
     text += ready ? ", drivers ok" : ", DRIVERS FAILED";
     text += ", failed tests " + String(Unity.TestFailures);
     text += ", stopped after " + String(stoppedAfterUs) + " us\n";
