@@ -118,13 +118,15 @@ void tick() {
     accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
     steer = d.drive_turn;
     motors::drive(accel, steer);
+    Recorder::append({now, tilt.angle, tilt.rate, battery_v, accel, steer,
+                      motors::leftPosition(), motors::rightPosition(),
+                      motors::leftWheelSpeed(), motors::rightWheelSpeed()});
   }
 
   StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),
                   motors::leftWheelSpeed(), motors::rightWheelSpeed(),
                   motors::leftPosition(), motors::rightPosition(), worst_us, nullptr,
                   d.mode, d.stop_reason, d.battery_warning});
-  Recorder::append({now, tilt.angle, tilt.rate, battery_v, accel, steer});
 }
 
 void run(void*) {

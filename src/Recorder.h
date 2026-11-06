@@ -11,16 +11,24 @@ struct Tick {
   float tilt;
   float tilt_rate;
   float battery_v;
-  float accel;  // m/s² commanded to motors::drive()
-  float steer;  // turn value commanded to motors::drive()
+  float accel;      // m/s² commanded to motors::drive()
+  float steer;      // turn value commanded to motors::drive()
+  int32_t left_pos;   // step edges generated (motors::leftPosition())
+  int32_t right_pos;  // step edges generated (motors::rightPosition())
+  float left_speed;   // m/s commanded to left wheel
+  float right_speed;  // m/s commanded to right wheel
 };
 
 namespace Recorder {
 
+void begin();
 void append(const Tick& t);
 
 #ifdef ARDUINO
-String download();
+int snapshot();
+int snapshotCount();
+const Tick& snapshotTick(int i);
+void snapshotRelease();
 #endif
 
 }  // namespace Recorder

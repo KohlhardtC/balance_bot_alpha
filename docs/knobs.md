@@ -55,7 +55,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kBatteryScale` | 6.08, the divider ratio calibrated from meter reading of 15.86 V at J8 (`docs/slices.md`, slice 3 results) |
 | `kBatteryFilterAlpha` | 0.02, EMA weight for new battery readings (explain-back review, 2026-11-05) |
 | `kBatteryReadInterval` | 20 ticks between ADC reads, ~10 Hz at 200 Hz tick (explain-back review, 2026-11-05) |
-| `kRecorderEntries` | 2000, 10 s of ticks at 200 Hz (design, Mailboxes) |
+| `kRecorderEntries` | 12000, 60 s of ticks at 200 Hz, ~469 KB in PSRAM (design, Mailboxes) |
 | `kStatusBroadcastUs` | 100 ms (10 Hz) WebSocket status broadcast period (explain-back review, 2026-11-05) |
 | `kStatusBufBytes` | 320 bytes, JSON status message buffer; raised from 192 for per-motor speed and step position fields (slice 5 telemetry) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |

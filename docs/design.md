@@ -28,7 +28,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
 | `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 100 |
 | `Mailboxes` | `DriveBox`, `Events`, `GainsBox`, `StatusBox` | Latest drive command, gains and status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 40 |
-| `Recorder` | a 64 KB ring buffer | Keeps the last 10 s of ticks; the page downloads it as CSV while recording is paused. | C++ `std::array` | 60 |
+| `Recorder` | a 469 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
 | `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line; the log doesn't write to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
 | `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
@@ -153,6 +153,8 @@ classDiagram
     class Messages {
         +parseCommand(json) Command
         +formatStatus(Status s) json
+        +modeName(Mode m) char*
+        +stopReasonName(StopReason r) char*
     }
     class EyeAnimator {
         +frame(uint32_t ms, Status s) EyeFrame
@@ -243,9 +245,13 @@ classDiagram
         +latest() Status
     }
     class Recorder {
-        <<ring buffer>>
+        <<PSRAM ring buffer>>
+        +begin()
         +append(Tick t)
-        +download() csv
+        +snapshot() int
+        +snapshotCount() int
+        +snapshotTick(int i) Tick
+        +snapshotRelease()
     }
     class ControlTask {
         <<core 1>>
@@ -262,12 +268,12 @@ classDiagram
     Network ..> StatusBox : reads mode
     GainsBox <.. ControlTask : reads
     EyeDisplay ..> StatusBox : reads
-    WebUi ..> Recorder : download when paused
+    WebUi ..> Recorder : chunked download via snapshot
     DriveBox <.. ControlTask : reads
     DriveBox ..> esp_timer : age
     Events <.. ControlTask : takes
     StatusBox <.. ControlTask : writes
-    Recorder <.. ControlTask : appends
+    Recorder <.. ControlTask : appends (balancing only)
     RobotLog <.. ControlTask : watchdog stop
 ```
 
@@ -392,7 +398,7 @@ Approved by Chris, 2026-11-02.
 4. **Reuse the iris image** from `legacy-v1`. Its generated header doesn't count toward the line budget.
 5. **Stand up and Stop are buttons on the page.**
 6. **Live gains for bench tuning:** the page can change the four loop gains while you test. Nothing is saved, so the robot restarts with the gains in `config.h`, and values you settle on get committed.
-7. **A trial recorder:** the last 10 s of every tick kept in RAM and downloaded from the page as a CSV file, so you can see what happened in a trial instead of guessing.
+7. **A trial recorder:** the last 60 s of balancing ticks kept in PSRAM and downloaded from the page as a CSV file, so you can see what happened in a trial instead of guessing. Recording stops when balancing ends, preserving the data until downloaded.
 8. **New credentials** in a git-ignored `include/secrets.h`, with a committed `secrets.example.h`.
 9. **The starting values below.**
 
@@ -432,7 +438,7 @@ Approved by Chris, 2026-11-02.
 | Lines per file / per change | ~300 / ~250 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |
 | Control tick | work under 1 ms; worst period under 5.5 ms, shown on the page |
-| Flash / RAM | app under 1,408 KB / eye frame 32 KB, recorder 64 KB and log 4 KB in internal RAM |
+| Flash / RAM | app under 1,408 KB / eye frame 32 KB and log 4 KB in internal RAM, recorder 469 KB in PSRAM |
 
 ## Build and test
 

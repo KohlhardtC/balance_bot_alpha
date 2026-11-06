@@ -75,7 +75,7 @@ constexpr uint32_t kWatchdogTimeoutUs = 50000;  // no tick for this long stops t
 constexpr uint32_t kWatchdogCheckUs = 5000;     // how often the watchdog looks
 
 // Recorder (docs/design.md, Mailboxes)
-constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
+constexpr size_t kRecorderEntries = 12000;  // 60 s at 200 Hz, ~469 KB in PSRAM
 
 // Balance gains (docs/design.md, Parameters — Balance). The tilt loop is
 // tuned first, with the speed loop off (Kp and Ki at zero).

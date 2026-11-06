@@ -13,6 +13,7 @@
 #include "GainsBox.h"
 #include "Imu.h"
 #include "Motors.h"
+#include "Recorder.h"
 #include "RobotLog.h"
 #include "RobotNetwork.h"
 #include "StatusBox.h"
@@ -62,6 +63,7 @@ void setup() {
   else if (!imuOk)
     fault = "IMU init failed";
 
+  Recorder::begin();
   StatusBox::begin();
   Events::begin();
   DriveBox::begin();

@@ -36,7 +36,7 @@ LIBRARY_HEADERS = {
 }
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
                    "Wire.h", "RobotTypes.h", "FreeRTOS.h", "queue.h", "event_groups.h",
-                   "WString.h"}
+                   "WString.h", "esp_heap_caps.h"}
 
 errors, notes = [], []
 
@@ -50,6 +50,10 @@ def source_files(dirs, suffixes=(".h", ".hpp", ".c", ".cpp")):
 def strip_comments(text):
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
+
+
+def strip_preprocessor(text):
+    return re.sub(r"^\s*#\s*(?:if|ifdef|ifndef|else|elif|endif)\b[^\n]*", "", text, flags=re.M)
 
 
 # ---- 1. The design's class diagrams -------------------------------------
@@ -75,7 +79,7 @@ def public_functions(header_text):
     { } ;), skipping function bodies; constructors have no return type, so
     they don't match."""
     names, stack = set(), []  # stack of [kind, access]: kind ns, class or body
-    code = strip_comments(header_text)
+    code = strip_preprocessor(strip_comments(header_text))
     for piece, delim in re.findall(r"([^{};]*)([{};]|$)", code):
         m = re.match(r"\s*(public|private|protected)\s*:", piece)
         if m and stack and stack[-1][0] == "class":
@@ -83,7 +87,7 @@ def public_functions(header_text):
             piece = piece[m.end():]
         visible = not stack or stack[-1][0] == "ns" or stack[-1] == ["class", "public"]
         fn = re.match(r"\s*(?:(?:static|inline|constexpr|virtual|explicit)\s+)*"
-                      r"[\w:<>,]+[\s*&]+(\w+)\s*\(", piece)
+                      r"(?:[\w:<>,]+[\s*&]+)+(\w+)\s*\(", piece)
         if visible and fn and fn.group(1) not in ("return", "operator"):
             names.add(fn.group(1))
         if delim == "{":

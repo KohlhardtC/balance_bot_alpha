@@ -61,7 +61,36 @@ void begin() {
     request->send(200, "text/plain", robotlog::text());
   });
   server.on("/recording", HTTP_GET, [](AsyncWebServerRequest* request) {
-    request->send(200, "text/csv", Recorder::download());
+    const int n = Recorder::snapshot();
+    auto* response = request->beginChunkedResponse(
+        "text/csv", [n, i = 0](uint8_t* buf, size_t maxLen, size_t) mutable -> size_t {
+          if (i < 0) return 0;  // done
+          size_t written = 0;
+          if (i == 0) {
+            const char hdr[] = "time_ms,tilt_deg,tilt_rate_dps,battery_v,accel,steer,"
+                               "left_pos,right_pos,left_speed_mps,right_speed_mps\n";
+            size_t hlen = sizeof(hdr) - 1;
+            if (hlen > maxLen) return RESPONSE_TRY_AGAIN;
+            memcpy(buf, hdr, hlen);
+            written = hlen;
+          }
+          while (i < n && written + 160 <= maxLen) {
+            const Tick& t = Recorder::snapshotTick(i);
+            int len = snprintf(reinterpret_cast<char*>(buf + written), 160,
+                               "%.1f,%.2f,%.1f,%.2f,%.4f,%.4f,%ld,%ld,%.4f,%.4f\n",
+                               t.time_us / 1000.0f, t.tilt, t.tilt_rate, t.battery_v, t.accel,
+                               t.steer, (long)t.left_pos, (long)t.right_pos, t.left_speed,
+                               t.right_speed);
+            written += len;
+            ++i;
+          }
+          if (i >= n) {
+            Recorder::snapshotRelease();
+            i = -1;
+          }
+          return written;
+        });
+    request->send(response);
   });
   server.begin();
 
