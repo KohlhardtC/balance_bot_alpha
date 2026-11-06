@@ -26,7 +26,7 @@ String fillPlaceholder(const String& name) {
 void broadcastStatus(void*) {
   if (!ws.count()) return;
   Status s = StatusBox::latest();
-  char buf[128];
+  char buf[cfg::kStatusBufBytes];
   size_t n = Messages::formatStatus(s, buf, sizeof(buf));
   ws.textAll(buf, n);
 }
@@ -54,7 +54,7 @@ void begin() {
   timer.name = "ws_status";
   esp_timer_handle_t handle;
   ESP_ERROR_CHECK(esp_timer_create(&timer, &handle));
-  ESP_ERROR_CHECK(esp_timer_start_periodic(handle, 100000));
+  ESP_ERROR_CHECK(esp_timer_start_periodic(handle, cfg::kStatusBroadcastUs));
 }
 
 }  // namespace webui

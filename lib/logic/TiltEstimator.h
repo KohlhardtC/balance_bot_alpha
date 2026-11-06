@@ -9,14 +9,15 @@
 class TiltEstimator {
  public:
   TiltEstimator(float sampleRate, float gain, float accelRejection, float recoveryTime,
-                int calibrationSamples, float calibrationThreshold)
+                int calibrationSamples, float calibrationThreshold, float gyroRange,
+                float biasStationaryThreshold, float biasStationaryPeriod)
       : calTarget_(calibrationSamples), calThreshold_(calibrationThreshold) {
     FusionAhrsInitialise(&ahrs_);
     FusionAhrsSettings s{};
     s.sampleRate = sampleRate;
     s.convention = FusionConventionNwu;
     s.gain = gain;
-    s.gyroscopeRange = 500.0f;
+    s.gyroscopeRange = gyroRange;
     s.accelerationRejection = accelRejection;
     s.magneticRejection = 0.0f;
     s.rejectionTimeout = static_cast<unsigned int>(recoveryTime * sampleRate);
@@ -25,8 +26,8 @@ class TiltEstimator {
     FusionBiasInitialise(&bias_);
     FusionBiasSettings bs{};
     bs.sampleRate = sampleRate;
-    bs.stationaryThreshold = 3.0f;
-    bs.stationaryPeriod = 3.0f;
+    bs.stationaryThreshold = biasStationaryThreshold;
+    bs.stationaryPeriod = biasStationaryPeriod;
     FusionBiasSetSettings(&bias_, &bs);
   }
 

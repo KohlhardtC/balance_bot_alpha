@@ -38,15 +38,26 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kFullStepsPerRev` | 200, the motors' full steps per turn; a fixed fact, not a setting |
 | `kPinImuSda` | GPIO 3, I2C data for the LSM6DSOX (`docs/facts.md`) |
 | `kPinImuScl` | GPIO 4, I2C clock for the LSM6DSOX (`docs/facts.md`) |
+| `kImuI2cClockHz` | 400 kHz I2C bus speed (explain-back review, 2026-11-05) |
+| `kImuI2cTimeoutMs` | 3 ms I2C timeout (explain-back review, 2026-11-05) |
+| `kImuDataRateHz` | 416 Hz, LSM6DSOX output data rate; static_assert in Imu.cpp ties it to the enum (explain-back review, 2026-11-05) |
+| `kImuAccelRangeG` | 4 g accelerometer range; static_assert in Imu.cpp ties it to the enum (explain-back review, 2026-11-05) |
+| `kImuGyroRangeDps` | 500 deg/s gyro range, shared with TiltEstimator's Fusion settings (explain-back review, 2026-11-05) |
 | `kFusionGain` | 0.5, Fusion's suggested AHRS gain (design, Parameters) |
 | `kFusionAccelRejection` | 10 deg, acceleration rejection threshold (design, Parameters) |
 | `kFusionRecoveryTime` | 5 s, recovery from rejection (design, Parameters) |
 | `kCalibrationSamples` | 200 (~1 s at 200 Hz), still samples to calibrate the gyro (design, TiltEstimator) |
 | `kControlRateHz` | Derived from `kControlPeriodUs` (1 000 000 / period); the sample rate TiltEstimator needs (explain-back review, 2026-11-05) |
 | `kCalibrationThreshold` | 2.0 deg/s, max gyro rate to count as still during calibration; raised from 1.0 when energised steppers' noise floor hit 1.3 deg/s (`docs/slices.md`, slice 3 results) |
+| `kBiasStationaryThreshold` | 3.0 deg/s, Fusion's bias tracker stationary threshold (explain-back review, 2026-11-05) |
+| `kBiasStationaryPeriod` | 3.0 s, Fusion's bias tracker stationary period (explain-back review, 2026-11-05) |
 | `kPinBatterySense` | GPIO 8, ADC input through 100k/20k divider (`docs/facts.md`) |
 | `kBatteryScale` | 6.08, the divider ratio calibrated from meter reading of 15.86 V at J8 (`docs/slices.md`, slice 3 results) |
+| `kBatteryFilterAlpha` | 0.02, EMA weight for new battery readings (explain-back review, 2026-11-05) |
+| `kBatteryReadInterval` | 20 ticks between ADC reads, ~10 Hz at 200 Hz tick (explain-back review, 2026-11-05) |
 | `kRecorderEntries` | 2000, 10 s of ticks at 200 Hz (design, Mailboxes) |
+| `kStatusBroadcastUs` | 100 ms (10 Hz) WebSocket status broadcast period (explain-back review, 2026-11-05) |
+| `kStatusBufBytes` | 128 bytes, JSON status message buffer (explain-back review, 2026-11-05) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |

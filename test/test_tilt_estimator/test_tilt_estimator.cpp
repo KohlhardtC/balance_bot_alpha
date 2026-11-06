@@ -6,7 +6,7 @@ static constexpr float kG = 9.80665f;
 static constexpr float kSampleRate = 200.0f;
 
 static TiltEstimator make() {
-    return TiltEstimator(kSampleRate, 0.5f, 10.0f, 5.0f, 200, 1.0f);
+    return TiltEstimator(kSampleRate, 0.5f, 10.0f, 5.0f, 200, 1.0f, 500.0f, 3.0f, 3.0f);
 }
 
 // Sensor frame for a given body-frame tilt about X (forward lean).

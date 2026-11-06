@@ -24,7 +24,8 @@ bool stalled = false;          // only the watchdog uses it
 
 TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionAccelRejection,
                             cfg::kFusionRecoveryTime, cfg::kCalibrationSamples,
-                            cfg::kCalibrationThreshold);
+                            cfg::kCalibrationThreshold, static_cast<float>(cfg::kImuGyroRangeDps),
+                            cfg::kBiasStationaryThreshold, cfg::kBiasStationaryPeriod);
 bool calibrated = false;
 uint32_t tickCount = 0;
 float batteryV = 0.0f;
@@ -53,12 +54,12 @@ void tick() {
   Tilt tilt = tiltEstimator.update(sample);
   ++tickCount;
 
-  if (tickCount % 20 == 0) {
+  if (tickCount % cfg::kBatteryReadInterval == 0) {
     float rawV = analogReadMilliVolts(cfg::kPinBatterySense) * cfg::kBatteryScale / 1000.0f;
     if (batteryV < 0.1f)
       batteryV = rawV;
     else
-      batteryV = batteryV * 0.98f + rawV * 0.02f;
+      batteryV = batteryV * (1.0f - cfg::kBatteryFilterAlpha) + rawV * cfg::kBatteryFilterAlpha;
   }
 
   StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs});

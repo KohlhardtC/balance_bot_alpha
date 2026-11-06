@@ -42,19 +42,28 @@ constexpr float kWheelSpeedLimitMps = 0.6f;  // cap on the shared speed, before 
 constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
 // Battery (docs/facts.md, docs/design.md "Parameters")
-constexpr int kPinBatterySense = 8;     // ADC input, 100k/20k divider
-constexpr float kBatteryScale = 6.08f;  // divider ratio, set from meter reading
+constexpr int kPinBatterySense = 8;           // ADC input, 100k/20k divider
+constexpr float kBatteryScale = 6.08f;        // divider ratio, set from meter reading
+constexpr float kBatteryFilterAlpha = 0.02f;  // EMA weight for new readings
+constexpr int kBatteryReadInterval = 20;      // ticks between ADC reads
 
 // IMU (docs/facts.md, docs/design.md "Parameters")
 constexpr int kPinImuSda = 3;
 constexpr int kPinImuScl = 4;
+constexpr uint32_t kImuI2cClockHz = 400000;
+constexpr uint8_t kImuI2cTimeoutMs = 3;
+constexpr int kImuDataRateHz = 416;
+constexpr int kImuAccelRangeG = 4;
+constexpr int kImuGyroRangeDps = 500;
 
 // Tilt estimator (docs/design.md, Fusion settings and TiltEstimator)
 constexpr float kFusionGain = 0.5f;
-constexpr float kFusionAccelRejection = 10.0f;  // degrees
-constexpr float kFusionRecoveryTime = 5.0f;     // seconds
-constexpr int kCalibrationSamples = 200;        // ~1 s at 200 Hz
-constexpr float kCalibrationThreshold = 2.0f;   // deg/s; still if below
+constexpr float kFusionAccelRejection = 10.0f;    // degrees
+constexpr float kFusionRecoveryTime = 5.0f;       // seconds
+constexpr int kCalibrationSamples = 200;          // ~1 s at 200 Hz
+constexpr float kCalibrationThreshold = 2.0f;     // deg/s; still if below
+constexpr float kBiasStationaryThreshold = 3.0f;  // deg/s, Fusion's bias tracker
+constexpr float kBiasStationaryPeriod = 3.0f;     // seconds
 
 // Control task (docs/design.md, Timing)
 constexpr uint32_t kControlPeriodUs = 5000;
@@ -67,5 +76,9 @@ constexpr uint32_t kWatchdogCheckUs = 5000;     // how often the watchdog looks
 
 // Recorder (docs/design.md, Mailboxes)
 constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
+
+// WebUi (docs/design.md, Status broadcast)
+constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz
+constexpr size_t kStatusBufBytes = 128;
 
 }  // namespace cfg
