@@ -81,6 +81,10 @@ classDiagram
         +drive(float accel, float turn)
         +emergencyStop()
         +wheelSpeed() float
+        +leftWheelSpeed() float
+        +rightWheelSpeed() float
+        +leftPosition() int32_t
+        +rightPosition() int32_t
     }
     class Units {
         +toMicrosteps(float metres) float

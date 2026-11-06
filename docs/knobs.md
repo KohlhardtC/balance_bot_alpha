@@ -57,7 +57,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kBatteryReadInterval` | 20 ticks between ADC reads, ~10 Hz at 200 Hz tick (explain-back review, 2026-11-05) |
 | `kRecorderEntries` | 2000, 10 s of ticks at 200 Hz (design, Mailboxes) |
 | `kStatusBroadcastUs` | 100 ms (10 Hz) WebSocket status broadcast period (explain-back review, 2026-11-05) |
-| `kStatusBufBytes` | 128 bytes, JSON status message buffer (explain-back review, 2026-11-05) |
+| `kStatusBufBytes` | 320 bytes, JSON status message buffer; raised from 192 for per-motor speed and step position fields (slice 5 telemetry) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |
@@ -90,14 +90,14 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `Event::kWatchdogStop` | Event bit: watchdog triggered stop (design, Mailboxes: Events) |
 | `kTiltKp` | 1.0 m/s² per degree; tilt loop proportional gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kTiltKd` | 0.1 m/s² per (deg/s); tilt loop derivative gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
-| `kSpeedKp` | 1.0 deg per (m/s); speed loop proportional gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
-| `kSpeedKi` | 0.3 deg per (m·s); speed loop integral gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
+| `kSpeedKp` | 2.0 deg per (m/s); speed loop proportional gain, tuned on hard floor 2026-11-06 (design, Parameters — Balance) |
+| `kSpeedKi` | 0.2 deg per (m·s); speed loop integral gain, tuned on hard floor 2026-11-06 (design, Parameters — Balance) |
 | `kTiltOffset` | 1.4°; the robot's true balance point, compensating for the IMU's zero on the skirt; tuned on hard floor 2026-11-06 (slice 4 tuning) |
 | `kTargetTiltLimit` | 5°; speed loop's output limit (design, Parameters — Balance) |
 | `kTiltCutoff` | 25°; beyond this, motors off (design, Parameters — Safety) |
-| `kUprightThreshold` | 3°; upright if \|tilt\| < this (design, Parameters — Safety) |
+| `kUprightThreshold` | 5°; upright if \|tilt\| < this; raised from 3° because the controller recovers well past 3° and the old value triggered premature speed-cap stops (slice 5 tuning) |
 | `kUprightTimeoutS` | 3 s not upright before stopping (design, Parameters — Safety) |
-| `kSpeedCapTimeoutS` | 0.5 s at speed cap while not upright (design, Parameters — Safety) |
+| `kSpeedCapTimeoutS` | 1.0 s at speed cap while not upright; raised from 0.5 because the controller recovers from most transients in under 1 s but 0.5 s killed it mid-recovery (slice 5 tuning) |
 | `kDriveCommandTimeoutS` | 0.5 s; stale drive commands count as zero (design, Parameters — Safety) |
 | `kImuFaultTicks` | 3 missed IMU samples before fault (design, Parameters — Safety) |
 | `kBatteryWarningV` | 14.0 V; warn on the page (design, Parameters — Safety) |

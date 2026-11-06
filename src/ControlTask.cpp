@@ -117,7 +117,9 @@ void tick() {
     motors::drive(accel, d.drive_turn);
   }
 
-  StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(), worst_us, nullptr,
+  StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),
+                  motors::leftWheelSpeed(), motors::rightWheelSpeed(),
+                  motors::leftPosition(), motors::rightPosition(), worst_us, nullptr,
                   d.mode, d.stop_reason, d.battery_warning});
   Recorder::append({now, tilt.angle, tilt.rate, battery_v});
 }

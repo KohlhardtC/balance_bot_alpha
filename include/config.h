@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.0.4";
+constexpr const char* kFirmwareVersion = "0.0.5";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
@@ -81,16 +81,16 @@ constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
 // tuned first, with the speed loop off (Kp and Ki at zero).
 constexpr float kTiltKp = 1.0f;           // m/s² per degree; tuned on carpet, 2026-11-06
 constexpr float kTiltKd = 0.1f;           // m/s² per (deg/s); tuned on carpet, 2026-11-06
-constexpr float kSpeedKp = 1.0f;          // deg per (m/s); tuned on carpet, 2026-11-06
-constexpr float kSpeedKi = 0.3f;          // deg per (m·s); tuned on carpet, 2026-11-06
+constexpr float kSpeedKp = 2.0f;          // deg per (m/s); tuned on hard floor, 2026-11-06
+constexpr float kSpeedKi = 0.2f;          // deg per (m·s); tuned on hard floor, 2026-11-06
 constexpr float kTiltOffset = 1.4f;       // degrees; true balance point, tuned on hard floor 2026-11-06
 constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
 
 // Safety thresholds (docs/design.md, Parameters — Safety)
 constexpr float kTiltCutoff = 25.0f;           // degrees; beyond this, motors off
-constexpr float kUprightThreshold = 3.0f;      // degrees; "upright" if |tilt| < this
+constexpr float kUprightThreshold = 5.0f;      // degrees; "upright" if |tilt| < this
 constexpr float kUprightTimeoutS = 3.0f;       // seconds not upright before stopping
-constexpr float kSpeedCapTimeoutS = 0.5f;      // seconds at speed cap while not upright
+constexpr float kSpeedCapTimeoutS = 1.0f;      // seconds at speed cap while not upright
 constexpr float kDriveCommandTimeoutS = 0.5f;  // seconds; stale commands count as zero
 constexpr int kImuFaultTicks = 3;              // missed IMU samples before fault
 constexpr float kBatteryWarningV = 14.0f;      // volts; warn on the page
@@ -99,6 +99,6 @@ constexpr float kBatteryLowDurationS = 5.0f;   // seconds below stop threshold
 
 // WebUi (docs/design.md, Status broadcast)
 constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz
-constexpr size_t kStatusBufBytes = 192;
+constexpr size_t kStatusBufBytes = 320;
 
 }  // namespace cfg

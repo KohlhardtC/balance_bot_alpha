@@ -55,6 +55,10 @@ struct Status {
   float tilt_rate;         // deg/s
   float battery_v;         // volts
   float wheel_speed;       // m/s, average of both wheels
+  float left_speed;        // m/s, left wheel commanded speed
+  float right_speed;       // m/s, right wheel commanded speed
+  int32_t left_pos;        // STEP edges generated, left wheel (open-loop)
+  int32_t right_pos;       // STEP edges generated, right wheel (open-loop)
   uint32_t worst_us;       // worst tick period since start, µs
   const char* fault;       // nullptr when healthy; short string when boot failed
   Mode mode;               // current supervisor mode

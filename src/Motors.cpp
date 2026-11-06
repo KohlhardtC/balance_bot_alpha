@@ -21,7 +21,9 @@ FastAccelStepperEngine engine;
 FastAccelStepper* steppers[2] = {nullptr, nullptr};
 
 std::atomic<bool> stopped{true};  // written by any task, read by the control task
-std::atomic<float> speed{0};  // m/s; enable() resets it, then drive() owns it
+std::atomic<float> speed{0};     // m/s; enable() resets it, then drive() owns it
+std::atomic<float> leftMps{0};   // per-wheel commanded speed for telemetry
+std::atomic<float> rightMps{0};
 
 float toSteps(float metres) {
   return units::toMicrosteps(metres, cfg::kMicrosteps, cfg::kWheelDiameterM);
@@ -108,10 +110,14 @@ void drive(float accel, float turn) {
   if (stopped) return;
   const float dt = cfg::kControlPeriodUs * 1e-6f;
   speed = fminf(fmaxf(speed + accel * dt, -cfg::kWheelSpeedLimitMps), cfg::kWheelSpeedLimitMps);
-  setWheel(steppers[0], speed + turn);
+  float l = speed + turn;
+  float r = speed - turn;
+  leftMps = l;
+  rightMps = r;
+  setWheel(steppers[0], l);
   if (stopped) { haltSteppers(); return; }
-  setWheel(steppers[1], speed - turn);
-  if (stopped) haltSteppers();  // a stop landed mid-way: keep what it halted halted
+  setWheel(steppers[1], r);
+  if (stopped) haltSteppers();
 }
 
 void emergencyStop() {
@@ -121,5 +127,10 @@ void emergencyStop() {
 }
 
 float wheelSpeed() { return stopped ? 0.0f : speed.load(); }
+float leftWheelSpeed() { return stopped ? 0.0f : leftMps.load(); }
+float rightWheelSpeed() { return stopped ? 0.0f : rightMps.load(); }
+
+int32_t leftPosition() { return steppers[0] ? steppers[0]->getCurrentPosition() : 0; }
+int32_t rightPosition() { return steppers[1] ? steppers[1]->getCurrentPosition() : 0; }
 
 }  // namespace motors

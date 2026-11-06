@@ -7,8 +7,8 @@ void setUp() {}
 void tearDown() {}
 
 void test_formatStatus_has_all_fields() {
-    Status s{1.23f, -4.56f, 12.1f, 0.0f, 4800, nullptr, Mode::kResting, StopReason::kNone, false};
-    char buf[256];
+    Status s{1.23f, -4.56f, 12.1f, 0.0f, 0.0f, 0.0f, 0, 0, 4800, nullptr, Mode::kResting, StopReason::kNone, false};
+    char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
     TEST_ASSERT_GREATER_THAN(0, n);
 
@@ -17,6 +17,10 @@ void test_formatStatus_has_all_fields() {
     TEST_ASSERT_TRUE(doc["tilt"].is<float>());
     TEST_ASSERT_TRUE(doc["tiltRate"].is<float>());
     TEST_ASSERT_TRUE(doc["batteryV"].is<float>());
+    TEST_ASSERT_TRUE(doc["leftSpeed"].is<float>());
+    TEST_ASSERT_TRUE(doc["rightSpeed"].is<float>());
+    TEST_ASSERT_TRUE(doc["leftPos"].is<int>());
+    TEST_ASSERT_TRUE(doc["rightPos"].is<int>());
     TEST_ASSERT_TRUE(doc["worstUs"].is<unsigned int>());
     TEST_ASSERT_TRUE(doc["mode"].is<const char*>());
     TEST_ASSERT_TRUE(doc["stopReason"].is<const char*>());
@@ -24,8 +28,8 @@ void test_formatStatus_has_all_fields() {
 }
 
 void test_formatStatus_values() {
-    Status s{2.5f, -1.0f, 11.8f, 0.12f, 5000, nullptr, Mode::kBalancing, StopReason::kNone, true};
-    char buf[256];
+    Status s{2.5f, -1.0f, 11.8f, 0.12f, 0.15f, 0.09f, 1000, -800, 5000, nullptr, Mode::kBalancing, StopReason::kNone, true};
+    char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
     JsonDocument doc;
@@ -34,6 +38,10 @@ void test_formatStatus_values() {
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -1.0f, doc["tiltRate"].as<float>());
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 11.8f, doc["batteryV"].as<float>());
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.12f, doc["wheelSpeed"].as<float>());
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.15f, doc["leftSpeed"].as<float>());
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.09f, doc["rightSpeed"].as<float>());
+    TEST_ASSERT_EQUAL_INT32(1000, doc["leftPos"].as<int32_t>());
+    TEST_ASSERT_EQUAL_INT32(-800, doc["rightPos"].as<int32_t>());
     TEST_ASSERT_EQUAL_UINT32(5000, doc["worstUs"].as<uint32_t>());
     TEST_ASSERT_EQUAL_STRING("balancing", doc["mode"].as<const char*>());
     TEST_ASSERT_EQUAL_STRING("none", doc["stopReason"].as<const char*>());
@@ -41,8 +49,8 @@ void test_formatStatus_values() {
 }
 
 void test_formatStatus_mode_and_stop_reason() {
-    Status s{0.0f, 0.0f, 12.0f, 0.0f, 5000, nullptr, Mode::kResting, StopReason::kTiltCutoff, false};
-    char buf[256];
+    Status s{0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kTiltCutoff, false};
+    char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
     JsonDocument doc;
@@ -53,8 +61,8 @@ void test_formatStatus_mode_and_stop_reason() {
 }
 
 void test_formatStatus_no_fault_omits_key() {
-    Status s{1.0f, 0.0f, 12.0f, 0.0f, 5000, nullptr, Mode::kResting, StopReason::kNone, false};
-    char buf[256];
+    Status s{1.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kNone, false};
+    char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
     JsonDocument doc;
@@ -63,8 +71,8 @@ void test_formatStatus_no_fault_omits_key() {
 }
 
 void test_formatStatus_with_fault() {
-    Status s{0.0f, 0.0f, 0.0f, 0.0f, 0, "IMU init failed", Mode::kFault, StopReason::kImuFault, false};
-    char buf[256];
+    Status s{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, "IMU init failed", Mode::kFault, StopReason::kImuFault, false};
+    char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
     JsonDocument doc;

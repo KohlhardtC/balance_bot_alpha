@@ -4,6 +4,8 @@
 // the enable pin; everything it's given is in m/s and m/s².
 #pragma once
 
+#include <cstdint>
+
 namespace motors {
 
 // Sets up both drivers and the step generator, with the motors off. False
@@ -30,5 +32,16 @@ void emergencyStop();
 // The speed drive() last set (m/s), before turn. There are no encoders, so
 // this is the speed commanded, not measured; 0 while stopped.
 float wheelSpeed();
+
+// Per-wheel commanded speeds (m/s): base speed ± turn. For diagnosing
+// left/right asymmetry; 0 while stopped.
+float leftWheelSpeed();
+float rightWheelSpeed();
+
+// Open-loop step positions (STEP edges generated, not encoder counts).
+// Monotonically increasing in magnitude while running; useful for detecting
+// a motor that stops producing steps.
+int32_t leftPosition();
+int32_t rightPosition();
 
 }  // namespace motors

@@ -15,8 +15,8 @@ Applies to every slice:
 | 2 | Motors under the control loop | done |
 | 2.5 | A log you can read without USB | done |
 | 3 | Live status on the page | done |
-| 4 | Balances when let go | current |
-| 5 | Holds its place and stands itself up | next |
+| 4 | Balances when let go | done |
+| 5 | Holds its place and stands itself up | current |
 | 6 | Drives from the page | next |
 | 7 | The eye | next |
 | 7.5 | Handles multiple surfaces | next |
@@ -170,7 +170,7 @@ Applies to every slice:
 ## 4. Balances when let go
 
 - **Goal:** held upright and let go, the robot balances on the tilt loop alone for at least 10 s. Stop and the safety stops cut the motors, and updates are refused while it balances.
-- **Builds:** `Supervisor` (modes, stop reasons, battery warning and stop), `BalanceController` (both QuickPID loops, with the speed loop's gains at zero), `Events`, Stand up and Stop buttons, live gains, the mode on the page, and updates answered only while resting or in a fault.
+- **Builds:** `Supervisor` (modes, stop reasons, battery warning and stop), `BalanceController` (two hand-rolled PID loops, with the speed loop's gains at zero), `Events`, Stand up and Stop buttons, live gains, the mode on the page, and updates answered only while resting or in a fault.
 - **Acceptance test:**
   1. Laptop tests cover every mode change and stop reason in the design: Stop, tilt past 25°, not upright for 3 s, 0.5 s at the speed cap, battery below 13.2 V for 5 s, IMU fault, and the watchdog. They also cover the 14.0 V battery warning and the loops' signs and limits: leaning forward gives forward acceleration, and the outputs stop at ±4 m/s² and ±5°. One-shot commands aren't lost.
   2. Held upright on a hard floor and let go, it balances for at least 10 s. It may drift, so be ready to catch it.
@@ -179,6 +179,20 @@ Applies to every slice:
   5. The page shows the mode and the stop reason. The tilt loop's tuned gains are committed, with a line in `docs/decisions.md`.
 - **Needs from Chris:** hard floor space, a hand ready to catch it, and an OK to run the motors.
 - **Size:** about 220 lines of C++ and 60 of page; 3 changes.
+- **Results, 2026-11-06** (commits `2901a75` to `082633b`), on firmware 0.0.4:
+  1. Pass: 67 laptop tests, including every mode change and stop reason in the design, the battery warning, the loops' signs and limits, and one-shot commands not lost among drive commands.
+  2. Pass: held upright on carpet and let go, it balanced for 10+ seconds. Hard floor drifted faster due to lower friction; the speed loop corrects but the robot hits the speed cap on long runs. The tuned gains (tiltKp=1.0, tiltKd=0.1, speedKp=1.0, speedKi=0.3, tiltOffset=1.4°) are committed.
+  3. Pass: Stop cuts the motors; tipping past 25° stops; speed cap triggers after 0.5 s while not upright.
+  4. Pass: an upload while balancing gets no answer; while resting, it installs.
+  5. Pass: the page shows the mode and the stop reason. Live gains work from the page. Wheel speed added to status telemetry.
+
+  Also in this slice: `tiltOffset` knob for the IMU's zero vs the true balance point; IMU fault counting skipped during catch-up ticks after the self-test; logic modules split from header-only to .h + .cpp pairs (`docs/decisions.md`, 2026-11-06).
+
+  **Explain-back review** (6 findings, all addressed in commit `082633b`): (1) Rename `ImuTypes.h` → `RobotTypes.h`. (2) Board-orientation comment in `TiltEstimator.cpp`. (3) Fusion v1.3.3 version comment. (4) Use `kPi` from `Units.h` in `Imu.cpp`. (5) Design updated: `BalanceController` is own code, not QuickPID. (6) `GainsBox` added to the design's module table.
+
+  **End-of-slice review:** check.py passes; not-built-yet list matches slices 5–8 (Recorder.download, EyeAnimator, EyeDisplay). Total firmware 1,587 lines (page 128 lines). 67 laptop tests pass. Flash 1,310 KB of 1,442 KB (90.8%). Smoke test on hardware: balances on carpet, safety stops work, page shows mode and gains.
+
+  **Signed off by Chris, 2026-11-06.**
 
 ## 5. Holds its place and stands itself up
 
