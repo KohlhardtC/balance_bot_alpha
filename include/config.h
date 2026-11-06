@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.2.0";
+constexpr const char* kFirmwareVersion = "0.0.3";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
