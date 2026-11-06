@@ -159,6 +159,13 @@ Applies to every slice:
 
   Also in this slice: `kCalibrationThreshold` raised from 1.0 to 2.0 deg/s because the gyro noise floor with energized stepper drivers peaks at ~1.3 deg/s, and IMU init result logged at boot. Both in commit `22cd715`.
 
+  **Explain-back review** (9 findings, all addressed in commits `7a37123` to `3744ea9`):
+  1. Expected: Supervisor not built yet (slice 4+). 2. Stale comment fixed. 3. Derived `kControlRateHz` from `kControlPeriodUs`. 4. Moved 12 hard-coded values to `config.h`. 5–6. Adopted Google C++ Style Guide with `.clang-format`; documented naming convention (lowercase namespaces, PascalCase classes). 7. Fixed cross-task atomicity: `std::atomic` for Motors speed, Recorder indices; explicit `StatusBox::begin()`. 8. Boot faults shown on the page, control task skipped on failure. 9. Per-medium naming convention: `snake_case` in C++, `camelCase` in JSON, `snake_case` in CSV.
+
+  **End-of-slice review:** check.py passes; not-built-yet list matches slices 4–8. Total firmware 1,159 lines of 1,500 (77%). Page 79 lines of 250. Four modules over their line estimates (TiltEstimator 92/40, Motors 157/100, RobotLog 103/50, main+config 164/100) — total is well under budget. Three functions declared for future slices (`wheelSpeed`, `worstPeriodUs`, `parseCommand`); no dead code. 28 laptop tests pass. Smoke test on firmware 0.0.3: page live with correct JSON keys, recording CSV with snake_case headers, clean boot log, worst tick 5.4 ms.
+
+  **Signed off by Chris, 2026-11-05.** Version scheme changed to 0.0.N matching slice number. Smoke-test-on-hardware rule added to the process.
+
 ## 4. Balances when let go
 
 - **Goal:** held upright and let go, the robot balances on the tilt loop alone for at least 10 s. Stop and the safety stops cut the motors, and updates are refused while it balances.
