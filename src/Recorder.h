@@ -11,6 +11,8 @@ struct Tick {
   float tilt;
   float tilt_rate;
   float battery_v;
+  float accel;  // m/s² commanded to motors::drive()
+  float steer;  // turn value commanded to motors::drive()
 };
 
 namespace Recorder {

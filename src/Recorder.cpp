@@ -30,13 +30,13 @@ String download() {
   const int idx = writeIdx.load(std::memory_order_acquire);
   const int start = (idx - n + cfg::kRecorderEntries) % cfg::kRecorderEntries;
   String csv;
-  csv.reserve(n * 40 + 60);
-  csv += "time_ms,tilt_deg,tilt_rate_dps,battery_v\n";
+  csv.reserve(n * 60 + 80);
+  csv += "time_ms,tilt_deg,tilt_rate_dps,battery_v,accel,steer\n";
   for (int i = 0; i < n; ++i) {
     const Tick& t = buffer[(start + i) % cfg::kRecorderEntries];
-    char line[64];
-    snprintf(line, sizeof(line), "%.1f,%.2f,%.1f,%.2f\n", t.time_us / 1000.0f, t.tilt, t.tilt_rate,
-             t.battery_v);
+    char line[96];
+    snprintf(line, sizeof(line), "%.1f,%.2f,%.1f,%.2f,%.4f,%.4f\n", t.time_us / 1000.0f, t.tilt,
+             t.tilt_rate, t.battery_v, t.accel, t.steer);
     csv += line;
   }
   paused.store(false, std::memory_order_release);

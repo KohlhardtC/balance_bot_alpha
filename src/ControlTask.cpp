@@ -112,16 +112,19 @@ void tick() {
   }
   prevMode = d.mode;
 
+  float accel = 0;
+  float steer = 0;
   if (d.mode == Mode::kBalancing) {
-    float accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
-    motors::drive(accel, d.drive_turn);
+    accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
+    steer = d.drive_turn;
+    motors::drive(accel, steer);
   }
 
   StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),
                   motors::leftWheelSpeed(), motors::rightWheelSpeed(),
                   motors::leftPosition(), motors::rightPosition(), worst_us, nullptr,
                   d.mode, d.stop_reason, d.battery_warning});
-  Recorder::append({now, tilt.angle, tilt.rate, battery_v});
+  Recorder::append({now, tilt.angle, tilt.rate, battery_v, accel, steer});
 }
 
 void run(void*) {
