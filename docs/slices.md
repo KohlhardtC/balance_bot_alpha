@@ -19,6 +19,7 @@ Applies to every slice:
 | 5 | Holds its place and stands itself up | next |
 | 6 | Drives from the page | next |
 | 7 | The eye | next |
+| 7.5 | Handles multiple surfaces | next |
 | 8 | Version 1 sign-off | next |
 
 ## 0. Spike: the platform and libraries work together
@@ -215,6 +216,18 @@ Applies to every slice:
 - **Needs from Chris:** an OK to run the motors.
 - **Size:** about 130 lines, plus the generated image header; 1 or 2 changes.
 
+## 7.5. Handles multiple surfaces
+
+- **Goal:** the robot balances and drives reliably when transitioning between surfaces with different friction (e.g. hardwood to carpet, tile to rug). The gains adapt or are robust enough that a surface change doesn't cause a fall.
+- **Builds:** surface-aware gain handling. Revisit whether QuickPID's bumpless transfer and auto-tuning features justify replacing the hand-rolled PID loops in `BalanceController` (`docs/decisions.md`, 2026-11-06). If not, handle surface transitions with the existing code.
+- **Acceptance test:**
+  1. Driving from hardwood onto carpet and back, it stays balanced and doesn't stall or overshoot.
+  2. Driving from a hard floor onto a rug and back, same.
+  3. Standing still on carpet for 60 s after tuning on hardwood, it stays upright.
+  4. The approach (QuickPID, adaptive gains, or robust fixed gains) is recorded in `docs/decisions.md`.
+- **Needs from Chris:** floor space with at least two surface types, and an OK to run the motors.
+- **Size:** depends on the approach chosen; estimate 50–150 lines if gains change, under 50 if fixed gains are robust enough.
+
 ## 8. Version 1 sign-off
 
 - **Goal:** every brief item passes on the final build, and the code meets its budgets.
@@ -235,7 +248,7 @@ Applies to every slice:
 | 2. Stands itself up | Slice 5 |
 | 3. Drives from a web page | Slice 6 |
 | 4. Devices keep their internet | Slice 6, first checked in slice 1 |
-| 5. Fails safe | Slice 4 (tip cut-off, battery) and slice 6 (commands stop) |
+| 5. Fails safe | Slice 4 (tip cut-off, battery), slice 6 (commands stop) and slice 7.5 (surface transitions) |
 | 6. Shows its status | Slice 3 (tilt, battery), slice 4 (mode) and slice 6 (driving) |
 | 7. Animated eye, balance undisturbed | Slice 7 |
 | 8. Updates over WiFi | Slice 1 (installs) and slice 4 (refused while balancing) |
