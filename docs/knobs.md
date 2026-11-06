@@ -92,7 +92,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kTiltKd` | 0.1 m/s² per (deg/s); tilt loop derivative gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kSpeedKp` | 1.0 deg per (m/s); speed loop proportional gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kSpeedKi` | 0.3 deg per (m·s); speed loop integral gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
-| `kTiltOffset` | 0°; shifts the balance target forward to compensate for the IMU's zero not matching the robot's true balance point (slice 4 tuning) |
+| `kTiltOffset` | 1.4°; the robot's true balance point, compensating for the IMU's zero on the skirt; tuned on hard floor 2026-11-06 (slice 4 tuning) |
 | `kTargetTiltLimit` | 5°; speed loop's output limit (design, Parameters — Balance) |
 | `kTiltCutoff` | 25°; beyond this, motors off (design, Parameters — Safety) |
 | `kUprightThreshold` | 3°; upright if \|tilt\| < this (design, Parameters — Safety) |
