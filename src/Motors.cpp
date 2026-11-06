@@ -47,8 +47,8 @@ drivercheck::Readback readBack(TMC2209Stepper& d) {
   TMC2208_n::CHOPCONF_t chop{0};
   chop.sr = d.CHOPCONF();
   const bool answered = io.sr != 0 && io.sr != 0xFFFFFFFF;
-  return {answered, io.version, d.GCONF(), uint16_t(256 >> chop.mres), chop.intpol,
-          d.rms_current()};
+  return {answered,    io.version,     d.GCONF(), uint16_t(256 >> chop.mres),
+          chop.intpol, d.rms_current()};
 }
 
 void haltSteppers() {

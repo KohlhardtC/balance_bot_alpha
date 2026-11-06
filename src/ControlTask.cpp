@@ -37,7 +37,10 @@ void tick() {
   lastTickUs = now;
   if (period > worstUs) worstUs = period;
 
-  if (tickHook) { tickHook(); return; }
+  if (tickHook) {
+    tickHook();
+    return;
+  }
 
   ImuSample sample;
   if (!imu::read(sample)) return;
@@ -51,10 +54,11 @@ void tick() {
   ++tickCount;
 
   if (tickCount % 20 == 0) {
-    float rawV = analogReadMilliVolts(cfg::kPinBatterySense)
-                 * cfg::kBatteryScale / 1000.0f;
-    if (batteryV < 0.1f) batteryV = rawV;
-    else batteryV = batteryV * 0.98f + rawV * 0.02f;
+    float rawV = analogReadMilliVolts(cfg::kPinBatterySense) * cfg::kBatteryScale / 1000.0f;
+    if (batteryV < 0.1f)
+      batteryV = rawV;
+    else
+      batteryV = batteryV * 0.98f + rawV * 0.02f;
   }
 
   StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs});

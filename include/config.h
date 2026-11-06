@@ -10,7 +10,7 @@ namespace cfg {
 constexpr const char* kFirmwareVersion = "0.1.7";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
-constexpr const char* kHostname = "balancebot";    // balancebot.local
+constexpr const char* kHostname = "balancebot";     // balancebot.local
 constexpr const char* kHotspotSsid = "BalanceBot";  // the fallback hotspot
 constexpr uint32_t kWifiJoinTimeoutMs = 15000;      // then start the hotspot
 
@@ -51,10 +51,10 @@ constexpr int kPinImuScl = 4;
 
 // Tilt estimator (docs/design.md, Fusion settings and TiltEstimator)
 constexpr float kFusionGain = 0.5f;
-constexpr float kFusionAccelRejection = 10.0f;   // degrees
-constexpr float kFusionRecoveryTime = 5.0f;       // seconds
-constexpr int kCalibrationSamples = 200;           // ~1 s at 200 Hz
-constexpr float kCalibrationThreshold = 2.0f;      // deg/s; still if below
+constexpr float kFusionAccelRejection = 10.0f;  // degrees
+constexpr float kFusionRecoveryTime = 5.0f;     // seconds
+constexpr int kCalibrationSamples = 200;        // ~1 s at 200 Hz
+constexpr float kCalibrationThreshold = 2.0f;   // deg/s; still if below
 
 // Control task (docs/design.md, Timing)
 constexpr uint32_t kControlPeriodUs = 5000;

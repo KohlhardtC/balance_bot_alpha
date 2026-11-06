@@ -19,14 +19,20 @@ namespace {
 
 const char* resetReasonName(esp_reset_reason_t reason) {
   switch (reason) {
-    case ESP_RST_POWERON: return "power-on";
-    case ESP_RST_SW: return "software restart";
-    case ESP_RST_PANIC: return "crash";
+    case ESP_RST_POWERON:
+      return "power-on";
+    case ESP_RST_SW:
+      return "software restart";
+    case ESP_RST_PANIC:
+      return "crash";
     case ESP_RST_INT_WDT:
     case ESP_RST_TASK_WDT:
-    case ESP_RST_WDT: return "system watchdog";
-    case ESP_RST_BROWNOUT: return "brownout";
-    default: return "other";
+    case ESP_RST_WDT:
+      return "system watchdog";
+    case ESP_RST_BROWNOUT:
+      return "brownout";
+    default:
+      return "other";
   }
 }
 
@@ -40,8 +46,8 @@ void setup() {
   robotlog::print("simple-balance-bot %s", cfg::kFirmwareVersion);
   const esp_reset_reason_t reason = esp_reset_reason();
   robotlog::print("Last reset: %s (%d)", resetReasonName(reason), (int)reason);
-  robotlog::print("Motor drivers' self-test: %s, setup took %lu ms",
-                  motorsOk ? "passed" : "FAILED", (unsigned long)motorsMs);
+  robotlog::print("Motor drivers' self-test: %s, setup took %lu ms", motorsOk ? "passed" : "FAILED",
+                  (unsigned long)motorsMs);
   const bool imuOk = imu::begin();
   robotlog::print("IMU: %s", imuOk ? "ready" : "FAILED");
   network::begin();

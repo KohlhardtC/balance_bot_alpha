@@ -51,7 +51,8 @@ void begin() {
   } else {
     WiFi.mode(WIFI_AP);
     if (WiFi.softAP(cfg::kHotspotSsid, secrets::kHotspotPassword)) {
-      robotlog::print("Started hotspot %s, at %s", cfg::kHotspotSsid, ipAddress().toString().c_str());
+      robotlog::print("Started hotspot %s, at %s", cfg::kHotspotSsid,
+                      ipAddress().toString().c_str());
     } else {
       robotlog::print("Hotspot failed to start: is kHotspotPassword at least 8 characters?");
     }

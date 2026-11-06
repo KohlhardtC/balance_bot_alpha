@@ -15,12 +15,12 @@ constexpr uint32_t kGconf = 0x1C4;
 constexpr uint8_t kTmc2209Version = 0x21;  // what a TMC2209 reports
 
 struct Readback {
-  bool answered;        // the UART connection test passed
+  bool answered;  // the UART connection test passed
   uint8_t version;
   uint32_t gconf;
   uint16_t microsteps;
   bool interpolation;
-  uint16_t currentMa;   // RMS; the library works it out from its own copy of IRUN
+  uint16_t currentMa;  // RMS; the library works it out from its own copy of IRUN
 };
 
 // True if the driver answered and holds the settings Motors wrote. The

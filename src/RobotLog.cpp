@@ -32,7 +32,8 @@ int stamp(char* line, uint32_t ms) {
 
 const char* eventName(robotlog::LogEvent e) {
   switch (e) {
-    case robotlog::LogEvent::kWatchdogStop: return "Watchdog stop: the control task stalled";
+    case robotlog::LogEvent::kWatchdogStop:
+      return "Watchdog stop: the control task stalled";
   }
   return "Unknown event";
 }
