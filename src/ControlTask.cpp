@@ -18,7 +18,7 @@ namespace {
 // Times in µs, cut to 32 bits so reading them is atomic on this chip. They
 // wrap after 71 minutes, but the differences between them stay right.
 std::atomic<uint32_t> lastTickUs{0};  // written by tick(), read by the watchdog
-std::atomic<uint32_t> worstUs{0};
+std::atomic<uint32_t> worst_us{0};
 void (*tickHook)() = nullptr;  // set before the task starts, then only read
 bool stalled = false;          // only the watchdog uses it
 
@@ -28,7 +28,7 @@ TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionA
                             cfg::kBiasStationaryThreshold, cfg::kBiasStationaryPeriod);
 bool calibrated = false;
 uint32_t tickCount = 0;
-float batteryV = 0.0f;
+float battery_v = 0.0f;
 
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
@@ -36,7 +36,7 @@ void tick() {
   const uint32_t now = nowUs();
   const uint32_t period = now - lastTickUs;
   lastTickUs = now;
-  if (period > worstUs) worstUs = period;
+  if (period > worst_us) worst_us = period;
 
   if (tickHook) {
     tickHook();
@@ -56,14 +56,14 @@ void tick() {
 
   if (tickCount % cfg::kBatteryReadInterval == 0) {
     float rawV = analogReadMilliVolts(cfg::kPinBatterySense) * cfg::kBatteryScale / 1000.0f;
-    if (batteryV < 0.1f)
-      batteryV = rawV;
+    if (battery_v < 0.1f)
+      battery_v = rawV;
     else
-      batteryV = batteryV * (1.0f - cfg::kBatteryFilterAlpha) + rawV * cfg::kBatteryFilterAlpha;
+      battery_v = battery_v * (1.0f - cfg::kBatteryFilterAlpha) + rawV * cfg::kBatteryFilterAlpha;
   }
 
-  StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs, nullptr});
-  Recorder::append({now, tilt.angle, tilt.rate, batteryV});
+  StatusBox::put({tilt.angle, tilt.rate, battery_v, worst_us, nullptr});
+  Recorder::append({now, tilt.angle, tilt.rate, battery_v});
 }
 
 void run(void*) {
@@ -104,6 +104,6 @@ void start(void (*onTick)()) {
   ESP_ERROR_CHECK(esp_timer_start_periodic(handle, cfg::kWatchdogCheckUs));
 }
 
-uint32_t worstPeriodUs() { return worstUs; }
+uint32_t worstPeriodUs() { return worst_us; }
 
 }  // namespace controltask

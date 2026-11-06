@@ -35,8 +35,8 @@ String download() {
   for (int i = 0; i < n; ++i) {
     const Tick& t = buffer[(start + i) % cfg::kRecorderEntries];
     char line[64];
-    snprintf(line, sizeof(line), "%.1f,%.2f,%.1f,%.2f\n", t.timeUs / 1000.0f, t.tilt, t.tiltRate,
-             t.batteryV);
+    snprintf(line, sizeof(line), "%.1f,%.2f,%.1f,%.2f\n", t.time_us / 1000.0f, t.tilt, t.tilt_rate,
+             t.battery_v);
     csv += line;
   }
   paused.store(false, std::memory_order_release);

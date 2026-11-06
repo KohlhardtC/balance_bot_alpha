@@ -14,8 +14,8 @@ struct Tilt {
 
 struct Status {
   float tilt;              // degrees
-  float tiltRate;          // deg/s
-  float batteryV;          // volts
-  uint32_t worstUs;        // worst tick period since start, µs
+  float tilt_rate;         // deg/s
+  float battery_v;         // volts
+  uint32_t worst_us;       // worst tick period since start, µs
   const char* fault;       // nullptr when healthy; short string when boot failed
 };

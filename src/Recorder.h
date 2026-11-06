@@ -7,10 +7,10 @@
 #endif
 
 struct Tick {
-  uint32_t timeUs;
+  uint32_t time_us;
   float tilt;
-  float tiltRate;
-  float batteryV;
+  float tilt_rate;
+  float battery_v;
 };
 
 namespace Recorder {

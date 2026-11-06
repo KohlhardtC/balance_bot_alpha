@@ -16,9 +16,9 @@ struct Command {
 inline size_t formatStatus(const Status& s, char* buf, size_t len) {
   JsonDocument doc;
   doc["tilt"] = s.tilt;
-  doc["tiltRate"] = s.tiltRate;
-  doc["battery"] = s.batteryV;
-  doc["worstUs"] = s.worstUs;
+  doc["tiltRate"] = s.tilt_rate;
+  doc["batteryV"] = s.battery_v;
+  doc["worstUs"] = s.worst_us;
   if (s.fault) doc["fault"] = s.fault;
   return serializeJson(doc, buf, len);
 }

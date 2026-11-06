@@ -15,7 +15,7 @@ void test_formatStatus_has_all_fields() {
     TEST_ASSERT_FALSE(deserializeJson(doc, buf, n));
     TEST_ASSERT_TRUE(doc["tilt"].is<float>());
     TEST_ASSERT_TRUE(doc["tiltRate"].is<float>());
-    TEST_ASSERT_TRUE(doc["battery"].is<float>());
+    TEST_ASSERT_TRUE(doc["batteryV"].is<float>());
     TEST_ASSERT_TRUE(doc["worstUs"].is<unsigned int>());
 }
 
@@ -28,7 +28,7 @@ void test_formatStatus_values() {
     deserializeJson(doc, buf, n);
     TEST_ASSERT_FLOAT_WITHIN(0.01f, 2.5f, doc["tilt"].as<float>());
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -1.0f, doc["tiltRate"].as<float>());
-    TEST_ASSERT_FLOAT_WITHIN(0.01f, 11.8f, doc["battery"].as<float>());
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 11.8f, doc["batteryV"].as<float>());
     TEST_ASSERT_EQUAL_UINT32(5000, doc["worstUs"].as<uint32_t>());
 }
 

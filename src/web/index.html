@@ -67,7 +67,7 @@
       var d = JSON.parse(e.data);
       tilt.textContent = d.tilt.toFixed(1) + "°";
       tiltRate.textContent = d.tiltRate.toFixed(1) + "°/s";
-      battery.textContent = d.battery.toFixed(2) + " V";
+      battery.textContent = d.batteryV.toFixed(2) + " V";
       worstUs.textContent = (d.worstUs / 1000).toFixed(1) + " ms";
       if (d.fault) { fault.textContent = d.fault; fault.style.display = "block"; }
     };
