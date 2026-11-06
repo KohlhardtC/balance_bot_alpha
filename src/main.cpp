@@ -51,13 +51,25 @@ void setup() {
                   (unsigned long)motorsMs);
   const bool imuOk = imu::begin();
   robotlog::print("IMU: %s", imuOk ? "ready" : "FAILED");
+  const char* fault = nullptr;
+  if (!motorsOk && !imuOk)
+    fault = "Motors and IMU failed";
+  else if (!motorsOk)
+    fault = "Motor driver self-test failed";
+  else if (!imuOk)
+    fault = "IMU init failed";
+
   StatusBox::begin();
+  if (fault) {
+    robotlog::print("FAULT: %s — control task will not start", fault);
+    StatusBox::put({0, 0, 0, 0, fault});
+  }
   network::begin();
   webui::begin();
 
-  // Core 1 is for balancing, so Arduino's loop task ends here
-  // (docs/design.md, Timing).
-  controltask::start();
+  if (!fault) {
+    controltask::start();
+  }
   vTaskDelete(nullptr);
 }
 

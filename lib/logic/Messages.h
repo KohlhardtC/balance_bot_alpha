@@ -19,6 +19,7 @@ inline size_t formatStatus(const Status& s, char* buf, size_t len) {
   doc["tiltRate"] = s.tiltRate;
   doc["battery"] = s.batteryV;
   doc["worstUs"] = s.worstUs;
+  if (s.fault) doc["fault"] = s.fault;
   return serializeJson(doc, buf, len);
 }
 

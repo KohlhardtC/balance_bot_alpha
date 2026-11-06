@@ -19,11 +19,16 @@
     text-decoration: none; cursor: pointer;
   }
   #conn { font-size: 0.85rem; }
+  #fault {
+    display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
+    background: #b91c1c; color: #fff; border-radius: 4px; font-weight: 600;
+  }
 </style>
 </head>
 <body>
 <h1>BalanceBot</h1>
 <p>Firmware %VERSION%</p>
+<div id="fault"></div>
 
 <dl class="status">
   <dt>Tilt</dt>        <dd id="tilt">--</dd>
@@ -46,6 +51,7 @@
   var battery = document.getElementById("battery");
   var worstUs = document.getElementById("worstUs");
   var conn = document.getElementById("conn");
+  var fault = document.getElementById("fault");
   var ws, retryMs = 1000;
 
   function connect() {
@@ -63,6 +69,7 @@
       tiltRate.textContent = d.tiltRate.toFixed(1) + "°/s";
       battery.textContent = d.battery.toFixed(2) + " V";
       worstUs.textContent = (d.worstUs / 1000).toFixed(1) + " ms";
+      if (d.fault) { fault.textContent = d.fault; fault.style.display = "block"; }
     };
   }
   connect();

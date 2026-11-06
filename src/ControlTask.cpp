@@ -62,7 +62,7 @@ void tick() {
       batteryV = batteryV * (1.0f - cfg::kBatteryFilterAlpha) + rawV * cfg::kBatteryFilterAlpha;
   }
 
-  StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs});
+  StatusBox::put({tilt.angle, tilt.rate, batteryV, worstUs, nullptr});
   Recorder::append({now, tilt.angle, tilt.rate, batteryV});
 }
 
