@@ -79,11 +79,11 @@ constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
 
 // Balance gains (docs/design.md, Parameters — Balance). The tilt loop is
 // tuned first, with the speed loop off (Kp and Ki at zero).
-constexpr float kTiltKp = 1.0f;           // m/s² per degree; starting value from design
-constexpr float kTiltKd = 0.0f;           // m/s² per (deg/s); raised during tuning
-constexpr float kSpeedKp = 0.0f;          // deg per (m/s); off until tilt loop works
-constexpr float kSpeedKi = 0.0f;          // deg per (m·s); off until tilt loop works
-constexpr float kTiltOffset = 0.0f;       // degrees; shifts the balance target forward
+constexpr float kTiltKp = 1.0f;           // m/s² per degree; tuned on carpet, 2026-11-06
+constexpr float kTiltKd = 0.1f;           // m/s² per (deg/s); tuned on carpet, 2026-11-06
+constexpr float kSpeedKp = 1.0f;          // deg per (m/s); tuned on carpet, 2026-11-06
+constexpr float kSpeedKi = 0.3f;          // deg per (m·s); tuned on carpet, 2026-11-06
+constexpr float kTiltOffset = 1.0f;       // degrees; shifts the balance target forward
 constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
 
 // Safety thresholds (docs/design.md, Parameters — Safety)

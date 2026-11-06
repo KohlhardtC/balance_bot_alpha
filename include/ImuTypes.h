@@ -54,6 +54,7 @@ struct Status {
   float tilt;              // degrees
   float tilt_rate;         // deg/s
   float battery_v;         // volts
+  float wheel_speed;       // m/s, average of both wheels
   uint32_t worst_us;       // worst tick period since start, µs
   const char* fault;       // nullptr when healthy; short string when boot failed
   Mode mode;               // current supervisor mode

@@ -44,6 +44,7 @@ inline size_t formatStatus(const Status& s, char* buf, size_t len) {
   doc["tilt"] = s.tilt;
   doc["tiltRate"] = s.tilt_rate;
   doc["batteryV"] = s.battery_v;
+  doc["wheelSpeed"] = s.wheel_speed;
   doc["worstUs"] = s.worst_us;
   doc["mode"] = modeName(s.mode);
   doc["stopReason"] = stopReasonName(s.stop_reason);
