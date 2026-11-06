@@ -2,7 +2,7 @@
 
 #include <Fusion.h>
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 class TiltEstimator {
  public:

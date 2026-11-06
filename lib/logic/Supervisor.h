@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 struct SupervisorInput {
   float tilt;          // degrees

@@ -2,6 +2,8 @@
  * @file Fusion.h
  * @author Seb Madgwick
  * @brief Main header file for the Fusion library.
+ * Vendored from x-io Technologies Fusion v1.3.3 (includes FusionBias,
+ * which was removed in the v2 rewrite).
  */
 
 #ifndef FUSION_H

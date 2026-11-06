@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 namespace StatusBox {
 

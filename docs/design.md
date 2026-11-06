@@ -5,7 +5,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 ## Approach
 
 - **Built on proven parts** (kit rule 3). Each module below names the library or published algorithm it uses, and the few pieces of our own code say why.
-- **The controller is B-ROBOT EVO2's:** two PID loops in cascade, the structure JJRobots' open-source stepper balancing robot uses. A speed PI loop sets the target tilt, and a tilt PD loop's output is added to the wheel speed every tick. Both loops are standard QuickPID controllers with one gain at zero, and the tilt estimate comes from x-io's Fusion library.
+- **The controller is B-ROBOT EVO2's:** two PID loops in cascade, the structure JJRobots' open-source stepper balancing robot uses. A speed PI loop sets the target tilt, and a tilt PD loop's output is added to the wheel speed every tick. Both loops are hand-rolled PID controllers (small enough that a library adds more than it saves), and the tilt estimate comes from x-io's Fusion library.
 - **Core 1 only balances:** a 200 Hz control task pinned to core 1, with the step pulses made in hardware. WiFi, the page, updates and the eye run as tasks pinned to core 0. Data crosses between the cores only through FreeRTOS objects that never make the control task wait: mailboxes (one-slot queues that keep only the latest value) for drive commands and status, and an event group for one-shot commands such as Stand up.
 - **SI units inside.** Only `Motors` converts to steps, so the gains keep their meaning if the microstep setting changes (`docs/facts.md`, open question 8).
 - **Logic apart from hardware.** The supervisor, the loops' wiring, the eye animation and message handling are plain C++ with tests on the laptop.
@@ -17,7 +17,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 |---|---|---|---|---|
 | *Logic, in `lib/logic/`* | | | | |
 | `TiltEstimator` | filter state | Calibrates the gyro once the robot is still, then estimates tilt and tilt rate. | x-io **Fusion**: AHRS and gyro bias tracking | 40 |
-| `BalanceController` | the two loops, limits | Speed PI sets the target tilt; tilt PD sets the acceleration. | **QuickPID** ×2, B-ROBOT EVO2's cascade | 50 |
+| `BalanceController` | the two loops, limits | Speed PI sets the target tilt; tilt PD sets the acceleration. | Own code: two PID loops matching B-ROBOT EVO2's cascade, small enough that a library adds more than it saves | 50 |
 | `Supervisor` | mode, stop reason, timers, battery average | The modes and stop reasons below, the 0.5 s drive-command timeout, the battery warning. | Own code: a five-mode state machine, too small and specific for a library | 120 |
 | `EyeAnimator` | blink timer | What the eye shows, from the time and the robot's status. | Own code: the old firmware's blink. Robot-eye libraries draw cartoon eyes, not your iris image. | 60 |
 | `Messages` | — | Commands from the page in, status out, as JSON. | **ArduinoJson** | 30 |
@@ -27,7 +27,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `ControlTask` | the 200 Hz task, timing stats, status LED | One tick, as in the sequence diagram. Reads the battery every 20th tick (GPIO 8 is on ADC1, which WiFi doesn't use). Lights the LED while the motors are on. A watchdog stops the motors if a tick is 50 ms late. | FreeRTOS, esp_timer; the watchdog is own code (choice 3) | 120 |
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
 | `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 100 |
-| `Mailboxes` | `DriveBox`, `Events`, `StatusBox` | Latest drive command and latest status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 30 |
+| `Mailboxes` | `DriveBox`, `Events`, `GainsBox`, `StatusBox` | Latest drive command, gains and status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 40 |
 | `Recorder` | a 64 KB ring buffer | Keeps the last 10 s of ticks; the page downloads it as CSV while recording is paused. | C++ `std::array` | 60 |
 | `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line; the log doesn't write to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
 | `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
@@ -96,9 +96,6 @@ classDiagram
         AHRS
         gyro bias
     }
-    class QuickPID {
-        <<library>>
-    }
     class FastAccelStepper {
         <<library>>
     }
@@ -115,8 +112,8 @@ classDiagram
     ControlTask --> Motors
     ControlTask --> esp_timer : watchdog
     Imu --> Adafruit_LSM6DS
+    Imu --> Units : rad to deg
     TiltEstimator --> Fusion
-    BalanceController --> QuickPID : speed PI, tilt PD
     Motors --> FastAccelStepper : steps
     Motors --> TMCStepper : driver setup
     Motors --> Units : metres to microsteps
@@ -333,7 +330,7 @@ sequenceDiagram
         C->>M: selfTest() over UART, 32 ms, watchdog paused
     else Balancing
         C->>B: update(tilt, wheel speed, drive command)
-        Note over B: speed PI sets the target tilt, tilt PD sets the acceleration (QuickPID)
+        Note over B: speed PI sets the target tilt, tilt PD sets the acceleration
         B-->>C: acceleration
         C->>M: drive(acceleration, turn)
     else motors off
@@ -358,7 +355,7 @@ sequenceDiagram
 - **Speed loop (PI):** target tilt = Kp × (target speed − speed) + Ki × the sum of that error over time. Too slow, lean forward; too fast, lean back. The sum works out to the distance from where the robot should be, so it holds its place when stopped, and it also makes up for a slightly mis-mounted IMU.
 - **Tilt loop (PD):** acceleration = Kp × (tilt − target tilt) + Kd × how fast the tilt is changing.
 - **The tilt loop's output is added to the wheel speed every tick,** so it acts as an acceleration. B-ROBOT's code says so in a comment. Seen another way, that's a standard PID whose output is the wheel speed, with its I term doing most of the work. In your old firmware, the same kind of PID drove the wheel speed with Ki at 0.
-- **QuickPID settings:** timer mode at 200 Hz; derivative on measurement, meaning the D term uses the change in tilt rather than the change in error; anti-windup; output limits of ±5° target tilt and ±4 m/s². The wheel speed is capped at ±0.6 m/s.
+- **PID settings:** 200 Hz; derivative on measurement, meaning the D term uses the change in tilt rather than the change in error; anti-windup; output limits of ±5° target tilt and ±4 m/s². The wheel speed is capped at ±0.6 m/s.
 - **Driving** moves the target speed, ramped at 0.5 m/s². **Turning** adds a speed difference between the wheels. **Standing up** is the same loops starting from the skirt's tilt.
 - **Gains are tuned on the bench,** in the usual order for a cascade: the tilt loop first with the speed loop off (raise Kp until it catches a lean, then add Kd until the wobble dies), then the speed loop. Each change and its reason go in `docs/decisions.md`.
 - **Tilt estimate:** Fusion's AHRS with its suggested settings (gain 0.5, acceleration rejection 10°, 5 s recovery) and its gyro bias tracker. The tracker starts from the gyro's average over a second of stillness at start, the standard calibration, done only once the robot is still. Fusion's acceleration rejection keeps the robot's own accelerations from reading as tilt.
@@ -386,8 +383,8 @@ None: the brief lists none since 2026-11-02 (`docs/decisions.md`). In Chris's vi
 Approved by Chris, 2026-11-02.
 
 1. **Steps from FastAccelStepper, on Arduino core 3.** It's a widely used library that makes the steps in hardware, with a constant-acceleration mode that fits the tilt loop's output. Its current release needs Arduino core 3.1 or later, so the project moves from the legacy's core 2.0.17 to the pioarduino platform, which ESPAsyncWebServer's install instructions also use. The first slice confirms that everything builds and the motors step. `PulseStepper` stays in `legacy-v1` as the fallback.
-2. **Libraries:** QuickPID, x-io Fusion (plain C, kept as a pinned copy in `lib/` since it isn't in PlatformIO's registry), Adafruit LSM6DS, TMCStepper (if it won't build on core 3, the maintained janelia-arduino TMC2209 library instead), ArduinoJson, ESPAsyncWebServer with AsyncTCP, and Adafruit SSD1351 with GFX, all at exact versions pinned in `platformio.ini` in the first slice. On the laptop only: Unity for tests, and mermaid-cli for the diagram images. Dropped from the old firmware: Adafruit AHRS (Fusion replaces it), LIS3MDL (the magnetometer isn't used) and AccelStepper.
-3. **Own code, and why.** `Supervisor` and `EyeAnimator`, as in the table. The control watchdog, about 15 lines: FastAccelStepper keeps running at its last command, so something has to stop it if the control task stalls.
+2. **Libraries:** x-io Fusion v1.3.3 (plain C, kept as a pinned copy in `lib/` since it isn't in PlatformIO's registry; includes `FusionBias`, which was removed in the v2 rewrite), Adafruit LSM6DS, TMCStepper (if it won't build on core 3, the maintained janelia-arduino TMC2209 library instead), ArduinoJson, ESPAsyncWebServer with AsyncTCP, and Adafruit SSD1351 with GFX, all at exact versions pinned in `platformio.ini` in the first slice. On the laptop only: Unity for tests, and mermaid-cli for the diagram images. Dropped from the old firmware: Adafruit AHRS (Fusion replaces it), LIS3MDL (the magnetometer isn't used) and AccelStepper.
+3. **Own code, and why.** `BalanceController` (two PID loops, small enough that a library adds more than it saves), `Supervisor` and `EyeAnimator`, as in the table. The control watchdog, about 15 lines: FastAccelStepper keeps running at its last command, so something has to stop it if the control task stalls.
 4. **Reuse the iris image** from `legacy-v1`. Its generated header doesn't count toward the line budget.
 5. **Stand up and Stop are buttons on the page.**
 6. **Live gains for bench tuning:** the page can change the four loop gains while you test. Nothing is saved, so the robot restarts with the gains in `config.h`, and values you settle on get committed.

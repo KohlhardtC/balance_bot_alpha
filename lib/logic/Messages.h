@@ -4,7 +4,7 @@
 
 #include <cstddef>
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 namespace Messages {
 

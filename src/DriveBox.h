@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 namespace DriveBox {
 

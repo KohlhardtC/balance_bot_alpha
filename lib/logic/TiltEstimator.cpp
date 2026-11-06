@@ -58,6 +58,8 @@ Tilt TiltEstimator::update(const ImuSample& s) {
   return {-euler.angle.roll, -gyro.axis.x};
 }
 
+// Board orientation: sensor X forward, Y up, Z right on the PCB.
+// PXPZNY remaps to NWU (X forward, Y left, Z up).
 FusionVector TiltEstimator::remapGyro(const ImuSample& s) const {
   FusionVector raw{};
   raw.axis.x = s.gx;

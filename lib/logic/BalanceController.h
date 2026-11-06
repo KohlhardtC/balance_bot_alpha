@@ -1,10 +1,9 @@
 // BalanceController (docs/design.md, Controller): speed PI sets the target
-// tilt, tilt PD sets the acceleration. Implements the PID math directly,
-// matching QuickPID's timer-mode behavior (derivative on measurement,
-// clamping anti-windup, output limits). Plain C++ for laptop tests.
+// tilt, tilt PD sets the acceleration. Derivative on measurement, clamping
+// anti-windup, output limits. Plain C++ for laptop tests.
 #pragma once
 
-#include "ImuTypes.h"
+#include "RobotTypes.h"
 
 class BalanceController {
  public:

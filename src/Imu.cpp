@@ -3,6 +3,7 @@
 #include <Adafruit_LSM6DSOX.h>
 #include <Wire.h>
 
+#include "Units.h"
 #include "config.h"
 
 namespace {
@@ -30,7 +31,7 @@ bool read(ImuSample& s) {
   if (!sensor.accelerationAvailable()) return false;
   sensors_event_t accel, gyro, temp;
   if (!sensor.getEvent(&accel, &gyro, &temp)) return false;
-  const float r2d = 180.0f / 3.14159265f;
+  const float r2d = 180.0f / units::kPi;
   s = {accel.acceleration.x, accel.acceleration.y, accel.acceleration.z,
        gyro.gyro.x * r2d,    gyro.gyro.y * r2d,    gyro.gyro.z * r2d};
   return true;
