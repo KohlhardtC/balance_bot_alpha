@@ -54,7 +54,7 @@ constexpr float kFusionGain = 0.5f;
 constexpr float kFusionAccelRejection = 10.0f;   // degrees
 constexpr float kFusionRecoveryTime = 5.0f;       // seconds
 constexpr int kCalibrationSamples = 200;           // ~1 s at 200 Hz
-constexpr float kCalibrationThreshold = 1.0f;      // deg/s; still if below
+constexpr float kCalibrationThreshold = 2.0f;      // deg/s; still if below
 
 // Control task (docs/design.md, Timing)
 constexpr uint32_t kControlPeriodUs = 5000;     // 200 Hz

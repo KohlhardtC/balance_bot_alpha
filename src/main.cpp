@@ -43,7 +43,8 @@ void setup() {
   robotlog::print("Last reset: %s (%d)", resetReasonName(reason), (int)reason);
   robotlog::print("Motor drivers' self-test: %s, setup took %lu ms",
                   motorsOk ? "passed" : "FAILED", (unsigned long)motorsMs);
-  imu::begin();
+  const bool imuOk = imu::begin();
+  robotlog::print("IMU: %s", imuOk ? "ready" : "FAILED");
   network::begin();
   webui::begin();
 
