@@ -21,7 +21,7 @@ FastAccelStepperEngine engine;
 FastAccelStepper* steppers[2] = {nullptr, nullptr};
 
 std::atomic<bool> stopped{true};  // written by any task, read by the control task
-float speed = 0;                  // m/s; enable() resets it, then drive() owns it
+std::atomic<float> speed{0};  // m/s; enable() resets it, then drive() owns it
 
 float toSteps(float metres) {
   return units::toMicrosteps(metres, cfg::kMicrosteps, cfg::kWheelDiameterM);
@@ -118,6 +118,6 @@ void emergencyStop() {
   haltSteppers();
 }
 
-float wheelSpeed() { return stopped ? 0 : speed; }
+float wheelSpeed() { return stopped ? 0.0f : speed.load(); }
 
 }  // namespace motors

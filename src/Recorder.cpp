@@ -8,8 +8,8 @@
 
 namespace {
 Tick buffer[cfg::kRecorderEntries];
-int writeIdx = 0;
-int count = 0;
+std::atomic<int> writeIdx{0};
+std::atomic<int> count{0};
 std::atomic<bool> paused{false};
 }  // namespace
 
@@ -17,15 +17,18 @@ namespace Recorder {
 
 void append(const Tick& t) {
   if (paused.load(std::memory_order_relaxed)) return;
-  buffer[writeIdx] = t;
-  writeIdx = (writeIdx + 1) % cfg::kRecorderEntries;
-  if (count < static_cast<int>(cfg::kRecorderEntries)) ++count;
+  int idx = writeIdx.load(std::memory_order_relaxed);
+  buffer[idx] = t;
+  writeIdx.store((idx + 1) % cfg::kRecorderEntries, std::memory_order_relaxed);
+  int n = count.load(std::memory_order_relaxed);
+  if (n < static_cast<int>(cfg::kRecorderEntries)) count.store(n + 1, std::memory_order_relaxed);
 }
 
 String download() {
   paused.store(true, std::memory_order_release);
-  const int n = count;
-  const int start = (writeIdx - n + cfg::kRecorderEntries) % cfg::kRecorderEntries;
+  const int n = count.load(std::memory_order_acquire);
+  const int idx = writeIdx.load(std::memory_order_acquire);
+  const int start = (idx - n + cfg::kRecorderEntries) % cfg::kRecorderEntries;
   String csv;
   csv.reserve(n * 40 + 60);
   csv += "time_ms,tilt_deg,tilt_rate_dps,battery_v\n";

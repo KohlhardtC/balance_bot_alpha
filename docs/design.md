@@ -227,6 +227,7 @@ classDiagram
     }
     class StatusBox {
         <<FreeRTOS mailbox>>
+        +begin()
         +put(Status s)
         +latest() Status
     }

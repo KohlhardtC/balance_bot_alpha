@@ -12,6 +12,7 @@
 #include "Motors.h"
 #include "RobotLog.h"
 #include "RobotNetwork.h"
+#include "StatusBox.h"
 #include "WebUi.h"
 #include "config.h"
 
@@ -50,6 +51,7 @@ void setup() {
                   (unsigned long)motorsMs);
   const bool imuOk = imu::begin();
   robotlog::print("IMU: %s", imuOk ? "ready" : "FAILED");
+  StatusBox::begin();
   network::begin();
   webui::begin();
 

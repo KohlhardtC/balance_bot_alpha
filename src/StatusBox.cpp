@@ -5,15 +5,13 @@
 
 namespace {
 QueueHandle_t q = nullptr;
-QueueHandle_t ensure() {
-  if (!q) q = xQueueCreate(1, sizeof(Status));
-  return q;
-}
 }  // namespace
 
 namespace StatusBox {
 
-void put(const Status& s) { xQueueOverwrite(ensure(), &s); }
+void begin() { q = xQueueCreate(1, sizeof(Status)); }
+
+void put(const Status& s) { xQueueOverwrite(q, &s); }
 
 Status latest() {
   Status s{};

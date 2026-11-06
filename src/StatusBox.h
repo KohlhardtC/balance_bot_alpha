@@ -4,6 +4,7 @@
 
 namespace StatusBox {
 
+void begin();
 void put(const Status& s);
 Status latest();
 
