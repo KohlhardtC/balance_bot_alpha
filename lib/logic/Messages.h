@@ -65,6 +65,7 @@ inline Command parseCommand(const char* json, size_t len) {
     g.tilt_kd = doc["tiltKd"] | 0.0f;
     g.speed_kp = doc["speedKp"] | 0.0f;
     g.speed_ki = doc["speedKi"] | 0.0f;
+    g.tilt_offset = doc["tiltOffset"] | 0.0f;
     return {Command::kGains, g};
   }
   return {};

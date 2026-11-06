@@ -83,6 +83,7 @@ constexpr float kTiltKp = 1.0f;           // m/s² per degree; starting value fr
 constexpr float kTiltKd = 0.0f;           // m/s² per (deg/s); raised during tuning
 constexpr float kSpeedKp = 0.0f;          // deg per (m/s); off until tilt loop works
 constexpr float kSpeedKi = 0.0f;          // deg per (m·s); off until tilt loop works
+constexpr float kTiltOffset = 0.0f;       // degrees; shifts the balance target forward
 constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
 
 // Safety thresholds (docs/design.md, Parameters — Safety)

@@ -47,6 +47,7 @@ struct Gains {
   float tilt_kd = 0;
   float speed_kp = 0;
   float speed_ki = 0;
+  float tilt_offset = 0;
 };
 
 struct Status {

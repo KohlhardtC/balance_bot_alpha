@@ -92,6 +92,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kTiltKd` | 0.0 m/s² per (deg/s); tilt loop derivative gain (design, Parameters — Balance) |
 | `kSpeedKp` | 0.0 deg per (m/s); speed loop off until tilt loop works (design, Parameters — Balance) |
 | `kSpeedKi` | 0.0 deg per (m·s); speed loop off until tilt loop works (design, Parameters — Balance) |
+| `kTiltOffset` | 0°; shifts the balance target forward to compensate for the IMU's zero not matching the robot's true balance point (slice 4 tuning) |
 | `kTargetTiltLimit` | 5°; speed loop's output limit (design, Parameters — Balance) |
 | `kTiltCutoff` | 25°; beyond this, motors off (design, Parameters — Safety) |
 | `kUprightThreshold` | 3°; upright if \|tilt\| < this (design, Parameters — Safety) |

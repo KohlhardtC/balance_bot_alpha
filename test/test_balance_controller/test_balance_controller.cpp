@@ -100,6 +100,28 @@ void test_speed_integral_anti_windup() {
   TEST_ASSERT_FLOAT_WITHIN(0.01f, -kAccelLimit, accel);
 }
 
+// --- Tilt offset ------------------------------------------------------------
+
+void test_tilt_offset_shifts_balance_target() {
+  BalanceController bc(kRate, kTiltLimit, kAccelLimit);
+  Gains g{1.0f, 0, 0, 0, 0.5f};
+  bc.setGains(g);
+  // At tilt=0.5 with offset=0.5, the error is 0.5 - 0.5 = 0, so accel ~ 0
+  Tilt t{0.5f, 0};
+  float accel = bc.update(t, 0, Drive{});
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0, accel);
+}
+
+void test_zero_tilt_with_offset_produces_correction() {
+  BalanceController bc(kRate, kTiltLimit, kAccelLimit);
+  Gains g{1.0f, 0, 0, 0, 0.5f};
+  bc.setGains(g);
+  // At tilt=0 with offset=0.5, error is 0 - 0.5 = -0.5, accel = -0.5
+  Tilt t{0, 0};
+  float accel = bc.update(t, 0, Drive{});
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -0.5f, accel);
+}
+
 // --- Reset ------------------------------------------------------------------
 
 void test_reset_clears_integral() {
@@ -125,6 +147,8 @@ int main() {
   RUN_TEST(test_speed_loop_sets_target_tilt);
   RUN_TEST(test_target_tilt_clamped_to_limit);
   RUN_TEST(test_speed_integral_anti_windup);
+  RUN_TEST(test_tilt_offset_shifts_balance_target);
+  RUN_TEST(test_zero_tilt_with_offset_produces_correction);
   RUN_TEST(test_reset_clears_integral);
   return UNITY_END();
 }
