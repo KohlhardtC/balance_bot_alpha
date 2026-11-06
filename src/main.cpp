@@ -8,6 +8,9 @@
 #include <esp_system.h>
 
 #include "ControlTask.h"
+#include "DriveBox.h"
+#include "Events.h"
+#include "GainsBox.h"
 #include "Imu.h"
 #include "Motors.h"
 #include "RobotLog.h"
@@ -60,9 +63,13 @@ void setup() {
     fault = "IMU init failed";
 
   StatusBox::begin();
+  Events::begin();
+  DriveBox::begin();
+  GainsBox::begin();
+  GainsBox::put({cfg::kTiltKp, cfg::kTiltKd, cfg::kSpeedKp, cfg::kSpeedKi});
   if (fault) {
     robotlog::print("FAULT: %s — control task will not start", fault);
-    StatusBox::put({0, 0, 0, 0, fault});
+    StatusBox::put({0, 0, 0, 0, fault, Mode::kFault, StopReason::kNone, false});
   }
   network::begin();
   webui::begin();

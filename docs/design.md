@@ -218,13 +218,22 @@ classDiagram
     }
     class DriveBox {
         <<FreeRTOS mailbox>>
+        +begin()
         +put(Drive d)
         +latest() Drive
+        +ageUs() uint32_t
     }
     class Events {
         <<FreeRTOS event group>>
+        +begin()
         +raise(Event e)
         +take() EventSet
+    }
+    class GainsBox {
+        <<FreeRTOS mailbox>>
+        +begin()
+        +put(Gains g)
+        +latest() Gains
     }
     class StatusBox {
         <<FreeRTOS mailbox>>
@@ -246,12 +255,15 @@ classDiagram
     }
     WebUi ..> DriveBox : drive
     WebUi ..> Events : stand up, stop, gains
+    WebUi ..> GainsBox : gains values
     Network ..> Events : update starting
     WebUi ..> StatusBox : reads
     Network ..> StatusBox : reads mode
+    GainsBox <.. ControlTask : reads
     EyeDisplay ..> StatusBox : reads
     WebUi ..> Recorder : download when paused
     DriveBox <.. ControlTask : reads
+    DriveBox ..> esp_timer : age
     Events <.. ControlTask : takes
     StatusBox <.. ControlTask : writes
     Recorder <.. ControlTask : appends

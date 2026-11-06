@@ -5,30 +5,43 @@
 
 #include <atomic>
 
+#include "BalanceController.h"
+#include "DriveBox.h"
+#include "Events.h"
+#include "GainsBox.h"
 #include "Imu.h"
 #include "Motors.h"
 #include "Recorder.h"
 #include "RobotLog.h"
 #include "StatusBox.h"
+#include "Supervisor.h"
 #include "TiltEstimator.h"
 #include "config.h"
 
 namespace {
 
-// Times in µs, cut to 32 bits so reading them is atomic on this chip. They
-// wrap after 71 minutes, but the differences between them stay right.
-std::atomic<uint32_t> lastTickUs{0};  // written by tick(), read by the watchdog
+std::atomic<uint32_t> lastTickUs{0};
 std::atomic<uint32_t> worst_us{0};
-void (*tickHook)() = nullptr;  // set before the task starts, then only read
-bool stalled = false;          // only the watchdog uses it
+void (*tickHook)() = nullptr;
+bool stalled = false;
 
 TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionAccelRejection,
                             cfg::kFusionRecoveryTime, cfg::kCalibrationSamples,
                             cfg::kCalibrationThreshold, static_cast<float>(cfg::kImuGyroRangeDps),
                             cfg::kBiasStationaryThreshold, cfg::kBiasStationaryPeriod);
+
+Supervisor supervisor({cfg::kTiltCutoff, cfg::kUprightThreshold, cfg::kUprightTimeoutS,
+                       cfg::kSpeedCapTimeoutS, cfg::kWheelSpeedLimitMps,
+                       cfg::kDriveCommandTimeoutS, cfg::kBatteryWarningV, cfg::kBatteryStopV,
+                       cfg::kBatteryLowDurationS});
+
+BalanceController balance(cfg::kControlRateHz, cfg::kTargetTiltLimit, cfg::kAccelLimitMps2);
+
 bool calibrated = false;
 uint32_t tickCount = 0;
+int imuFaultCount = 0;
 float battery_v = 0.0f;
+Mode prevMode = Mode::kStarting;
 
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
@@ -44,14 +57,17 @@ void tick() {
   }
 
   ImuSample sample;
-  if (!imu::read(sample)) return;
+  bool imuOk = imu::read(sample);
+  if (imuOk) imuFaultCount = 0;
+  else if (++imuFaultCount < cfg::kImuFaultTicks) return;
 
   if (!calibrated) {
+    if (!imuOk) return;
     calibrated = tiltEstimator.calibrate(sample);
     return;
   }
 
-  Tilt tilt = tiltEstimator.update(sample);
+  Tilt tilt = imuOk ? tiltEstimator.update(sample) : Tilt{0, 0};
   ++tickCount;
 
   if (tickCount % cfg::kBatteryReadInterval == 0) {
@@ -62,7 +78,45 @@ void tick() {
       battery_v = battery_v * (1.0f - cfg::kBatteryFilterAlpha) + rawV * cfg::kBatteryFilterAlpha;
   }
 
-  StatusBox::put({tilt.angle, tilt.rate, battery_v, worst_us, nullptr});
+  Drive drive = DriveBox::latest();
+  float driveAgeS = DriveBox::ageUs() / 1e6f;
+
+  SupervisorInput si{};
+  si.tilt = tilt.angle;
+  si.battery_v = battery_v;
+  si.wheel_speed = motors::wheelSpeed();
+  si.drive_speed = drive.speed;
+  si.drive_turn = drive.turn;
+  si.drive_age_s = driveAgeS;
+  si.events = Events::take();
+  si.imu_fault = imuFaultCount >= cfg::kImuFaultTicks;
+  si.dt = 1.0f / cfg::kControlRateHz;
+
+  Decision d = supervisor.update(si);
+
+  if (d.run_self_test) {
+    bool ok = motors::selfTest();
+    Events::raise(ok ? kSelfTestPassed : kSelfTestFailed);
+  }
+
+  if (si.events & kGainsChanged) balance.setGains(GainsBox::latest());
+
+  if (d.mode == Mode::kBalancing && prevMode != Mode::kBalancing) {
+    balance.reset();
+    balance.setGains(GainsBox::latest());
+    motors::enable(true);
+  } else if (d.mode != Mode::kBalancing && prevMode == Mode::kBalancing) {
+    motors::enable(false);
+  }
+  prevMode = d.mode;
+
+  if (d.mode == Mode::kBalancing) {
+    float accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
+    motors::drive(accel, d.drive_turn);
+  }
+
+  StatusBox::put({tilt.angle, tilt.rate, battery_v, worst_us, nullptr, d.mode, d.stop_reason,
+                  d.battery_warning});
   Recorder::append({now, tilt.angle, tilt.rate, battery_v});
 }
 
@@ -77,12 +131,13 @@ void run(void*) {
 // Runs in esp_timer's task on core 0, so a stalled core 1 task can't hold it
 // up. Stays stopped: only motors::enable(true) starts the motors again.
 void watchdog(void*) {
-  // Read the tick first: if one landed after reading the clock, the difference
-  // would wrap to a huge number and stop the motors for no reason.
   const uint32_t last = lastTickUs;
   const bool late = nowUs() - last > cfg::kWatchdogTimeoutUs;
   if (late) motors::emergencyStop();
-  if (late && !stalled) robotlog::event(robotlog::LogEvent::kWatchdogStop);  // once per stall
+  if (late && !stalled) {
+    robotlog::event(robotlog::LogEvent::kWatchdogStop);
+    Events::raise(kWatchdogStop);
+  }
   stalled = late;
 }
 

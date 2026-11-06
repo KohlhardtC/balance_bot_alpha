@@ -35,7 +35,8 @@ LIBRARY_HEADERS = {
     "ArduinoJson.h": "ArduinoJson",
 }
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
-                   "Wire.h", "ImuTypes.h", "FreeRTOS.h", "queue.h", "WString.h"}
+                   "Wire.h", "ImuTypes.h", "FreeRTOS.h", "queue.h", "event_groups.h",
+                   "WString.h"}
 
 errors, notes = [], []
 

@@ -55,4 +55,7 @@ struct Status {
   float battery_v;         // volts
   uint32_t worst_us;       // worst tick period since start, µs
   const char* fault;       // nullptr when healthy; short string when boot failed
+  Mode mode;               // current supervisor mode
+  StopReason stop_reason;  // why it last stopped (kNone while balancing)
+  bool battery_warning;    // true when battery is below warning threshold
 };

@@ -5,7 +5,9 @@
 #include <WiFi.h>
 #include <WiFiMulti.h>
 
+#include "Events.h"
 #include "RobotLog.h"
+#include "StatusBox.h"
 #include "config.h"
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -22,7 +24,8 @@ bool joinedKnownNetwork = false;
 // (docs/design.md, Timing).
 void updateTask(void*) {
   for (;;) {
-    ArduinoOTA.handle();
+    Mode m = StatusBox::latest().mode;
+    if (m == Mode::kResting || m == Mode::kFault) ArduinoOTA.handle();
     vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
@@ -58,9 +61,9 @@ void begin() {
     }
   }
 
-  // ArduinoOTA also starts mDNS, so this name makes balancebot.local.
   ArduinoOTA.setHostname(cfg::kHostname);
   ArduinoOTA.setPassword(secrets::kOtaPassword);
+  ArduinoOTA.onStart([]() { Events::raise(kUpdateStarting); });
   ArduinoOTA.begin();
   MDNS.addService("http", "tcp", 80);
   xTaskCreatePinnedToCore(updateTask, "update", 4096, nullptr, 1, nullptr, 0);

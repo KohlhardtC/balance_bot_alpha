@@ -64,7 +64,10 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `#ifndef PIO_UNIT_TESTING` | Leaves `main.cpp` out of bench test builds, which have their own `setup()` (`docs/decisions.md`, 2026-11-04) |
 | `#if __has_include("secrets.h")` | Stops the build with a clear message when `secrets.h` is missing (design, choice 8) |
 | `#ifdef ARDUINO` | Guards Arduino-only code (WString, etc.) so laptop tests can include the header |
-| `Type::kNone` | The "no command" sentinel in Messages::Command; stub for slice 4 |
+| `Type::kNone` | The "no command" sentinel in Messages::Command (slice 4) |
+| `Type::kStandUp` | Stand up command from the page (slice 4) |
+| `Type::kStop` | Stop command from the page (slice 4) |
+| `Type::kGains` | Live gains command from the page (slice 4) |
 | `Mode::kStarting` | Supervisor mode: boot in progress (design, Modes) |
 | `Mode::kResting` | Supervisor mode: idle, motors off (design, Modes) |
 | `Mode::kBalancing` | Supervisor mode: actively balancing (design, Modes) |

@@ -3,13 +3,14 @@
 #include <ESPAsyncWebServer.h>
 #include <esp_timer.h>
 
+#include "Events.h"
+#include "GainsBox.h"
 #include "Messages.h"
 #include "Recorder.h"
 #include "RobotLog.h"
 #include "StatusBox.h"
 #include "config.h"
 
-// The page, embedded at build time from src/web/index.html (platformio.ini).
 extern const uint8_t indexHtmlStart[] asm("_binary_src_web_index_html_start");
 extern const uint8_t indexHtmlEnd[] asm("_binary_src_web_index_html_end");
 
@@ -18,7 +19,6 @@ namespace {
 AsyncWebServer server(80);
 AsyncWebSocket ws("/ws");
 
-// Fills the page's %VERSION% placeholder.
 String fillPlaceholder(const String& name) {
   return name == "VERSION" ? String(cfg::kFirmwareVersion) : String();
 }
@@ -31,11 +31,27 @@ void broadcastStatus(void*) {
   ws.textAll(buf, n);
 }
 
+void onWsEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void*, uint8_t* data,
+               size_t len) {
+  if (type != WS_EVT_DATA) return;
+  Messages::Command cmd = Messages::parseCommand(reinterpret_cast<const char*>(data), len);
+  switch (cmd.type) {
+    case Messages::Command::kStandUp: Events::raise(kStandUp); break;
+    case Messages::Command::kStop: Events::raise(kStop); break;
+    case Messages::Command::kGains:
+      GainsBox::put(cmd.gains);
+      Events::raise(kGainsChanged);
+      break;
+    default: break;
+  }
+}
+
 }  // namespace
 
 namespace webui {
 
 void begin() {
+  ws.onEvent(onWsEvent);
   server.addHandler(&ws);
   server.on("/", HTTP_GET, [](AsyncWebServerRequest* request) {
     request->send(200, "text/html", indexHtmlStart, indexHtmlEnd - indexHtmlStart - 1,

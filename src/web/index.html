@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BalanceBot</title>
-<!-- WebUi fills in each name between two percent signs, so the page uses no other percent signs. -->
 <style>
   body { font-family: system-ui, sans-serif; margin: 2rem 1rem; background: #fff; color: #111; }
   @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
@@ -18,19 +17,30 @@
     border-radius: 4px; background: none; color: inherit; font: inherit;
     text-decoration: none; cursor: pointer;
   }
+  .actions button:disabled { opacity: 0.4; cursor: default; }
   #conn { font-size: 0.85rem; }
   #fault {
     display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
     background: #b91c1c; color: #fff; border-radius: 4px; font-weight: 600;
   }
+  #battWarn {
+    display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
+    background: #d97706; color: #fff; border-radius: 4px; font-weight: 600;
+  }
+  .gains { margin-top: 1.5rem; max-width: 20rem; }
+  .gains label { display: block; margin-top: 0.5rem; font-size: 0.85rem; opacity: 0.6; }
+  .gains input { width: 5rem; font: inherit; }
 </style>
 </head>
 <body>
 <h1>BalanceBot</h1>
 <p>Firmware %VERSION%</p>
 <div id="fault"></div>
+<div id="battWarn">Battery low</div>
 
 <dl class="status">
+  <dt>Mode</dt>       <dd id="mode">--</dd>
+  <dt>Stop reason</dt><dd id="stopReason">--</dd>
   <dt>Tilt</dt>        <dd id="tilt">--</dd>
   <dt>Tilt rate</dt>   <dd id="tiltRate">--</dd>
   <dt>Battery</dt>     <dd id="battery">--</dd>
@@ -40,8 +50,19 @@
 <p id="conn" class="note">Connecting…</p>
 
 <div class="actions">
+  <button id="btnStand" disabled>Stand up</button>
+  <button id="btnStop" disabled>Stop</button>
   <a href="/recording" download="recording.csv">Download recording</a>
   <a href="/log">Log</a>
+</div>
+
+<div class="gains">
+  <strong>Gains</strong>
+  <label>Tilt Kp <input id="gTiltKp" type="number" step="0.1" value="1.0"></label>
+  <label>Tilt Kd <input id="gTiltKd" type="number" step="0.01" value="0.0"></label>
+  <label>Speed Kp <input id="gSpeedKp" type="number" step="0.1" value="0.0"></label>
+  <label>Speed Ki <input id="gSpeedKi" type="number" step="0.01" value="0.0"></label>
+  <button id="btnGains">Send gains</button>
 </div>
 
 <script>
@@ -50,9 +71,29 @@
   var tiltRate = document.getElementById("tiltRate");
   var battery = document.getElementById("battery");
   var worstUs = document.getElementById("worstUs");
+  var mode = document.getElementById("mode");
+  var stopReason = document.getElementById("stopReason");
   var conn = document.getElementById("conn");
   var fault = document.getElementById("fault");
+  var battWarn = document.getElementById("battWarn");
+  var btnStand = document.getElementById("btnStand");
+  var btnStop = document.getElementById("btnStop");
+  var btnGains = document.getElementById("btnGains");
   var ws, retryMs = 1000;
+
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+  btnStand.onclick = function() { send({cmd: "standUp"}); };
+  btnStop.onclick = function() { send({cmd: "stop"}); };
+  btnGains.onclick = function() {
+    send({
+      cmd: "gains",
+      tiltKp: parseFloat(document.getElementById("gTiltKp").value) || 0,
+      tiltKd: parseFloat(document.getElementById("gTiltKd").value) || 0,
+      speedKp: parseFloat(document.getElementById("gSpeedKp").value) || 0,
+      speedKi: parseFloat(document.getElementById("gSpeedKi").value) || 0
+    });
+  };
 
   function connect() {
     var loc = window.location;
@@ -60,6 +101,8 @@
     ws.onopen = function() { conn.textContent = "Connected"; retryMs = 1000; };
     ws.onclose = function() {
       conn.textContent = "Reconnecting…";
+      btnStand.disabled = true;
+      btnStop.disabled = true;
       setTimeout(connect, retryMs);
       if (retryMs < 8000) retryMs *= 2;
     };
@@ -69,7 +112,13 @@
       tiltRate.textContent = d.tiltRate.toFixed(1) + "°/s";
       battery.textContent = d.batteryV.toFixed(2) + " V";
       worstUs.textContent = (d.worstUs / 1000).toFixed(1) + " ms";
+      mode.textContent = d.mode;
+      stopReason.textContent = d.stopReason === "none" ? "--" : d.stopReason;
+      btnStand.disabled = d.mode !== "resting";
+      btnStop.disabled = d.mode !== "balancing";
+      battWarn.style.display = d.batteryWarning ? "block" : "none";
       if (d.fault) { fault.textContent = d.fault; fault.style.display = "block"; }
+      else { fault.style.display = "none"; }
     };
   }
   connect();

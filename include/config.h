@@ -98,6 +98,6 @@ constexpr float kBatteryLowDurationS = 5.0f;   // seconds below stop threshold
 
 // WebUi (docs/design.md, Status broadcast)
 constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz
-constexpr size_t kStatusBufBytes = 128;
+constexpr size_t kStatusBufBytes = 192;
 
 }  // namespace cfg
