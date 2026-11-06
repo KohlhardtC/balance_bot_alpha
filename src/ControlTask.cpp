@@ -59,6 +59,7 @@ void tick() {
   ImuSample sample;
   bool imuOk = imu::read(sample);
   if (imuOk) imuFaultCount = 0;
+  else if (period < cfg::kControlPeriodUs / 2) return;
   else if (++imuFaultCount < cfg::kImuFaultTicks) return;
 
   if (!calibrated) {
