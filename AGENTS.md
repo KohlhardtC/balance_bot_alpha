@@ -39,6 +39,7 @@ This project follows **ck-vibe-code-kit v0.9** (commit `7d4308d`). A pinned copy
 1. `python3 tools/check.py` passes, and its "not built yet" list matches the slices still to come.
 2. **Explain-back review:** a fresh agent, given only the code (not the design, the other docs or this conversation), writes a short paragraph per module: what it does, what it depends on, and anything it found hard to follow. Chris compares that with `docs/design.md`. Each difference is drift to fix in the code, or a design change for Chris to approve.
 3. The kit's end-of-slice review: budgets, nothing unused left, and Chris can explain each module.
+4. **Final smoke test on the robot.** Flash the last commit and verify the slice's acceptance-test items on hardware. If the explain-back review changed code, this catches anything the native tests can't (`docs/decisions.md`, 2026-11-05).
 
 ## Waivers
 
