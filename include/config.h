@@ -57,7 +57,8 @@ constexpr int kCalibrationSamples = 200;           // ~1 s at 200 Hz
 constexpr float kCalibrationThreshold = 2.0f;      // deg/s; still if below
 
 // Control task (docs/design.md, Timing)
-constexpr uint32_t kControlPeriodUs = 5000;     // 200 Hz
+constexpr uint32_t kControlPeriodUs = 5000;
+constexpr float kControlRateHz = 1000000.0f / kControlPeriodUs;
 constexpr int kControlTaskCore = 1;
 constexpr int kControlTaskPriority = 23;        // the system's IPC task outranks it
 constexpr int kStepperTaskCore = 0;             // FastAccelStepper's own task

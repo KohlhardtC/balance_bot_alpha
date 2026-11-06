@@ -42,9 +42,10 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kFusionAccelRejection` | 10 deg, acceleration rejection threshold (design, Parameters) |
 | `kFusionRecoveryTime` | 5 s, recovery from rejection (design, Parameters) |
 | `kCalibrationSamples` | 200 (~1 s at 200 Hz), still samples to calibrate the gyro (design, TiltEstimator) |
-| `kCalibrationThreshold` | 1.0 deg/s, max gyro rate to count as still during calibration; a starting guess |
+| `kControlRateHz` | Derived from `kControlPeriodUs` (1 000 000 / period); the sample rate TiltEstimator needs (explain-back review, 2026-11-05) |
+| `kCalibrationThreshold` | 2.0 deg/s, max gyro rate to count as still during calibration; raised from 1.0 when energised steppers' noise floor hit 1.3 deg/s (`docs/slices.md`, slice 3 results) |
 | `kPinBatterySense` | GPIO 8, ADC input through 100k/20k divider (`docs/facts.md`) |
-| `kBatteryScale` | 6.0, the divider ratio from meter reading (design, Parameters) |
+| `kBatteryScale` | 6.08, the divider ratio calibrated from meter reading of 15.86 V at J8 (`docs/slices.md`, slice 3 results) |
 | `kRecorderEntries` | 2000, 10 s of ticks at 200 Hz (design, Mailboxes) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |

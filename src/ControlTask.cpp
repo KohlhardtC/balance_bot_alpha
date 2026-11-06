@@ -22,7 +22,7 @@ std::atomic<uint32_t> worstUs{0};
 void (*tickHook)() = nullptr;  // set before the task starts, then only read
 bool stalled = false;          // only the watchdog uses it
 
-TiltEstimator tiltEstimator(200.0f, cfg::kFusionGain, cfg::kFusionAccelRejection,
+TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionAccelRejection,
                             cfg::kFusionRecoveryTime, cfg::kCalibrationSamples,
                             cfg::kCalibrationThreshold);
 bool calibrated = false;

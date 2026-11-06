@@ -1,7 +1,6 @@
 // simple-balance-bot firmware, version 1 (docs/design.md).
-// Slice 2.5: sets up and self-tests the motor drivers with the motors off, joins
-// WiFi, serves a placeholder page and the log, installs updates and runs the
-// control task.
+// Sets up the motor drivers and IMU, joins WiFi, serves the live status page,
+// installs updates over WiFi, and runs the control task.
 // Left out of `pio test -e feather`, whose tests have their own setup().
 #ifndef PIO_UNIT_TESTING
 
