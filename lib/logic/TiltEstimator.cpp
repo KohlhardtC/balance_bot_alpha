@@ -1,0 +1,75 @@
+#include "TiltEstimator.h"
+
+#include <cmath>
+
+TiltEstimator::TiltEstimator(float sampleRate, float gain, float accelRejection,
+                             float recoveryTime, int calibrationSamples,
+                             float calibrationThreshold, float gyroRange,
+                             float biasStationaryThreshold, float biasStationaryPeriod)
+    : calTarget_(calibrationSamples), calThreshold_(calibrationThreshold) {
+  FusionAhrsInitialise(&ahrs_);
+  FusionAhrsSettings s{};
+  s.sampleRate = sampleRate;
+  s.convention = FusionConventionNwu;
+  s.gain = gain;
+  s.gyroscopeRange = gyroRange;
+  s.accelerationRejection = accelRejection;
+  s.magneticRejection = 0.0f;
+  s.rejectionTimeout = static_cast<unsigned int>(recoveryTime * sampleRate);
+  FusionAhrsSetSettings(&ahrs_, &s);
+
+  FusionBiasInitialise(&bias_);
+  FusionBiasSettings bs{};
+  bs.sampleRate = sampleRate;
+  bs.stationaryThreshold = biasStationaryThreshold;
+  bs.stationaryPeriod = biasStationaryPeriod;
+  FusionBiasSetSettings(&bias_, &bs);
+}
+
+bool TiltEstimator::calibrate(const ImuSample& s) {
+  if (calibrated_) return true;
+  FusionVector g = remapGyro(s);
+  float mag = std::sqrt(g.axis.x * g.axis.x + g.axis.y * g.axis.y + g.axis.z * g.axis.z);
+  if (mag > calThreshold_) {
+    calSamples_ = 0;
+    calSum_ = {};
+    return false;
+  }
+  calSum_.axis.x += g.axis.x;
+  calSum_.axis.y += g.axis.y;
+  calSum_.axis.z += g.axis.z;
+  if (++calSamples_ < calTarget_) return false;
+
+  float inv = 1.0f / calSamples_;
+  FusionVector offset{};
+  offset.axis.x = calSum_.axis.x * inv;
+  offset.axis.y = calSum_.axis.y * inv;
+  offset.axis.z = calSum_.axis.z * inv;
+  FusionBiasSetOffset(&bias_, offset);
+  calibrated_ = true;
+  return true;
+}
+
+Tilt TiltEstimator::update(const ImuSample& s) {
+  FusionVector gyro = FusionBiasUpdate(&bias_, remapGyro(s));
+  FusionVector accel = remapAccel(s);
+  FusionAhrsUpdateNoMagnetometer(&ahrs_, gyro, accel);
+  FusionEuler euler = FusionQuaternionToEuler(FusionAhrsGetQuaternion(&ahrs_));
+  return {-euler.angle.roll, -gyro.axis.x};
+}
+
+FusionVector TiltEstimator::remapGyro(const ImuSample& s) const {
+  FusionVector raw{};
+  raw.axis.x = s.gx;
+  raw.axis.y = s.gy;
+  raw.axis.z = s.gz;
+  return FusionRemap(raw, FusionRemapAlignmentPXPZNY);
+}
+
+FusionVector TiltEstimator::remapAccel(const ImuSample& s) const {
+  FusionVector raw{};
+  raw.axis.x = s.ax / kGravity;
+  raw.axis.y = s.ay / kGravity;
+  raw.axis.z = s.az / kGravity;
+  return FusionRemap(raw, FusionRemapAlignmentPXPZNY);
+}
