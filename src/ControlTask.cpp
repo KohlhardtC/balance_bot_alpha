@@ -105,6 +105,7 @@ void tick() {
     balance.reset();
     balance.setGains(GainsBox::latest());
     motors::enable(true);
+    worst_us = 0;  // the self-test stall was during resting, not balancing
   } else if (d.mode != Mode::kBalancing && prevMode == Mode::kBalancing) {
     motors::enable(false);
   }

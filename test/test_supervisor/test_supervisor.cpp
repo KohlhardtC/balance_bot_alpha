@@ -44,10 +44,10 @@ void test_starts_in_resting() {
   TEST_ASSERT_EQUAL(Mode::kResting, s.mode());
 }
 
-void test_stand_up_reports_balancing_with_self_test() {
+void test_stand_up_reports_resting_with_self_test() {
   Supervisor s(defaultCfg());
   auto d = s.update(rest(kStandUp));
-  TEST_ASSERT_EQUAL(Mode::kBalancing, d.mode);
+  TEST_ASSERT_EQUAL(Mode::kResting, d.mode);
   TEST_ASSERT_TRUE(d.run_self_test);
 }
 
@@ -72,7 +72,8 @@ void test_stand_up_ok_when_battery_unread() {
   auto in = rest(kStandUp);
   in.battery_v = 0;
   auto d = s.update(in);
-  TEST_ASSERT_EQUAL(Mode::kBalancing, d.mode);
+  TEST_ASSERT_EQUAL(Mode::kResting, d.mode);
+  TEST_ASSERT_TRUE(d.run_self_test);
 }
 
 // --- Balancing: normal operation --------------------------------------------
@@ -262,7 +263,7 @@ void test_update_rejected_while_balancing() {
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_starts_in_resting);
-  RUN_TEST(test_stand_up_reports_balancing_with_self_test);
+  RUN_TEST(test_stand_up_reports_resting_with_self_test);
   RUN_TEST(test_self_test_passed_confirms_balancing);
   RUN_TEST(test_stand_up_blocked_by_low_battery);
   RUN_TEST(test_stand_up_ok_when_battery_unread);

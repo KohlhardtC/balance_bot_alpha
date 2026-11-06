@@ -98,7 +98,7 @@ void Supervisor::resetTimers() {
 
 Decision Supervisor::decide(const SupervisorInput& in) const {
   Decision d{};
-  d.mode = self_test_pending_ ? Mode::kBalancing : mode_;
+  d.mode = mode_;
   d.stop_reason = stop_reason_;
   d.run_self_test = self_test_pending_;
   d.battery_warning = battery_warning_;
