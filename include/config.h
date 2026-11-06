@@ -43,7 +43,7 @@ constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
 // Battery (docs/facts.md, docs/design.md "Parameters")
 constexpr int kPinBatterySense = 8;     // ADC input, 100k/20k divider
-constexpr float kBatteryScale = 6.0f;   // divider ratio from meter reading
+constexpr float kBatteryScale = 6.08f;  // divider ratio, set from meter reading
 
 // IMU (docs/facts.md, docs/design.md "Parameters")
 constexpr int kPinImuSda = 3;

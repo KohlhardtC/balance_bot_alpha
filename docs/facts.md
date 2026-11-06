@@ -102,17 +102,18 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - In the June–July trials, launching from the skirt usually overshot through upright to the opposite skirt; no stable launch was achieved. *Trial logs.*
 - Chris has seen the old firmware stand the robot up from its skirt. *Owner observation.*
 - Resting on the rear skirt reads about −7°, and skirt launches started at about ±9.4–10.2°. There's no contact switch. *Logged angles.*
+- With Fusion v1.3.3 and the new calibration, resting on the front skirt reads +12.7° and on the back skirt −9.9°. Forward lean is positive. *Slice 3, 2026-11-05.*
 - After a cutoff, the robot can coast toward upright with the motors off, which looks like success. Judge trials only while the motors are on. *Trial log, July.*
 
 ## Open questions
 
 1. **Closed by Chris, 2026-11-02:** why the old firmware didn't balance reliably. In his view the main cause was code too complex to debug, so the rewrite answers it with small code built on proven libraries, not by finding the old cause (`docs/decisions.md`).
-2. **Residual IMU drift** after recalibration is suspected, not established. A 60 s stationary check settles it.
+2. **Resolved:** residual IMU drift after Fusion calibration is 0.08° over 60 s, average gyro rate −0.005 °/s. Both well within the 0.2° / 0.2 °/s limits. *Slice 3, 2026-11-05.*
 3. **Torque margin, missed steps and wheel slip** are unmeasured. With no encoders, speed is only estimated from the steps sent.
 4. **Resolved:** wheel diameter, mass and centre-of-mass height were measured on 2026-11-02 (see Body and wheels).
 5. **Can the robot read the BMS directly?** That would give cell voltages, current and temperature rather than one voltage reading. The BMS was read with a phone app, so it likely has Bluetooth, and the ESP32-S3 has Bluetooth too. That route needs no wiring, if Bluetooth and WiFi can run together without hurting either. A wired link needs care: the BMS's UART port isn't isolated, and because this BMS switches the negative side, connecting its ground to the ESP32 could bypass its cut-off. Its isolated RS485 port is safer but needs a transceiver, which is a hardware change. *Out of version 1; RS485 is a candidate for version 2.*
-6. **The battery reading is about 0.35 V low** (14.10 V versus 14.45 V on a meter). Cause unknown.
-7. **IMU mounting** needs checking on the bench. The wheel directions are settled (see Motors and drivers). The motors were swapped left to right once, which reversed the balance direction.
+6. **Resolved:** battery scale set to 6.08 from a meter reading of 15.86 V at J8 (BMS showed 15.90 V). The page reads 15.86 V, within 0.00 V of the meter. The original 6.0 read 0.20 V low. *Slice 3, 2026-11-05.*
+7. **Resolved:** IMU mounting confirmed: forward lean reads positive, front skirt +12.7°, back skirt −9.9°. Remap `FusionRemapAlignmentPXPZNY` and `−euler.angle.roll` give the right sign. *Slice 3, 2026-11-05.*
 8. **Old tuning values** (Kp 700–1000, Kd 2–10, max 3,500 microsteps/s, slew 60,000, 8 microsteps, 1200 mA) were tuned around the old controller. Don't reuse them without the design's reasoning. The gains are per microstep, so they change meaning with the microstep setting. The saved profile is in the legacy `firmware/logs/controller_index.json`.
 9. **Resolved:** the motor current is set over UART. `I_scale_analog` reads back off, so the drivers ignore the trim pot (slice 0, 2026-11-03).
 10. **Drawing the eye while balancing.** The old firmware paused the eye whenever the motors were on, so its SPI drawing couldn't delay the control loop. How long a frame takes was never measured; by calculation, a full 128×128 frame at 8 MHz is about 33 ms.

@@ -14,7 +14,7 @@ Applies to every slice:
 | 1 | Walking skeleton: WiFi, a page, updates over WiFi | done |
 | 2 | Motors under the control loop | done |
 | 2.5 | A log you can read without USB | done |
-| 3 | Live status on the page | next |
+| 3 | Live status on the page | done |
 | 4 | Balances when let go | next |
 | 5 | Holds its place and stands itself up | next |
 | 6 | Drives from the page | next |
@@ -150,6 +150,14 @@ Applies to every slice:
   5. Status updates 10 times a second. A recording downloads with 10 s of rows at 200 Hz. The worst tick period stays under 5.5 ms with the page open.
 - **Needs from Chris:** a multimeter, a minute with the robot sitting still, and an OK to flash.
 - **Size:** about 230 lines of C++ and 80 of page; 3 changes.
+- **Results, 2026-11-05** (commits `1c50a67` to `22cd715`), on firmware 0.1.7:
+  1. Pass: 26 laptop tests, including TiltEstimator axes/signs and Messages format.
+  2. Pass: tilt drift 0.08° over 60 s, average gyro rate −0.005 °/s. Both within limits.
+  3. Pass: forward lean reads positive. Front skirt +12.7°, back skirt −9.9°. Recorded in `docs/facts.md`.
+  4. Pass: scale set to 6.08 from a meter reading of 15.86 V at J8. Page reads 15.86 V, 0.00 V error.
+  5. Pass: 10.0 Hz status over WebSocket (50 messages in 5 s). Recording: 2000 rows at 200 Hz (10 s). Worst tick 5.2 ms with the page open.
+
+  Also in this slice: `kCalibrationThreshold` raised from 1.0 to 2.0 deg/s because the gyro noise floor with energized stepper drivers peaks at ~1.3 deg/s, and IMU init result logged at boot. Both in commit `22cd715`.
 
 ## 4. Balances when let go
 
