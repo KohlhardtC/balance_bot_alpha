@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.0.3";
+constexpr const char* kFirmwareVersion = "0.0.4";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
@@ -76,6 +76,25 @@ constexpr uint32_t kWatchdogCheckUs = 5000;     // how often the watchdog looks
 
 // Recorder (docs/design.md, Mailboxes)
 constexpr size_t kRecorderEntries = 2000;  // 10 s at 200 Hz, ~32 KB
+
+// Balance gains (docs/design.md, Parameters — Balance). The tilt loop is
+// tuned first, with the speed loop off (Kp and Ki at zero).
+constexpr float kTiltKp = 1.0f;           // m/s² per degree; starting value from design
+constexpr float kTiltKd = 0.0f;           // m/s² per (deg/s); raised during tuning
+constexpr float kSpeedKp = 0.0f;          // deg per (m/s); off until tilt loop works
+constexpr float kSpeedKi = 0.0f;          // deg per (m·s); off until tilt loop works
+constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
+
+// Safety thresholds (docs/design.md, Parameters — Safety)
+constexpr float kTiltCutoff = 25.0f;           // degrees; beyond this, motors off
+constexpr float kUprightThreshold = 3.0f;      // degrees; "upright" if |tilt| < this
+constexpr float kUprightTimeoutS = 3.0f;       // seconds not upright before stopping
+constexpr float kSpeedCapTimeoutS = 0.5f;      // seconds at speed cap while not upright
+constexpr float kDriveCommandTimeoutS = 0.5f;  // seconds; stale commands count as zero
+constexpr int kImuFaultTicks = 3;              // missed IMU samples before fault
+constexpr float kBatteryWarningV = 14.0f;      // volts; warn on the page
+constexpr float kBatteryStopV = 13.2f;         // volts; stop balancing
+constexpr float kBatteryLowDurationS = 5.0f;   // seconds below stop threshold
 
 // WebUi (docs/design.md, Status broadcast)
 constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz

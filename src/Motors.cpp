@@ -59,6 +59,7 @@ void haltSteppers() {
 
 // Sets one wheel turning at mps (m/s, signed); FastAccelStepper ramps to it.
 void setWheel(FastAccelStepper* s, float mps) {
+  if (!s) return;
   const uint32_t milliHz = lroundf(toSteps(fabsf(mps)) * 1000);
   if (milliHz == 0) {
     s->stopMove();
@@ -98,9 +99,9 @@ bool selfTest() {
 
 void enable(bool on) {
   if (!on) return emergencyStop();
+  digitalWrite(cfg::kPinDriverEnable, LOW);
   speed = 0;
   stopped = false;
-  digitalWrite(cfg::kPinDriverEnable, LOW);
 }
 
 void drive(float accel, float turn) {
@@ -108,6 +109,7 @@ void drive(float accel, float turn) {
   const float dt = cfg::kControlPeriodUs * 1e-6f;
   speed = fminf(fmaxf(speed + accel * dt, -cfg::kWheelSpeedLimitMps), cfg::kWheelSpeedLimitMps);
   setWheel(steppers[0], speed + turn);
+  if (stopped) { haltSteppers(); return; }
   setWheel(steppers[1], speed - turn);
   if (stopped) haltSteppers();  // a stop landed mid-way: keep what it halted halted
 }

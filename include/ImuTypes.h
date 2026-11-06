@@ -12,6 +12,43 @@ struct Tilt {
   float rate;   // deg/s
 };
 
+// Supervisor modes (docs/design.md, Modes)
+enum class Mode : uint8_t { kStarting, kResting, kBalancing, kUpdating, kFault };
+
+enum class StopReason : uint8_t {
+  kNone,
+  kButton,
+  kTiltCutoff,
+  kUprightTimeout,
+  kSpeedCap,
+  kBatteryLow,
+  kImuFault,
+  kWatchdog,
+};
+
+// One-shot commands (docs/design.md, Mailboxes: Events)
+enum Event : uint32_t {
+  kStandUp = 1 << 0,
+  kStop = 1 << 1,
+  kGainsChanged = 1 << 2,
+  kUpdateStarting = 1 << 3,
+  kSelfTestPassed = 1 << 4,
+  kSelfTestFailed = 1 << 5,
+  kWatchdogStop = 1 << 6,
+};
+
+struct Drive {
+  float speed = 0;  // m/s target
+  float turn = 0;   // m/s per wheel
+};
+
+struct Gains {
+  float tilt_kp = 0;
+  float tilt_kd = 0;
+  float speed_kp = 0;
+  float speed_ki = 0;
+};
+
 struct Status {
   float tilt;              // degrees
   float tilt_rate;         // deg/s

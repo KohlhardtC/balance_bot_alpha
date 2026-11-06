@@ -15,7 +15,7 @@ Applies to every slice:
 | 2 | Motors under the control loop | done |
 | 2.5 | A log you can read without USB | done |
 | 3 | Live status on the page | done |
-| 4 | Balances when let go | next |
+| 4 | Balances when let go | current |
 | 5 | Holds its place and stands itself up | next |
 | 6 | Drives from the page | next |
 | 7 | The eye | next |

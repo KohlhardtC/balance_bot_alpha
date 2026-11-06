@@ -62,6 +62,7 @@ classDiagram
         +update(ImuSample s) Tilt
     }
     class Supervisor {
+        +Supervisor(SupervisorConfig cfg)
         +update(SupervisorInput in) Decision
         +mode() Mode
         +stopReason() StopReason

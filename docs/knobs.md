@@ -65,3 +65,37 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `#if __has_include("secrets.h")` | Stops the build with a clear message when `secrets.h` is missing (design, choice 8) |
 | `#ifdef ARDUINO` | Guards Arduino-only code (WString, etc.) so laptop tests can include the header |
 | `Type::kNone` | The "no command" sentinel in Messages::Command; stub for slice 4 |
+| `Mode::kStarting` | Supervisor mode: boot in progress (design, Modes) |
+| `Mode::kResting` | Supervisor mode: idle, motors off (design, Modes) |
+| `Mode::kBalancing` | Supervisor mode: actively balancing (design, Modes) |
+| `Mode::kUpdating` | Supervisor mode: OTA update in progress (design, Modes) |
+| `Mode::kFault` | Supervisor mode: unrecoverable fault (design, Modes) |
+| `StopReason::kNone` | No stop reason (design, Modes) |
+| `StopReason::kButton` | Stopped by the user's Stop button (design, Modes) |
+| `StopReason::kTiltCutoff` | Tilt exceeded 25° (design, Parameters — Safety) |
+| `StopReason::kUprightTimeout` | Not upright for 3 s (design, Parameters — Safety) |
+| `StopReason::kSpeedCap` | At speed cap while not upright for 0.5 s (design, Parameters — Safety) |
+| `StopReason::kBatteryLow` | Battery below stop threshold for 5 s (design, Parameters — Safety) |
+| `StopReason::kImuFault` | IMU stopped responding (design, Parameters — Safety) |
+| `StopReason::kWatchdog` | Watchdog stopped the motors (design, Timing) |
+| `Event::kStandUp` | Event bit: stand up command from the page (design, Mailboxes: Events) |
+| `Event::kStop` | Event bit: stop command from the page (design, Mailboxes: Events) |
+| `Event::kGainsChanged` | Event bit: live gains changed from the page (design, Mailboxes: Events) |
+| `Event::kUpdateStarting` | Event bit: OTA update starting (design, Mailboxes: Events) |
+| `Event::kSelfTestPassed` | Event bit: motor self-test passed (design, Mailboxes: Events) |
+| `Event::kSelfTestFailed` | Event bit: motor self-test failed (design, Mailboxes: Events) |
+| `Event::kWatchdogStop` | Event bit: watchdog triggered stop (design, Mailboxes: Events) |
+| `kTiltKp` | 1.0 m/s² per degree; tilt loop proportional gain (design, Parameters — Balance) |
+| `kTiltKd` | 0.0 m/s² per (deg/s); tilt loop derivative gain (design, Parameters — Balance) |
+| `kSpeedKp` | 0.0 deg per (m/s); speed loop off until tilt loop works (design, Parameters — Balance) |
+| `kSpeedKi` | 0.0 deg per (m·s); speed loop off until tilt loop works (design, Parameters — Balance) |
+| `kTargetTiltLimit` | 5°; speed loop's output limit (design, Parameters — Balance) |
+| `kTiltCutoff` | 25°; beyond this, motors off (design, Parameters — Safety) |
+| `kUprightThreshold` | 3°; upright if \|tilt\| < this (design, Parameters — Safety) |
+| `kUprightTimeoutS` | 3 s not upright before stopping (design, Parameters — Safety) |
+| `kSpeedCapTimeoutS` | 0.5 s at speed cap while not upright (design, Parameters — Safety) |
+| `kDriveCommandTimeoutS` | 0.5 s; stale drive commands count as zero (design, Parameters — Safety) |
+| `kImuFaultTicks` | 3 missed IMU samples before fault (design, Parameters — Safety) |
+| `kBatteryWarningV` | 14.0 V; warn on the page (design, Parameters — Safety) |
+| `kBatteryStopV` | 13.2 V; stop balancing (design, Parameters — Safety) |
+| `kBatteryLowDurationS` | 5 s below stop threshold before stopping (design, Parameters — Safety) |
