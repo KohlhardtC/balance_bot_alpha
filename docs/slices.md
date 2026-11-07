@@ -17,8 +17,8 @@ Applies to every slice:
 | 3 | Live status on the page | done |
 | 4 | Balances when let go | done |
 | 5 | Holds its place and stands itself up | done |
-| 6 | Drives from the page | current |
-| 7 | The eye | next |
+| 6 | Drives from the page | done |
+| 7 | The eye | current |
 | 7.5 | Handles multiple surfaces | next |
 | 8 | Version 1 sign-off | next |
 
