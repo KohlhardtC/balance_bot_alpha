@@ -165,6 +165,7 @@ classDiagram
         +stopReasonName(StopReason r) char*
     }
     class EyeAnimator {
+        +EyeAnimator(EyeAnimatorConfig cfg)
         +begin(uint32_t now_ms)
         +frame(uint32_t ms, Status s, bool wifi) EyeFrame
     }

@@ -37,6 +37,16 @@ enum Event : uint32_t {
   kWatchdogStop = 1 << 6,
 };
 
+enum class BatteryIcon : uint8_t { kFull, kMid, kLow, kCritical };
+
+struct EyeFrame {
+  float eyelid;           // 0.0 = open, 1.0 = closed
+  BatteryIcon battery;
+  bool wifi;
+  bool healthy;           // true = checkmark, false = exclamation mark
+  bool show_ip;           // true during IP display at start
+};
+
 struct Drive {
   float speed = 0;  // balance-point offset (degrees) when from Supervisor; raw direction when from page
   float turn = 0;   // m/s per wheel

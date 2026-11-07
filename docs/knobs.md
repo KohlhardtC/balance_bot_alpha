@@ -126,3 +126,14 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kEyeIpDisplayMs` | 5000 ms, how long to show the IP address at start (slice 7) |
 | `kBatteryIconFullV` | 15.5 V; above this, battery icon shows full (`docs/decisions.md` 2026-11-07) |
 | `kBatteryIconLowV` | 14.5 V; below this, battery icon shows low (`docs/decisions.md` 2026-11-07) |
+| `BatteryIcon::kFull` | Battery icon state: full charge (slice 7) |
+| `BatteryIcon::kMid` | Battery icon state: mid charge (slice 7) |
+| `BatteryIcon::kLow` | Battery icon state: low, in the warning zone (slice 7) |
+| `BatteryIcon::kCritical` | Battery icon state: critical, below warning (slice 7) |
+| `BlinkPhase::kOpen` | Eye is open, waiting for the next blink (slice 7, EyeAnimator internal) |
+| `BlinkPhase::kClosing` | Eyelid closing (slice 7, EyeAnimator internal) |
+| `BlinkPhase::kHeld` | Eyelid held closed (slice 7, EyeAnimator internal) |
+| `BlinkPhase::kOpening` | Eyelid opening (slice 7, EyeAnimator internal) |
+| `kBlinkCloseMs` | 105 ms to close the eyelid; from the legacy firmware's blink timing (slice 7) |
+| `kBlinkHoldMs` | 70 ms the eyelid stays closed; from the legacy firmware (slice 7) |
+| `kBlinkOpenMs` | 140 ms to reopen the eyelid; from the legacy firmware (slice 7) |
