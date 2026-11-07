@@ -41,6 +41,7 @@ Decision Supervisor::update(const SupervisorInput& in) {
 void Supervisor::handleResting(const SupervisorInput& in) {
   if (!(in.events & kStandUp)) return;
   if (in.battery_v > 0.1f && in.battery_v < cfg_.battery_stop_v) return;
+  stop_reason_ = StopReason::kNone;
   self_test_pending_ = true;
 }
 

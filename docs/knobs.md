@@ -59,7 +59,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kDrvPollInterval` | 100 ticks (~500 ms) between DRV_STATUS UART reads; each read takes ~4 ms, stretching one control tick to ~9 ms (stall diagnosis, 2026-11-06) |
 | `kRecorderEntries` | 12000, 60 s of ticks at 200 Hz, ~600 KB in PSRAM (design, Mailboxes) |
 | `kStatusBroadcastUs` | 100 ms (10 Hz) WebSocket status broadcast period (explain-back review, 2026-11-05) |
-| `kStatusBufBytes` | 320 bytes, JSON status message buffer; raised from 192 for per-motor speed and step position fields (slice 5 telemetry) |
+| `kStatusBufBytes` | 384 bytes, JSON status message buffer; raised from 320 to prevent silent truncation with a fault string (explain-back review, 2026-11-06) |
 | `kGravity` | 9.80665 m/s²; a fixed fact, not a setting |
 | `CONFIG_ASYNC_TCP_RUNNING_CORE` | Keeps the web server's network task on core 0 (design, Timing) |
 | `ARDUINO_EVENT_RUNNING_CORE` | Moves Arduino's WiFi event task to core 0 (`docs/decisions.md`, 2026-11-04) |

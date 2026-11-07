@@ -3,6 +3,8 @@
 #include <ESPAsyncWebServer.h>
 #include <esp_timer.h>
 
+#include <memory>
+
 #include "Events.h"
 #include "GainsBox.h"
 #include "Messages.h"
@@ -62,8 +64,15 @@ void begin() {
   });
   server.on("/recording", HTTP_GET, [](AsyncWebServerRequest* request) {
     const int n = Recorder::snapshot();
+    // Shared flag: the lambda releases normally; if the client disconnects
+    // mid-download the shared_ptr destructor releases instead.
+    auto released = std::shared_ptr<bool>(new bool(false), [](bool* p) {
+      if (!*p) Recorder::snapshotRelease();
+      delete p;
+    });
     auto* response = request->beginChunkedResponse(
-        "text/csv", [n, i = 0](uint8_t* buf, size_t maxLen, size_t) mutable -> size_t {
+        "text/csv",
+        [n, i = 0, released](uint8_t* buf, size_t maxLen, size_t) mutable -> size_t {
           if (i < 0) return 0;  // done
           size_t written = 0;
           if (i == 0) {
@@ -91,6 +100,7 @@ void begin() {
           }
           if (i >= n) {
             Recorder::snapshotRelease();
+            *released = true;
             i = -1;
           }
           return written;

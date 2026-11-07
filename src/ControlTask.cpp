@@ -112,12 +112,17 @@ void tick() {
 
   if (d.mode == Mode::kBalancing && prevMode != Mode::kBalancing) {
     // Resting on a skirt at a known angle: the difference is the IMU's bias this run.
-    float skirtAngle = tilt.angle > 0 ? cfg::kFrontSkirtAngle : cfg::kBackSkirtAngle;
-    tiltBias = (tilt.angle - skirtAngle) + cfg::kBalancePoint;
-    balance.reset();
-    balance.setGains(gainsWithBias());
-    motors::enable(true);
-    worst_us = 0;  // the self-test stall was during resting, not balancing
+    // Reject if nearly upright — the robot must be on a skirt for the reference to be valid.
+    if (std::fabs(tilt.angle) < cfg::kUprightThreshold) {
+      Events::raise(kStop);
+    } else {
+      float skirtAngle = tilt.angle > 0 ? cfg::kFrontSkirtAngle : cfg::kBackSkirtAngle;
+      tiltBias = (tilt.angle - skirtAngle) + cfg::kBalancePoint;
+      balance.reset();
+      balance.setGains(gainsWithBias());
+      motors::enable(true);
+      worst_us = 0;  // the self-test stall was during resting, not balancing
+    }
   } else if (d.mode != Mode::kBalancing && prevMode == Mode::kBalancing) {
     motors::enable(false);
   }

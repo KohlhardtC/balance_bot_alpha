@@ -243,6 +243,20 @@ void test_drive_command_passed_when_fresh() {
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.3f, d.drive_speed);
 }
 
+// --- Re-stand-up ------------------------------------------------------------
+
+void test_stop_reason_cleared_on_new_stand_up() {
+  Supervisor s(defaultCfg());
+  enterBalancing(s);
+  auto in = balancing();
+  in.events = kStop;
+  auto d = s.update(in);
+  TEST_ASSERT_EQUAL(StopReason::kButton, d.stop_reason);
+  // Stand up again: reason should clear
+  d = s.update(rest(kStandUp));
+  TEST_ASSERT_EQUAL(StopReason::kNone, d.stop_reason);
+}
+
 // --- Update -----------------------------------------------------------------
 
 void test_update_from_resting() {
@@ -282,6 +296,7 @@ int main() {
   RUN_TEST(test_watchdog_stop_goes_to_resting);
   RUN_TEST(test_drive_command_zeroed_when_stale);
   RUN_TEST(test_drive_command_passed_when_fresh);
+  RUN_TEST(test_stop_reason_cleared_on_new_stand_up);
   RUN_TEST(test_update_from_resting);
   RUN_TEST(test_update_rejected_while_balancing);
   return UNITY_END();

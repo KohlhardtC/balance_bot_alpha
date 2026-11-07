@@ -18,8 +18,8 @@ float BalanceController::update(const Tilt& tilt, float wheel_speed, const Drive
     speed_integral_ = std::fmax(-max_i, std::fmin(speed_integral_, max_i));
   }
   float target_tilt = gains_.speed_kp * speed_error + gains_.speed_ki * speed_integral_;
-  target_tilt += gains_.tilt_offset;
   target_tilt = std::fmax(-target_tilt_limit_, std::fmin(target_tilt, target_tilt_limit_));
+  target_tilt += gains_.tilt_offset;
 
   // Tilt loop (PD): acceleration from the tilt error.
   float tilt_error = tilt.angle - target_tilt;
