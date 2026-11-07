@@ -38,7 +38,7 @@ LIBRARY_HEADERS = {
 }
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
                    "Wire.h", "RobotTypes.h", "FreeRTOS.h", "queue.h", "event_groups.h",
-                   "WString.h", "esp_heap_caps.h"}
+                   "WString.h", "esp_heap_caps.h", "EyeIrisBitmap.h", "StatusIcons.h"}
 
 errors, notes = [], []
 
