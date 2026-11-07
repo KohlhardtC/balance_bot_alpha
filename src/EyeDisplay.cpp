@@ -58,8 +58,8 @@ void drawIris() {
 
 void drawEyelid(float fraction) {
   if (fraction <= 0.0f) return;
-  int h = static_cast<int>(fraction * cfg::kOledHeight);
-  if (h > cfg::kOledHeight) h = cfg::kOledHeight;
+  int h = static_cast<int>(fraction * (cfg::kOledHeight / 2));
+  if (h > cfg::kOledHeight / 2) h = cfg::kOledHeight / 2;
   canvas.fillRect(0, 0, cfg::kOledWidth, h, kBlack);
   canvas.fillRect(0, cfg::kOledHeight - h, cfg::kOledWidth, h, kBlack);
 }
