@@ -21,6 +21,12 @@ struct Tick {
   int8_t right_rc;    // MoveResultCode from FastAccelStepper (0 = OK)
   bool left_running;  // FastAccelStepper queue actively producing steps
   bool right_running; // FastAccelStepper queue actively producing steps
+  bool left_ot;       // TMC2209 DRV_STATUS: overtemperature shutdown
+  bool left_otpw;     // TMC2209 DRV_STATUS: overtemperature pre-warning
+  uint8_t left_cs;    // TMC2209 DRV_STATUS: actual current scale 0–31
+  bool right_ot;
+  bool right_otpw;
+  uint8_t right_cs;
 };
 
 namespace Recorder {

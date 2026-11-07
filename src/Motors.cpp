@@ -27,6 +27,11 @@ std::atomic<float> rightMps{0};
 std::atomic<int8_t> leftRc{0};   // last MoveResultCode from runForward/runBackward
 std::atomic<int8_t> rightRc{0};
 
+constexpr int kDrvPollInterval = 100;  // ticks between DRV_STATUS reads (~500 ms)
+int drvPollCounter = 0;
+int drvPollWhich = 0;  // 0 = left, 1 = right
+DriverStatus drvCache[2] = {{false, false, 0}, {false, false, 0}};
+
 float toSteps(float metres) {
   return units::toMicrosteps(metres, cfg::kMicrosteps, cfg::kWheelDiameterM);
 }
@@ -141,5 +146,18 @@ int8_t rightMoveResult() { return rightRc.load(); }
 
 bool leftRunning() { return steppers[0] && steppers[0]->isRunning(); }
 bool rightRunning() { return steppers[1] && steppers[1]->isRunning(); }
+
+void pollDriverStatus() {
+  if (stopped) return;
+  if (++drvPollCounter < kDrvPollInterval) return;
+  drvPollCounter = 0;
+  TMC2208_n::DRV_STATUS_t status{0};
+  status.sr = drivers[drvPollWhich].DRV_STATUS();
+  drvCache[drvPollWhich] = {status.ot, status.otpw, status.cs_actual};
+  drvPollWhich ^= 1;
+}
+
+DriverStatus leftDriverStatus() { return drvCache[0]; }
+DriverStatus rightDriverStatus() { return drvCache[1]; }
 
 }  // namespace motors

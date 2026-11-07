@@ -26,9 +26,9 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | *Hardware and tasks, in `src/`* | | | | |
 | `ControlTask` | the 200 Hz task, timing stats, status LED | One tick, as in the sequence diagram. Reads the battery every 20th tick (GPIO 8 is on ADC1, which WiFi doesn't use). Lights the LED while the motors are on. A watchdog stops the motors if a tick is 50 ms late. | FreeRTOS, esp_timer; the watchdog is own code (choice 3) | 120 |
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
-| `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 100 |
+| `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, polls DRV_STATUS for thermal faults while balancing, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 110 |
 | `Mailboxes` | `DriveBox`, `Events`, `GainsBox`, `StatusBox` | Latest drive command, gains and status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 40 |
-| `Recorder` | a 516 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds, step-generation diagnostics); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
+| `Recorder` | a 600 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds, step-generation diagnostics, DRV_STATUS thermal/current fields); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
 | `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line; the log doesn't write to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
 | `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
@@ -89,6 +89,9 @@ classDiagram
         +rightMoveResult() int8_t
         +leftRunning() bool
         +rightRunning() bool
+        +pollDriverStatus()
+        +leftDriverStatus() DriverStatus
+        +rightDriverStatus() DriverStatus
     }
     class Units {
         +toMicrosteps(float metres) float
@@ -357,7 +360,7 @@ sequenceDiagram
 
 </details>
 
-- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART only for the self-test, with the motors off, and never touches the network, the display or flash. **It never prints:** USB serial can block it. It and the watchdog report through `robotlog::event()`, which doesn't wait or format text; `/log` turns the records into lines when it's read, so they can sit out of order among other lines, each with its own time.
+- **The control task waits only for its tick and its own I2C read,** with Wire's timeout set to a few milliseconds instead of the default 50 ms. Its work stays under 1 ms while balancing, except every 100th tick (~500 ms) when it reads one driver's DRV_STATUS over UART (~4 ms) to detect thermal faults. It never takes a blocking lock: the mailboxes and event group are guarded by a spinlock held for microseconds. It touches the UART for the self-test (motors off) and for periodic DRV_STATUS polling (while balancing), and never touches the network, the display or flash. **It never prints:** USB serial can block it. It and the watchdog report through `robotlog::event()`, which doesn't wait or format text; `/log` turns the records into lines when it's read, so they can sit out of order among other lines, each with its own time.
 - **Nothing writes flash while the motors run.** A flash write stalls both cores and holds off most interrupts, so no watchdog could act during one; this rule is the protection. Updates happen only in Resting or Fault, `WiFi.persistent(false)` stops WiFi saving credentials, and the radio's calibration data is written only at first boot, during Starting.
 - **The watchdog guards a stalled control task, not a stalled chip.** A 5 ms timer calls `Motors::emergencyStop()` if no tick has run for 50 ms, and logs one event per stall. `Motors` alone drives the enable pin.
 - **Core placement is set, not assumed.** `setup()` ends Arduino's loop task. The control task is pinned to core 1 at priority 23, where the system's IPC task outranks it. The network, page and eye tasks are pinned to core 0, and AsyncTCP and Arduino's WiFi event task are built to run there (`CONFIG_ASYNC_TCP_RUNNING_CORE=0`, `ARDUINO_EVENT_RUNNING_CORE=0`). FastAccelStepper's own task, which only refills the step queues, is pinned to core 0 at priority 24, above WiFi, so nothing on core 1 but system tasks outranks the control task.
@@ -442,7 +445,7 @@ Approved by Chris, 2026-11-02.
 | Lines per file / per change | ~300 / ~250 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |
 | Control tick | work under 1 ms; worst period under 5.5 ms, shown on the page |
-| Flash / RAM | app under 1,408 KB / eye frame 32 KB and log 4 KB in internal RAM, recorder 516 KB in PSRAM |
+| Flash / RAM | app under 1,408 KB / eye frame 32 KB and log 4 KB in internal RAM, recorder 600 KB in PSRAM |
 
 ## Build and test
 

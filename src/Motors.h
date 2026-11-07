@@ -6,6 +6,12 @@
 
 #include <cstdint>
 
+struct DriverStatus {
+  bool ot;      // overtemperature shutdown (>150 °C)
+  bool otpw;    // overtemperature pre-warning (>120 °C)
+  uint8_t cs;   // actual current scale 0–31
+};
+
 namespace motors {
 
 // Sets up both drivers and the step generator, with the motors off. False
@@ -52,5 +58,13 @@ int8_t rightMoveResult();
 // Whether FastAccelStepper's queue is actively producing steps.
 bool leftRunning();
 bool rightRunning();
+
+// Reads DRV_STATUS from one driver every 100 calls, alternating left/right.
+// Each read takes ~4 ms over UART, so the calling tick stretches to ~9 ms.
+void pollDriverStatus();
+
+// Cached DRV_STATUS fields, updated by pollDriverStatus().
+DriverStatus leftDriverStatus();
+DriverStatus rightDriverStatus();
 
 }  // namespace motors
