@@ -2,83 +2,131 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>BalanceBot</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 2rem 1rem; background: #fff; color: #111; }
-  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
-  .note { opacity: 0.6; }
-  .status { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; max-width: 20rem; }
-  .status dt { opacity: 0.6; }
-  .status dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .actions { margin-top: 1.5rem; }
-  .actions a, .actions button {
-    display: inline-block; padding: 0.4rem 1rem; border: 1px solid currentColor;
-    border-radius: 4px; background: none; color: inherit; font: inherit;
-    text-decoration: none; cursor: pointer;
+  :root {
+    --bg: #1a1a1e; --fg: #e8e0d8; --muted: #8a8580;
+    --purple: #7B68AE; --purple-dim: #5a4a8a;
+    --orange: #D4915E; --orange-dim: #b07040;
+    --teal: #2EC4B6; --teal-dim: #1a9a8e;
+    --yellow: #E8B324;
+    --panel: #26262b; --border: #3a3a40;
   }
-  .actions button:disabled { opacity: 0.4; cursor: default; }
-  .drive { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 3.5rem); gap: 0.4rem; justify-items: center; }
-  .drive button {
-    width: 3.5rem; height: 3.5rem; border: 1px solid currentColor; border-radius: 4px;
-    background: none; color: inherit; font: inherit; cursor: pointer; touch-action: none;
-    user-select: none; -webkit-user-select: none;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body, button, .dpad, .tabs { -webkit-touch-callout: none; -webkit-user-select: none;
+    user-select: none; }
+  html { overflow: hidden; height: 100%%; width: 100%%; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg);
+    height: 100dvh; width: 100%%; max-width: 100vw; overflow: hidden;
+    display: flex; flex-direction: column; overscroll-behavior: none; }
+  #fault { display: none; padding: 0.5rem; background: #b91c1c; color: #fff;
+    font-weight: 600; text-align: center; }
+  #battWarn { display: none; padding: 0.5rem; background: var(--orange-dim); color: #fff;
+    font-weight: 600; text-align: center; }
+  .app { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  /* Portrait: column */
+  @media (orientation: portrait) {
+    .app { flex-direction: column; }
+    .info { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+    .controls { flex: 0 0 auto; padding: 0.75rem; border-top: 1px solid var(--border); }
   }
-  .drive button:disabled { opacity: 0.4; cursor: default; }
-  #driveStatus { font-size: 0.85rem; opacity: 0.6; margin-top: 0.5rem; min-height: 1.2em; }
-  #conn { font-size: 0.85rem; }
-  #fault {
-    display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
-    background: #b91c1c; color: #fff; border-radius: 4px; font-weight: 600;
+  /* Landscape: row */
+  @media (orientation: landscape) {
+    .app { flex-direction: row; }
+    .info { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; border-right: 1px solid var(--border); }
+    .controls { flex: 0 0 45%%; max-width: 20rem; display: flex; flex-direction: column;
+      justify-content: center; padding: 0.75rem; }
   }
-  #battWarn {
-    display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
-    background: #d97706; color: #fff; border-radius: 4px; font-weight: 600;
-  }
-  .gains { margin-top: 1.5rem; max-width: 20rem; }
-  .gains label { display: block; margin-top: 0.5rem; font-size: 0.85rem; opacity: 0.6; }
-  .gains input { width: 5rem; font: inherit; }
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tabs button { flex: 1; padding: 0.5rem; background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .tabs button.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab-body { padding: 0.75rem; }
+  .tab-body[hidden] { display: none; }
+  /* Status tab */
+  .status { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 1rem; }
+  .status dt { color: var(--muted); font-size: 0.85rem; }
+  .status dd { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+  #conn { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+  .ver { font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem; }
+  /* Tools tab */
+  .tools a, .tools button { display: block; width: 100%%; padding: 0.6rem; margin-top: 0.5rem;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
+    color: var(--fg); font: inherit; text-decoration: none; text-align: center; cursor: pointer; }
+  /* Gains tab */
+  .gains label { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+  .gains input { width: 5rem; font: inherit; background: var(--panel); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0.25rem;
+    -webkit-user-select: text; user-select: text; }
+  .gains button { margin-top: 0.75rem; padding: 0.5rem 1rem; border: 1px solid var(--teal);
+    border-radius: 6px; background: none; color: var(--teal); font: inherit; cursor: pointer; }
+  /* D-pad */
+  .dpad { display: grid; grid-template-columns: repeat(3, 4rem); grid-template-rows: repeat(3, 4rem);
+    gap: 0.35rem; justify-content: center; }
+  .dpad button { border: none; border-radius: 8px; background: var(--purple);
+    color: var(--fg); font-size: 1.4rem; cursor: pointer; touch-action: none;
+    user-select: none; -webkit-user-select: none; display: flex; align-items: center;
+    justify-content: center; width: 4rem; height: 4rem; }
+  .dpad button:active { background: var(--purple-dim); }
+  .dpad button:disabled { background: var(--panel); color: var(--muted); cursor: default; }
+  .dpad .spacer { background: none; }
+  #btnAction { font-size: 0.85rem; font-weight: 600; }
+  #btnAction.stand { background: var(--yellow); color: var(--bg); }
+  #btnAction.stop { background: var(--orange); color: #fff; }
+  #btnAction:disabled { background: var(--panel); color: var(--muted); }
+  #driveStatus { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 0.4rem;
+    min-height: 1.2em; }
 </style>
 </head>
 <body>
-<h1>BalanceBot</h1>
-<p>Firmware %VERSION%</p>
 <div id="fault"></div>
 <div id="battWarn">Battery low</div>
-
-<dl class="status">
-  <dt>Mode</dt>       <dd id="mode">--</dd>
-  <dt>Stop reason</dt><dd id="stopReason">--</dd>
-  <dt>Tilt</dt>        <dd id="tilt">--</dd>
-  <dt>Tilt rate</dt>   <dd id="tiltRate">--</dd>
-  <dt>Speed</dt>       <dd id="speed">--</dd>
-  <dt>Battery</dt>     <dd id="battery">--</dd>
-  <dt>Worst tick</dt>  <dd id="worstUs">--</dd>
-</dl>
-
-<p id="conn" class="note">Connecting…</p>
-
-<div class="actions">
-  <button id="btnStand" disabled>Stand up</button>
-  <button id="btnStop" disabled>Stop</button>
-  <a href="/recording" download="recording.csv">Download recording</a>
-  <a href="/log">Log</a>
-</div>
-
-<div class="drive">
-  <div></div><button id="btnFwd" disabled>&#9650;</button><div></div>
-  <button id="btnLeft" disabled>&#9664;</button><div></div><button id="btnRight" disabled>&#9654;</button>
-  <div></div><button id="btnBack" disabled>&#9660;</button><div></div>
-</div>
-<div id="driveStatus"></div>
-
-<div class="gains">
-  <strong>Gains</strong>
-  <label>Tilt Kp <input id="gTiltKp" type="number" step="0.1" value="1.0"></label>
-  <label>Tilt Kd <input id="gTiltKd" type="number" step="0.01" value="0.1"></label>
-  <label>Speed Kp <input id="gSpeedKp" type="number" step="0.1" value="2.0"></label>
-  <label>Speed Ki <input id="gSpeedKi" type="number" step="0.01" value="0.2"></label>
-  <button id="btnGains">Send gains</button>
+<div class="app">
+  <div class="info">
+    <div class="tabs">
+      <button class="active" data-tab="status">Status</button>
+      <button data-tab="tools">Tools</button>
+      <button data-tab="gains">Gains</button>
+    </div>
+    <div class="tab-body" id="tab-status">
+      <dl class="status">
+        <dt>Mode</dt>       <dd id="mode">--</dd>
+        <dt>Stop reason</dt><dd id="stopReason">--</dd>
+        <dt>Tilt</dt>       <dd id="tilt">--</dd>
+        <dt>Tilt rate</dt>  <dd id="tiltRate">--</dd>
+        <dt>Speed</dt>      <dd id="speed">--</dd>
+        <dt>Battery</dt>    <dd id="battery">--</dd>
+        <dt>Worst tick</dt> <dd id="worstUs">--</dd>
+      </dl>
+      <p id="conn">Connecting…</p>
+      <p class="ver">Firmware %VERSION%</p>
+    </div>
+    <div class="tab-body" id="tab-tools" hidden>
+      <div class="tools">
+        <a href="/recording" download="recording.csv">Download recording</a>
+        <a href="/log">View log</a>
+      </div>
+    </div>
+    <div class="tab-body" id="tab-gains" hidden>
+      <div class="gains">
+        <label>Tilt Kp <input id="gTiltKp" type="number" step="0.1" value="1.0"></label>
+        <label>Tilt Kd <input id="gTiltKd" type="number" step="0.01" value="0.1"></label>
+        <label>Speed Kp <input id="gSpeedKp" type="number" step="0.1" value="2.0"></label>
+        <label>Speed Ki <input id="gSpeedKi" type="number" step="0.01" value="0.2"></label>
+        <button id="btnGains">Send gains</button>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="dpad">
+      <div class="spacer"></div><button id="btnFwd" disabled>&#9650;</button><div class="spacer"></div>
+      <button id="btnLeft" disabled>&#9664;</button><button id="btnAction" disabled>--</button><button id="btnRight" disabled>&#9654;</button>
+      <div class="spacer"></div><button id="btnBack" disabled>&#9660;</button><div class="spacer"></div>
+    </div>
+    <div id="driveStatus"></div>
+  </div>
 </div>
 
 <script>
@@ -94,22 +142,35 @@
   var fault = document.getElementById("fault");
   var battWarn = document.getElementById("battWarn");
   var driveStatus = document.getElementById("driveStatus");
-  var btnStand = document.getElementById("btnStand");
-  var btnStop = document.getElementById("btnStop");
+  var btnAction = document.getElementById("btnAction");
   var btnGains = document.getElementById("btnGains");
   var driveBtns = [
     {el: document.getElementById("btnFwd"),   speed: 0.3,  turn: 0,    label: "fwd"},
     {el: document.getElementById("btnBack"),  speed: -0.3, turn: 0,    label: "back"},
     {el: document.getElementById("btnLeft"),  speed: 0,    turn: 0.15, label: "left"},
-    {el: document.getElementById("btnRight"), speed: 0,    turn: -0.15,  label: "right"}
+    {el: document.getElementById("btnRight"), speed: 0,    turn: -0.15, label: "right"}
   ];
   var ws, retryMs = 1000, driveInterval = null, driveSendCount = 0;
   var lastMode = "", lastTilt = 0;
 
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
-  btnStand.onclick = function() { send({cmd: "standUp"}); };
-  btnStop.onclick = function() { send({cmd: "stop"}); };
+  // Tabs
+  document.querySelectorAll(".tabs button").forEach(function(btn) {
+    btn.onclick = function() {
+      document.querySelectorAll(".tabs button").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".tab-body").forEach(function(t) { t.hidden = true; });
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).hidden = false;
+    };
+  });
+
+  // Center action button
+  btnAction.onclick = function() {
+    if (lastMode === "resting") send({cmd: "standUp"});
+    else if (lastMode === "balancing") send({cmd: "stop"});
+  };
+
   btnGains.onclick = function() {
     send({
       cmd: "gains",
@@ -125,11 +186,11 @@
     var msg = {cmd: "drive", speed: speed, turn: turn};
     send(msg);
     driveSendCount++;
-    driveStatus.textContent = "Drive: " + label + " (sent: " + driveSendCount + ")";
+    driveStatus.textContent = label + " (" + driveSendCount + ")";
     driveInterval = setInterval(function() {
       send(msg);
       driveSendCount++;
-      driveStatus.textContent = "Drive: " + label + " (sent: " + driveSendCount + ")";
+      driveStatus.textContent = label + " (" + driveSendCount + ")";
     }, 50);
   }
   function stopDrive() {
@@ -151,12 +212,12 @@
   var arrowMap = {
     ArrowUp:    {speed: 0.3,  turn: 0,     label: "fwd"},
     ArrowDown:  {speed: -0.3, turn: 0,     label: "back"},
-    ArrowLeft:  {speed: 0,    turn: 0.15, label: "left"},
-    ArrowRight: {speed: 0,    turn: -0.15,  label: "right"}
+    ArrowLeft:  {speed: 0,    turn: 0.15,  label: "left"},
+    ArrowRight: {speed: 0,    turn: -0.15, label: "right"}
   };
   var activeKey = null;
   document.addEventListener("keydown", function(e) {
-    if (e.target !== document.body) return;
+    if (e.target.tagName === "INPUT") return;
     if (e.key === " " && !e.repeat) {
       e.preventDefault();
       if (lastMode === "resting") send({cmd: "standUp"});
@@ -177,8 +238,11 @@
     lastMode = d.mode;
     lastTilt = d.tilt;
     var onSkirt = Math.abs(d.tilt) >= 5;
-    btnStand.disabled = !(d.mode === "resting" && onSkirt);
-    btnStop.disabled = d.mode !== "balancing";
+    var canStand = d.mode === "resting" && onSkirt;
+    var canStop = d.mode === "balancing";
+    btnAction.disabled = !(canStand || canStop);
+    btnAction.textContent = canStop ? "Stop" : "Stand up";
+    btnAction.className = canStop ? "stop" : canStand ? "stand" : "";
     var canDrive = d.mode === "balancing";
     driveBtns.forEach(function(b) { b.el.disabled = !canDrive; });
   }
@@ -189,8 +253,7 @@
     ws.onopen = function() { conn.textContent = "Connected"; retryMs = 1000; };
     ws.onclose = function() {
       conn.textContent = "Reconnecting…";
-      btnStand.disabled = true;
-      btnStop.disabled = true;
+      btnAction.disabled = true;
       driveBtns.forEach(function(b) { b.el.disabled = true; });
       setTimeout(connect, retryMs);
       if (retryMs < 8000) retryMs *= 2;
