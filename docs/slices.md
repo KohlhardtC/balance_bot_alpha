@@ -230,15 +230,16 @@ Applies to every slice:
 
 ## 7. The eye
 
-- **Goal:** the eye shows the iris and blinks while the robot balances and drives, shows the IP address at start, and never disturbs balancing.
-- **Builds:** `EyeDisplay` (Adafruit SSD1351 and GFX, on core 0 at the lowest priority), `EyeAnimator`, and the iris image from `legacy-v1`.
+- **Goal:** the eye shows the iris and blinks while the robot balances and drives, shows the IP address at start, and never disturbs balancing. Three 16×16 status icons in the top-right corner of the display — battery level, WiFi state and health — give an at-a-glance signal for conditions the page shows as text.
+- **Builds:** `EyeDisplay` (Adafruit SSD1351 and GFX, on core 0 at the lowest priority), `EyeAnimator` (blink timing and icon states), the iris image from `legacy-v1`, and 1-bit status icon bitmaps. `Network` gains `wifiConnected()` to expose the existing WiFi flag for the icon.
 - **Acceptance test:**
-  1. Laptop tests: blink timing, every 5–10 s, closing, holding and opening as the old firmware did.
-  2. At start the eye shows the IP address, then the iris.
-  3. Over 5 minutes of balancing and driving with the page open, the eye blinks and the worst tick period stays under 5.5 ms.
+  1. Laptop tests: blink timing, every 5–10 s, closing, holding and opening as the old firmware did. Battery icon states at various voltages. WiFi and health icon states.
+  2. At start the eye shows the IP address, then the iris with status icons.
+  3. Over 5 minutes of balancing and driving with the page open, the eye blinks, icons are visible in the top-right corner, and the worst tick period stays under 5.5 ms.
   4. The time to draw a frame at 8 MHz is measured and recorded (open question 10).
+  5. The battery icon changes at the 14.0 V warning threshold, the WiFi icon reflects whether the robot joined a network or fell back to its hotspot, and the health icon turns red on a fault.
 - **Needs from Chris:** an OK to run the motors.
-- **Size:** about 130 lines, plus the generated image header; 1 or 2 changes.
+- **Size:** about 150 lines, plus the generated image and icon headers; 2 changes.
 
 ## 7.5. Handles multiple surfaces
 

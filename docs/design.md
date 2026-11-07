@@ -19,7 +19,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `TiltEstimator` | filter state | Calibrates the gyro once the robot is still, then estimates tilt and tilt rate. | x-io **Fusion**: AHRS and gyro bias tracking | 40 |
 | `BalanceController` | the two loops, limits | Speed PI sets the target tilt; tilt PD sets the acceleration. | Own code: two PID loops matching B-ROBOT EVO2's cascade, small enough that a library adds more than it saves | 50 |
 | `Supervisor` | mode, stop reason, timers, battery average | The modes and stop reasons below, the 0.5 s drive-command timeout, the battery warning. | Own code: a five-mode state machine, too small and specific for a library | 120 |
-| `EyeAnimator` | blink timer | What the eye shows, from the time and the robot's status. | Own code: the old firmware's blink. Robot-eye libraries draw cartoon eyes, not your iris image. | 60 |
+| `EyeAnimator` | blink timer, icon states | What the eye and status icons show, from the time and the robot's status: blink timing, battery level, WiFi state, and fault indicator. | Own code: the old firmware's blink plus icon logic. Robot-eye libraries draw cartoon eyes, not your iris image. | 70 |
 | `Messages` | — | Commands from the page in, status out, as JSON. | **ArduinoJson** | 30 |
 | `Units` | — | Converts metres, m/s and m/s² to microsteps, for `Motors` alone. | Own code: one formula, 200 full steps × microsteps per wheel circumference | 20 |
 | `LogBuffer` | the log's text | Keeps the newest whole lines in a fixed block of memory, dropping the oldest and cutting an overlong line. | Own code: about 30 lines, and a library would add a dependency for less than it saves | 30 |
@@ -30,9 +30,9 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `Mailboxes` | `DriveBox`, `Events`, `GainsBox`, `StatusBox` | Latest drive command, gains and status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 40 |
 | `Recorder` | a 600 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds, step-generation diagnostics, DRV_STATUS thermal/current fields); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
 | `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line; the log doesn't write to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
-| `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
+| `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. `wifiConnected()` tells the eye whether it joined a network. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
-| `EyeDisplay` | SPI bus, frame buffer | Draws the eye; shows the IP address at start. | **Adafruit SSD1351**, Adafruit GFX, which worked in `legacy-v1` | 70 |
+| `EyeDisplay` | SPI bus, frame buffer | Draws the eye with status icons; shows the IP address at start. Reads status from `StatusBox` and WiFi state from `Network`. | **Adafruit SSD1351**, Adafruit GFX, which worked in `legacy-v1` | 70 |
 | `main.cpp`, `config.h` | pins, constants | Wires the modules together and starts the tasks. | Arduino core | 100 |
 | | | | **Total, estimated** | **~1,090** |
 
@@ -151,10 +151,11 @@ classDiagram
         <<core 0>>
         +begin()
         +ipAddress()
+        +wifiConnected() bool
     }
     class EyeDisplay {
         <<core 0, lowest priority>>
-        +begin()
+        +begin(IPAddress ip)
         -drawTask()
     }
     class Messages {
@@ -164,7 +165,8 @@ classDiagram
         +stopReasonName(StopReason r) char*
     }
     class EyeAnimator {
-        +frame(uint32_t ms, Status s) EyeFrame
+        +begin(uint32_t now_ms)
+        +frame(uint32_t ms, Status s, bool wifi) EyeFrame
     }
     class RobotLog {
         +print(format)
@@ -203,6 +205,7 @@ classDiagram
     RobotLog --> LogBuffer
     EyeDisplay --> EyeAnimator
     EyeDisplay --> Adafruit_SSD1351
+    EyeDisplay --> Network : wifi state
 ```
 
 </details>

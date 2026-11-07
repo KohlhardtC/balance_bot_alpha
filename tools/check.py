@@ -33,6 +33,8 @@ LIBRARY_HEADERS = {
     "Fusion.h": "Fusion",
     "Adafruit_LSM6DSOX.h": "Adafruit_LSM6DS",
     "ArduinoJson.h": "ArduinoJson",
+    "Adafruit_SSD1351.h": "Adafruit_SSD1351",
+    "Adafruit_GFX.h": "Adafruit_SSD1351",
 }
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
                    "Wire.h", "RobotTypes.h", "FreeRTOS.h", "queue.h", "event_groups.h",

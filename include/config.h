@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.0.6";
+constexpr const char* kFirmwareVersion = "0.0.7";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
@@ -102,6 +102,23 @@ constexpr int kImuFaultTicks = 3;              // missed IMU samples before faul
 constexpr float kBatteryWarningV = 14.0f;      // volts; warn on the page
 constexpr float kBatteryStopV = 13.2f;         // volts; stop balancing
 constexpr float kBatteryLowDurationS = 5.0f;   // seconds below stop threshold
+
+// OLED eye display (docs/facts.md, docs/design.md "EyeDisplay")
+constexpr int kPinOledSck = 36;
+constexpr int kPinOledMosi = 35;
+constexpr int kPinOledDc = 15;
+constexpr int kPinOledRst = 16;
+constexpr int kPinOledCs = 12;           // left OLED; right (GPIO 14) not fitted
+constexpr uint32_t kOledSpiHz = 8000000; // 8 MHz, from the legacy config
+constexpr uint8_t kOledRotation = 3;     // 90° counterclockwise
+constexpr int kOledWidth = 128;
+constexpr int kOledHeight = 128;
+constexpr uint32_t kEyeBlinkMinMs = 5000;    // from the legacy firmware
+constexpr uint32_t kEyeBlinkMaxMs = 10000;
+constexpr uint32_t kEyeFrameIntervalMs = 35; // minimum time between frames
+constexpr uint32_t kEyeIpDisplayMs = 5000;   // how long to show the IP at start
+constexpr float kBatteryIconFullV = 15.5f;   // above this, battery icon shows full
+constexpr float kBatteryIconLowV = 14.5f;    // below this, battery icon shows low
 
 // WebUi (docs/design.md, Status broadcast)
 constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz

@@ -111,3 +111,18 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kBatteryWarningV` | 14.0 V; warn on the page (design, Parameters — Safety) |
 | `kBatteryStopV` | 13.2 V; stop balancing (design, Parameters — Safety) |
 | `kBatteryLowDurationS` | 5 s below stop threshold before stopping (design, Parameters — Safety) |
+| `kPinOledSck` | GPIO 36, SPI clock for the SSD1351 (`docs/facts.md`) |
+| `kPinOledMosi` | GPIO 35, SPI data for the SSD1351 (`docs/facts.md`) |
+| `kPinOledDc` | GPIO 15, data/command select (`docs/facts.md`) |
+| `kPinOledRst` | GPIO 16, display reset (`docs/facts.md`) |
+| `kPinOledCs` | GPIO 12, left OLED chip select (`docs/facts.md`) |
+| `kOledSpiHz` | 8 MHz SPI clock, from the legacy config (slice 7, `docs/decisions.md` 2026-11-07) |
+| `kOledRotation` | 3, 90° counterclockwise, from the legacy config (slice 7) |
+| `kOledWidth` | 128 pixels (`docs/facts.md`) |
+| `kOledHeight` | 128 pixels (`docs/facts.md`) |
+| `kEyeBlinkMinMs` | 5000 ms, minimum interval between blinks; from the legacy firmware (slice 7) |
+| `kEyeBlinkMaxMs` | 10000 ms, maximum interval between blinks; from the legacy firmware (slice 7) |
+| `kEyeFrameIntervalMs` | 35 ms, minimum time between frames; from the legacy firmware (slice 7) |
+| `kEyeIpDisplayMs` | 5000 ms, how long to show the IP address at start (slice 7) |
+| `kBatteryIconFullV` | 15.5 V; above this, battery icon shows full (`docs/decisions.md` 2026-11-07) |
+| `kBatteryIconLowV` | 14.5 V; below this, battery icon shows low (`docs/decisions.md` 2026-11-07) |
