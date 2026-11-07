@@ -39,6 +39,7 @@ constexpr bool kDirHighIsForward[2] = {true, false};
 constexpr float kWheelDiameterM = 0.100f;  // measured by Chris
 constexpr int kMicrosteps = 8;
 constexpr float kWheelSpeedLimitMps = 0.6f;  // cap on the shared speed, before turn is added
+constexpr float kMinWheelSpeedMps = 0.01f;   // clamp: avoids multi-second pause chains in FastAccelStepper
 constexpr float kAccelLimitMps2 = 4.0f;      // FastAccelStepper's ramp
 
 // Battery (docs/facts.md, docs/design.md "Parameters")

@@ -45,6 +45,8 @@ void configure(TMC2209Stepper& d) {
   d.rms_current(cfg::kMotorCurrentMa);
   d.microsteps(cfg::kMicrosteps);
   d.intpol(true);
+  d.TCOOLTHRS(0);
+  d.SGTHRS(0);
 }
 
 // Four register reads, at about 4 ms each (docs/facts.md). IOIN and CHOPCONF
@@ -70,7 +72,9 @@ void haltSteppers() {
 // Returns the MoveResultCode from runForward/runBackward, or 0 for stopMove.
 int8_t setWheel(FastAccelStepper* s, float mps) {
   if (!s) return 0;
-  const uint32_t milliHz = lroundf(toSteps(fabsf(mps)) * 1000);
+  const float absMps = fabsf(mps);
+  const float clamped = absMps < cfg::kMinWheelSpeedMps ? cfg::kMinWheelSpeedMps : absMps;
+  const uint32_t milliHz = lroundf(toSteps(clamped) * 1000);
   if (milliHz == 0) {
     s->stopMove();
     return 0;

@@ -21,6 +21,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kGconf` | The drivers' GCONF: SpreadCycle, current from UART, trim pot ignored (design, Parameters; read back in slice 0) |
 | `kTmc2209Version` | 0x21, what a TMC2209 reports; a fixed fact, not a setting |
 | `kWheelSpeedLimitMps` | 0.6 m/s per wheel (design, Parameters) |
+| `kMinWheelSpeedMps` | 0.01 m/s; clamp prevents FastAccelStepper pause chains at tiny speeds near zero crossings (stall diagnosis, 2026-11-06) |
 | `kAccelLimitMps2` | 4 m/s², FastAccelStepper's ramp (design, Parameters) |
 | `kControlPeriodUs` | 5,000 µs, the 200 Hz control tick (design, Timing) |
 | `kControlTaskCore` | Core 1 for the control task (design, Timing) |
