@@ -68,7 +68,8 @@ void begin() {
           size_t written = 0;
           if (i == 0) {
             const char hdr[] = "time_ms,tilt_deg,tilt_rate_dps,battery_v,accel,steer,"
-                               "left_pos,right_pos,left_speed_mps,right_speed_mps\n";
+                               "left_pos,right_pos,left_speed_mps,right_speed_mps,"
+                               "left_rc,right_rc,left_running,right_running\n";
             size_t hlen = sizeof(hdr) - 1;
             if (hlen > maxLen) return RESPONSE_TRY_AGAIN;
             memcpy(buf, hdr, hlen);
@@ -77,10 +78,12 @@ void begin() {
           while (i < n && written + 160 <= maxLen) {
             const Tick& t = Recorder::snapshotTick(i);
             int len = snprintf(reinterpret_cast<char*>(buf + written), 160,
-                               "%.1f,%.2f,%.1f,%.2f,%.4f,%.4f,%ld,%ld,%.4f,%.4f\n",
+                               "%.1f,%.2f,%.1f,%.2f,%.4f,%.4f,%ld,%ld,%.4f,%.4f,"
+                               "%d,%d,%d,%d\n",
                                t.time_us / 1000.0f, t.tilt, t.tilt_rate, t.battery_v, t.accel,
                                t.steer, (long)t.left_pos, (long)t.right_pos, t.left_speed,
-                               t.right_speed);
+                               t.right_speed, t.left_rc, t.right_rc, t.left_running,
+                               t.right_running);
             written += len;
             ++i;
           }

@@ -28,7 +28,7 @@ Status: approved by Chris, 2026-11-02, with the fresh-eyes review's fixes added 
 | `Imu` | I2C bus | Gyro and accelerometer at 416 Hz, ±4 g, ±500 °/s. A failed read, or no new sample for 3 ticks, is a fault. | **Adafruit LSM6DS**, which worked in `legacy-v1` | 40 |
 | `Motors` | drivers' UART, step pins, enable pin | Sets up and self-tests both TMC2209s over UART, only while the motors are off. Makes the steps in hardware, reports wheel speed, and stops at once on request. | **FastAccelStepper**, **TMCStepper** | 100 |
 | `Mailboxes` | `DriveBox`, `Events`, `GainsBox`, `StatusBox` | Latest drive command, gains and status; one-shot commands as flags that stay set until taken. Writers never wait. | FreeRTOS one-slot queues and an event group | 40 |
-| `Recorder` | a 469 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
+| `Recorder` | a 516 KB ring buffer in PSRAM | Keeps the last 60 s of balancing ticks (tilt, accel, steer, per-motor positions and speeds, step-generation diagnostics); records only while balancing so the buffer freezes when balancing ends. The page downloads it as a chunked CSV. | `heap_caps_malloc` (PSRAM) | 60 |
 | `RobotLog` | the `LogBuffer`, its spinlock, the event queue | `print()` adds a time-stamped line; the log doesn't write to serial. `event()` queues a small record without waiting or formatting, for the watchdog and later the control task. `text()` turns queued records into lines and returns the log for `/log`. Named `RobotLog` because `log` clashes with `log()` from `math.h`. | FreeRTOS queue, a spinlock | 50 |
 | `Network` | WiFi, mDNS, updates | Joins known WiFi, else starts the hotspot; answers to `balancebot.local`; answers an upload only while resting or in a fault. | Arduino core: `WiFiMulti`, `ESPmDNS`, `ArduinoOTA` | 80 |
 | `WebUi` | HTTP server, WebSocket | Serves the page; commands and live gains in, status out 10 times a second. | **ESPAsyncWebServer**, AsyncTCP | 90 |
@@ -85,6 +85,10 @@ classDiagram
         +rightWheelSpeed() float
         +leftPosition() int32_t
         +rightPosition() int32_t
+        +leftMoveResult() int8_t
+        +rightMoveResult() int8_t
+        +leftRunning() bool
+        +rightRunning() bool
     }
     class Units {
         +toMicrosteps(float metres) float
@@ -438,7 +442,7 @@ Approved by Chris, 2026-11-02.
 | Lines per file / per change | ~300 / ~250 |
 | Tunable parameters per subsystem | ~10 (kit default); the most is safety's 8 |
 | Control tick | work under 1 ms; worst period under 5.5 ms, shown on the page |
-| Flash / RAM | app under 1,408 KB / eye frame 32 KB and log 4 KB in internal RAM, recorder 469 KB in PSRAM |
+| Flash / RAM | app under 1,408 KB / eye frame 32 KB and log 4 KB in internal RAM, recorder 516 KB in PSRAM |
 
 ## Build and test
 

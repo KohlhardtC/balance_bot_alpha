@@ -17,6 +17,10 @@ struct Tick {
   int32_t right_pos;  // step edges generated (motors::rightPosition())
   float left_speed;   // m/s commanded to left wheel
   float right_speed;  // m/s commanded to right wheel
+  int8_t left_rc;     // MoveResultCode from FastAccelStepper (0 = OK)
+  int8_t right_rc;    // MoveResultCode from FastAccelStepper (0 = OK)
+  bool left_running;  // FastAccelStepper queue actively producing steps
+  bool right_running; // FastAccelStepper queue actively producing steps
 };
 
 namespace Recorder {

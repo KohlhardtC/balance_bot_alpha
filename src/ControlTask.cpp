@@ -120,7 +120,9 @@ void tick() {
     motors::drive(accel, steer);
     Recorder::append({now, tilt.angle, tilt.rate, battery_v, accel, steer,
                       motors::leftPosition(), motors::rightPosition(),
-                      motors::leftWheelSpeed(), motors::rightWheelSpeed()});
+                      motors::leftWheelSpeed(), motors::rightWheelSpeed(),
+                      motors::leftMoveResult(), motors::rightMoveResult(),
+                      motors::leftRunning(), motors::rightRunning()});
   }
 
   StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),

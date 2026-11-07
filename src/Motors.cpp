@@ -24,6 +24,8 @@ std::atomic<bool> stopped{true};  // written by any task, read by the control ta
 std::atomic<float> speed{0};     // m/s; enable() resets it, then drive() owns it
 std::atomic<float> leftMps{0};   // per-wheel commanded speed for telemetry
 std::atomic<float> rightMps{0};
+std::atomic<int8_t> leftRc{0};   // last MoveResultCode from runForward/runBackward
+std::atomic<int8_t> rightRc{0};
 
 float toSteps(float metres) {
   return units::toMicrosteps(metres, cfg::kMicrosteps, cfg::kWheelDiameterM);
@@ -60,15 +62,16 @@ void haltSteppers() {
 }
 
 // Sets one wheel turning at mps (m/s, signed); FastAccelStepper ramps to it.
-void setWheel(FastAccelStepper* s, float mps) {
-  if (!s) return;
+// Returns the MoveResultCode from runForward/runBackward, or 0 for stopMove.
+int8_t setWheel(FastAccelStepper* s, float mps) {
+  if (!s) return 0;
   const uint32_t milliHz = lroundf(toSteps(fabsf(mps)) * 1000);
   if (milliHz == 0) {
     s->stopMove();
-    return;
+    return 0;
   }
   s->setSpeedInMilliHz(milliHz);
-  mps > 0 ? s->runForward() : s->runBackward();
+  return static_cast<int8_t>(mps > 0 ? s->runForward() : s->runBackward());
 }
 
 }  // namespace
@@ -114,9 +117,9 @@ void drive(float accel, float turn) {
   float r = speed - turn;
   leftMps = l;
   rightMps = r;
-  setWheel(steppers[0], l);
+  leftRc = setWheel(steppers[0], l);
   if (stopped) { haltSteppers(); return; }
-  setWheel(steppers[1], r);
+  rightRc = setWheel(steppers[1], r);
   if (stopped) haltSteppers();
 }
 
@@ -132,5 +135,11 @@ float rightWheelSpeed() { return stopped ? 0.0f : rightMps.load(); }
 
 int32_t leftPosition() { return steppers[0] ? steppers[0]->getCurrentPosition() : 0; }
 int32_t rightPosition() { return steppers[1] ? steppers[1]->getCurrentPosition() : 0; }
+
+int8_t leftMoveResult() { return leftRc.load(); }
+int8_t rightMoveResult() { return rightRc.load(); }
+
+bool leftRunning() { return steppers[0] && steppers[0]->isRunning(); }
+bool rightRunning() { return steppers[1] && steppers[1]->isRunning(); }
 
 }  // namespace motors

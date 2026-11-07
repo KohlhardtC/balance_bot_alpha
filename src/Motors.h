@@ -44,4 +44,13 @@ float rightWheelSpeed();
 int32_t leftPosition();
 int32_t rightPosition();
 
+// Last MoveResultCode from FastAccelStepper's runForward/runBackward.
+// 0 (AQE_OK) means the command was queued; positive codes mean retry needed.
+int8_t leftMoveResult();
+int8_t rightMoveResult();
+
+// Whether FastAccelStepper's queue is actively producing steps.
+bool leftRunning();
+bool rightRunning();
+
 }  // namespace motors
