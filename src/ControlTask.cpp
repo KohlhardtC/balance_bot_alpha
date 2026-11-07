@@ -113,7 +113,7 @@ void tick() {
   if (d.mode == Mode::kBalancing && prevMode != Mode::kBalancing) {
     // Resting on a skirt at a known angle: the difference is the IMU's bias this run.
     float skirtAngle = tilt.angle > 0 ? cfg::kFrontSkirtAngle : cfg::kBackSkirtAngle;
-    tiltBias = tilt.angle - skirtAngle;
+    tiltBias = (tilt.angle - skirtAngle) + cfg::kBalancePoint;
     balance.reset();
     balance.setGains(gainsWithBias());
     motors::enable(true);

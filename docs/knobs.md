@@ -94,8 +94,9 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kTiltKd` | 0.1 m/s² per (deg/s); tilt loop derivative gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kSpeedKp` | 2.0 deg per (m/s); speed loop proportional gain, tuned on hard floor 2026-11-06 (design, Parameters — Balance) |
 | `kSpeedKi` | 0.2 deg per (m·s); speed loop integral gain, tuned on hard floor 2026-11-06 (design, Parameters — Balance) |
-| `kFrontSkirtAngle` | 12.7°; tilt reading when resting on the front skirt, used for per-run tilt calibration (docs/facts.md) |
-| `kBackSkirtAngle` | -9.9°; tilt reading when resting on the back skirt, used for per-run tilt calibration (docs/facts.md) |
+| `kBalancePoint` | 0.0°; mechanical CG offset from axle — the true tilt where the robot balances with zero IMU bias (tilt calibration, 2026-11-06) |
+| `kFrontSkirtAngle` | 11.4°; bias-corrected true angle when resting on the front skirt (tilt calibration, 2026-11-06) |
+| `kBackSkirtAngle` | -11.4°; bias-corrected true angle when resting on the back skirt (tilt calibration, 2026-11-06) |
 | `kTargetTiltLimit` | 5°; speed loop's output limit (design, Parameters — Balance) |
 | `kTiltCutoff` | 25°; beyond this, motors off (design, Parameters — Safety) |
 | `kUprightThreshold` | 5°; upright if \|tilt\| < this; raised from 3° because the controller recovers well past 3° and the old value triggered premature speed-cap stops (slice 5 tuning) |

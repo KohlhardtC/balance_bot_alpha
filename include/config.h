@@ -84,8 +84,9 @@ constexpr float kTiltKp = 1.0f;           // m/s² per degree; tuned on carpet, 
 constexpr float kTiltKd = 0.1f;           // m/s² per (deg/s); tuned on carpet, 2026-11-06
 constexpr float kSpeedKp = 2.0f;          // deg per (m/s); tuned on hard floor, 2026-11-06
 constexpr float kSpeedKi = 0.2f;          // deg per (m·s); tuned on hard floor, 2026-11-06
-constexpr float kFrontSkirtAngle = 12.7f;  // degrees, measured (docs/facts.md)
-constexpr float kBackSkirtAngle = -9.9f;   // degrees, measured (docs/facts.md)
+constexpr float kBalancePoint = 0.0f;       // degrees; physical CG offset from axle (none measured)
+constexpr float kFrontSkirtAngle = 11.4f;   // degrees, bias-corrected true angle (docs/facts.md)
+constexpr float kBackSkirtAngle = -11.4f;   // degrees, bias-corrected true angle (docs/facts.md)
 constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
 
 // Safety thresholds (docs/design.md, Parameters — Safety)

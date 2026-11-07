@@ -102,7 +102,7 @@ What we know about the robot, and how we know it. Most of it was carried over fr
 - In the June–July trials, launching from the skirt usually overshot through upright to the opposite skirt; no stable launch was achieved. *Trial logs.*
 - Chris has seen the old firmware stand the robot up from its skirt. *Owner observation.*
 - Resting on the rear skirt reads about −7°, and skirt launches started at about ±9.4–10.2°. There's no contact switch. *Logged angles.*
-- With Fusion v1.3.3 and the new calibration, resting on the front skirt reads +12.7° and on the back skirt −9.9°. Forward lean is positive. *Slice 3, 2026-11-05.*
+- With Fusion v1.3.3 and the new calibration, resting on the front skirt reads +12.7° and on the back skirt −9.9° (slice 3, 2026-11-05). A second session read +13.6° front and −9.2° back (2026-11-06). Both pairs include that session's IMU bias. The bias-corrected true skirt angles are ±11.4°, computed as half the front-minus-back span: (13.6 − (−9.2)) / 2 = 11.4. Forward lean is positive. *Slice 3 and slice 5 calibration.*
 - After a cutoff, the robot can coast toward upright with the motors off, which looks like success. Judge trials only while the motors are on. *Trial log, July.*
 
 ## Open questions
