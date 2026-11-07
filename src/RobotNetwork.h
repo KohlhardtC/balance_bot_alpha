@@ -15,4 +15,7 @@ void begin();
 // The robot's address: on home WiFi, or 192.168.4.1 on its hotspot.
 IPAddress ipAddress();
 
+// True when joined to a known WiFi network (not on its own hotspot).
+bool wifiConnected();
+
 }  // namespace network

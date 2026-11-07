@@ -71,4 +71,6 @@ void begin() {
 
 IPAddress ipAddress() { return joinedKnownNetwork ? WiFi.localIP() : WiFi.softAPIP(); }
 
+bool wifiConnected() { return joinedKnownNetwork; }
+
 }  // namespace network

@@ -137,3 +137,13 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kBlinkCloseMs` | 105 ms to close the eyelid; from the legacy firmware's blink timing (slice 7) |
 | `kBlinkHoldMs` | 70 ms the eyelid stays closed; from the legacy firmware (slice 7) |
 | `kBlinkOpenMs` | 140 ms to reopen the eyelid; from the legacy firmware (slice 7) |
+| `kBlack` | RGB565 color 0x0000, used by EyeDisplay for background and eyelid (slice 7) |
+| `kWhite` | RGB565 color 0xFFFF, used by EyeDisplay for text and icons (slice 7) |
+| `kRed` | RGB565 color 0xF800, used by EyeDisplay for warning icons (slice 7) |
+| `kGreen` | RGB565 color 0x07E0, used by EyeDisplay for healthy/connected icons (slice 7) |
+| `kYellow` | RGB565 color 0xFFE0, used by EyeDisplay for low-battery icon (slice 7) |
+| `kIconSize` | 16 pixels, the width and height of each status icon (`docs/decisions.md` 2026-11-07) |
+| `kIconY` | 0, top-right corner for the icon row (slice 7) |
+| `kIcon1X` | 112 (128−16), battery icon position (slice 7) |
+| `kIcon2X` | 96 (128−32), WiFi icon position (slice 7) |
+| `kIcon3X` | 80 (128−48), health icon position (slice 7) |

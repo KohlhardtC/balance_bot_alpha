@@ -10,6 +10,7 @@
 #include "ControlTask.h"
 #include "DriveBox.h"
 #include "Events.h"
+#include "EyeDisplay.h"
 #include "GainsBox.h"
 #include "Imu.h"
 #include "Motors.h"
@@ -75,6 +76,7 @@ void setup() {
   }
   network::begin();
   webui::begin();
+  eyedisplay::begin(network::ipAddress());
 
   if (!fault) {
     controltask::start();
