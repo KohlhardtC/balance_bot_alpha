@@ -261,7 +261,8 @@ Applies to every slice:
   1. All nine "done" items pass again, in one session, on the final build.
   2. The firmware is under 1,500 lines of C++, not counting tests, generated files or library copies. No file is over 300 lines, and the page is under 250.
   3. Chris can explain every module.
-  4. The final build is tagged `v1.0` locally.
+  4. A comprehensive explain-back review using a top-tier model, directed to be thorough: every finding presented for Chris to review before sign-off.
+  5. The final build is tagged `v1.0` locally.
 - **Needs from Chris:** about an hour for the run-through.
 - **Size:** removals only.
 
