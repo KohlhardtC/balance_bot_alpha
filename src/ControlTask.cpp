@@ -42,6 +42,14 @@ uint32_t tickCount = 0;
 int imuFaultCount = 0;
 float battery_v = 0.0f;
 Mode prevMode = Mode::kStarting;
+float tiltBias = 0.0f;  // degrees; IMU bias measured on the skirt at Stand Up
+
+// The page's gains carry no tilt offset; the per-run calibrated bias is applied here.
+Gains gainsWithBias() {
+  Gains g = GainsBox::latest();
+  g.tilt_offset = tiltBias;
+  return g;
+}
 
 uint32_t nowUs() { return static_cast<uint32_t>(esp_timer_get_time()); }
 
@@ -100,11 +108,14 @@ void tick() {
     Events::raise(ok ? kSelfTestPassed : kSelfTestFailed);
   }
 
-  if (si.events & kGainsChanged) balance.setGains(GainsBox::latest());
+  if (si.events & kGainsChanged) balance.setGains(gainsWithBias());
 
   if (d.mode == Mode::kBalancing && prevMode != Mode::kBalancing) {
+    // Resting on a skirt at a known angle: the difference is the IMU's bias this run.
+    float skirtAngle = tilt.angle > 0 ? cfg::kFrontSkirtAngle : cfg::kBackSkirtAngle;
+    tiltBias = tilt.angle - skirtAngle;
     balance.reset();
-    balance.setGains(GainsBox::latest());
+    balance.setGains(gainsWithBias());
     motors::enable(true);
     worst_us = 0;  // the self-test stall was during resting, not balancing
   } else if (d.mode != Mode::kBalancing && prevMode == Mode::kBalancing) {

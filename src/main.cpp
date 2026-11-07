@@ -68,7 +68,7 @@ void setup() {
   Events::begin();
   DriveBox::begin();
   GainsBox::begin();
-  GainsBox::put({cfg::kTiltKp, cfg::kTiltKd, cfg::kSpeedKp, cfg::kSpeedKi, cfg::kTiltOffset});
+  GainsBox::put({cfg::kTiltKp, cfg::kTiltKd, cfg::kSpeedKp, cfg::kSpeedKi, 0});
   if (fault) {
     robotlog::print("FAULT: %s — control task will not start", fault);
     StatusBox::put({0, 0, 0, 0, 0, 0, 0, 0, 0, fault, Mode::kFault, StopReason::kNone, false});
