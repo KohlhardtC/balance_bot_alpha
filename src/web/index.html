@@ -200,10 +200,10 @@
   }
   driveBtns.forEach(function(b) {
     function down(e) { e.preventDefault(); startDrive(b.speed, b.turn, b.label); }
-    function up(e) { e.preventDefault(); stopDrive(); }
+    function up(e) { e.preventDefault(); if (driveInterval) stopDrive(); }
     b.el.addEventListener("mousedown", down);
     b.el.addEventListener("mouseup", up);
-    b.el.addEventListener("mouseleave", up);
+    b.el.addEventListener("mouseleave", function(e) { e.preventDefault(); if (driveInterval) stopDrive(); });
     b.el.addEventListener("touchstart", down);
     b.el.addEventListener("touchend", up);
     b.el.addEventListener("touchcancel", up);
@@ -244,6 +244,7 @@
     btnAction.textContent = canStop ? "Stop" : "Stand up";
     btnAction.className = canStop ? "stop" : canStand ? "stand" : "";
     var canDrive = d.mode === "balancing";
+    if (!canDrive && driveInterval) stopDrive();
     driveBtns.forEach(function(b) { b.el.disabled = !canDrive; });
   }
 
@@ -253,6 +254,7 @@
     ws.onopen = function() { conn.textContent = "Connected"; retryMs = 1000; };
     ws.onclose = function() {
       conn.textContent = "Reconnecting…";
+      stopDrive();
       btnAction.disabled = true;
       driveBtns.forEach(function(b) { b.el.disabled = true; });
       setTimeout(connect, retryMs);
