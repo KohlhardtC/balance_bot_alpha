@@ -16,8 +16,8 @@ Applies to every slice:
 | 2.5 | A log you can read without USB | done |
 | 3 | Live status on the page | done |
 | 4 | Balances when let go | done |
-| 5 | Holds its place and stands itself up | current |
-| 6 | Drives from the page | next |
+| 5 | Holds its place and stands itself up | done |
+| 6 | Drives from the page | current |
 | 7 | The eye | next |
 | 7.5 | Handles multiple surfaces | next |
 | 8 | Version 1 sign-off | next |
@@ -204,6 +204,16 @@ Applies to every slice:
   3. The tuned speed-loop gains are committed, with a line in `docs/decisions.md`.
 - **Needs from Chris:** a hard floor and carpet, and an OK to run the motors.
 - **Size:** under 50 lines; 1 change.
+- **Results, 2026-11-06** (commits `53bf270` to `9bcb573`), on firmware 0.0.5:
+  1. Pass: balances 60+ seconds on both carpet and hardwood, recovers from a light push.
+  2. Pass: stands up from both the front and back skirt reliably.
+  3. Pass: tuned gains committed (speedKp=2.0, speedKi=0.2, kBalancePoint=0.0°). Per-run tilt calibration uses bias-corrected skirt angles (±11.4°) to cancel IMU accelerometer drift between sessions.
+
+  Also in this slice: per-run tilt calibration at Stand Up using bias-corrected skirt angles, replacing the fixed tiltOffset from slice 4. The IMU's accelerometer bias drifts 1–3° between sessions; the calibration formula `tiltBias = (measured - skirtAngle) + kBalancePoint` absorbs it. `kUprightThreshold` raised from 3° to 5° and `kSpeedCapTimeoutS` from 0.5 to 1.0 during tuning. `kMinWheelSpeedMps` (0.01 m/s) added to prevent FastAccelStepper pause chains near zero crossings. DRV_STATUS polling added every 500 ms for driver diagnostics.
+
+  **Explain-back review** (6 real findings, all addressed in commit `9bcb573`): (1) Web page gain defaults matched to config.h. (2) Stale stop_reason cleared on new Stand Up. (3) Plausibility check rejects Stand Up if already upright (must be on a skirt). (4) tilt_offset applied after the ±5° target-tilt clamp for symmetric speed-loop authority. (5) kStatusBufBytes raised from 320 to 384. (6) Recorder snapshot released on client disconnect via shared_ptr guard.
+
+  **End-of-slice review:** check.py passes; not-built-yet list is EyeAnimator, EyeDisplay (slices 7–8). 68 laptop tests pass. Smoke test on hardware: 60s balance on carpet and hardwood, stand-up from both skirts, push recovery.
 
 ## 6. Drives from the page
 
