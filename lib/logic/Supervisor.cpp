@@ -95,17 +95,35 @@ void Supervisor::resetTimers() {
   upright_timer_ = 0;
   speed_cap_timer_ = 0;
   battery_low_timer_ = 0;
+  ramped_offset_ = 0;
+  ramped_turn_ = 0;
 }
 
-Decision Supervisor::decide(const SupervisorInput& in) const {
+static float rampToward(float current, float target, float rate, float dt) {
+  float step = rate * dt;
+  if (target > current) return std::fmin(current + step, target);
+  if (target < current) return std::fmax(current - step, target);
+  return current;
+}
+
+Decision Supervisor::decide(const SupervisorInput& in) {
   Decision d{};
   d.mode = mode_;
   d.stop_reason = stop_reason_;
   d.run_self_test = self_test_pending_;
   d.battery_warning = battery_warning_;
   if (mode_ == Mode::kBalancing) {
-    d.drive_speed = in.drive_age_s < cfg_.drive_cmd_timeout_s ? in.drive_speed : 0;
-    d.drive_turn = in.drive_age_s < cfg_.drive_cmd_timeout_s ? in.drive_turn : 0;
+    float raw = in.drive_age_s < cfg_.drive_cmd_timeout_s ? in.drive_speed : 0;
+    float cmd_turn = in.drive_age_s < cfg_.drive_cmd_timeout_s ? in.drive_turn : 0;
+    float target = 0;
+    if (raw > 0) target = cfg_.drive_balance_offset;
+    else if (raw < 0) target = -cfg_.drive_balance_offset;
+    cmd_turn = std::fmax(-cfg_.drive_turn_limit, std::fmin(cmd_turn, cfg_.drive_turn_limit));
+    ramped_offset_ = rampToward(ramped_offset_, target, cfg_.drive_balance_ramp, in.dt);
+    ramped_turn_ = rampToward(ramped_turn_, cmd_turn, cfg_.drive_balance_ramp, in.dt);
+    d.drive_offset = ramped_offset_;
+    d.drive_turn = ramped_turn_;
+    d.driving = ramped_offset_ != 0 || ramped_turn_ != 0;
   }
   return d;
 }

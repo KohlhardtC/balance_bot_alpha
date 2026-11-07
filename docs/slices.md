@@ -248,7 +248,8 @@ Applies to every slice:
   1. Driving from hardwood onto carpet and back, it stays balanced and doesn't stall or overshoot.
   2. Driving from a hard floor onto a rug and back, same.
   3. Standing still on carpet for 60 s after tuning on hardwood, it stays upright.
-  4. The approach (QuickPID, adaptive gains, or robust fixed gains) is recorded in `docs/decisions.md`.
+  4. Forward and backward movement is consistent and predictable across all tested surfaces.
+  5. The approach (QuickPID, adaptive gains, or robust fixed gains) is recorded in `docs/decisions.md`.
 - **Needs from Chris:** floor space with at least two surface types, and an OK to run the motors.
 - **Size:** depends on the approach chosen; estimate 50–150 lines if gains change, under 50 if fixed gains are robust enough.
 

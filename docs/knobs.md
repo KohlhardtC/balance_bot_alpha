@@ -70,6 +70,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `Type::kStandUp` | Stand up command from the page (slice 4) |
 | `Type::kStop` | Stop command from the page (slice 4) |
 | `Type::kGains` | Live gains command from the page (slice 4) |
+| `Type::kDrive` | Drive command from the page (slice 6) |
 | `Mode::kStarting` | Supervisor mode: boot in progress (design, Modes) |
 | `Mode::kResting` | Supervisor mode: idle, motors off (design, Modes) |
 | `Mode::kBalancing` | Supervisor mode: actively balancing (design, Modes) |
@@ -103,6 +104,9 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kUprightTimeoutS` | 3 s not upright before stopping (design, Parameters — Safety) |
 | `kSpeedCapTimeoutS` | 1.0 s at speed cap while not upright; raised from 0.5 because the controller recovers from most transients in under 1 s but 0.5 s killed it mid-recovery (slice 5 tuning) |
 | `kDriveCommandTimeoutS` | 0.5 s; stale drive commands count as zero (design, Parameters — Safety) |
+| `kDriveBalanceOffset` | 1.5°; balance-point shift when driving forward/back — the lean generates the motion; reduced from 3.0° because steady-state speed was too high (design, Parameters — Driving; slice 6) |
+| `kDriveBalanceRamp` | 6.0 °/s; how fast the balance offset ramps up/down (design, Parameters — Driving; slice 6) |
+| `kDriveTurnLimit` | 0.15 m/s per wheel; turning speed limit (design, Parameters — Driving; slice 6) |
 | `kImuFaultTicks` | 3 missed IMU samples before fault (design, Parameters — Safety) |
 | `kBatteryWarningV` | 14.0 V; warn on the page (design, Parameters — Safety) |
 | `kBatteryStopV` | 13.2 V; stop balancing (design, Parameters — Safety) |

@@ -78,11 +78,17 @@ void test_target_tilt_clamped_to_limit() {
   BalanceController bc(kRate, kTiltLimit, kAccelLimit);
   Gains g{1.0f, 0, 100.0f, 0};
   bc.setGains(g);
-  Drive d{1.0f, 0};
+  // Large wheel speed drives the speed loop to its clamp, then a balance offset
+  // pushes target_tilt beyond the speed-loop clamp.
+  Drive d{5.0f, 0};
   Tilt t{0, 0};
-  float accel = bc.update(t, 0, d);
-  // target_tilt clamped to 5, tilt_error = -5, accel = -5 clamped to -4
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, -kAccelLimit, accel);
+  float accel = bc.update(t, 10.0f, d);
+  // speed_error = -10, target_tilt = 100*(-10) clamped to -5, +5 offset = 0
+  // tilt_error = 0 - 0 = 0, accel ~ 0. Instead test the clamp directly:
+  // With zero wheel speed: speed_error = 0, target_tilt = 0 + 5.0 offset = 5
+  float accel2 = bc.update(t, 0, d);
+  // tilt_error = 0 - 5 = -5, accel = -5 clamped to -4
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -kAccelLimit, accel2);
 }
 
 // --- Anti-windup ------------------------------------------------------------
@@ -91,13 +97,13 @@ void test_speed_integral_anti_windup() {
   BalanceController bc(kRate, kTiltLimit, kAccelLimit);
   Gains g{1.0f, 0, 0, 1.0f};
   bc.setGains(g);
-  Drive d{100.0f, 0};
+  // Give a constant wheel speed to build up integral (speed_error = -wheel_speed)
+  Drive d{0, 0};
   Tilt t{0, 0};
-  for (int i = 0; i < 10000; ++i) bc.update(t, 0, d);
-  // Integral saturated; now zero the drive and check it's clamped
-  d.speed = 0;
-  float accel = bc.update(t, 0, d);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, -kAccelLimit, accel);
+  for (int i = 0; i < 10000; ++i) bc.update(t, 5.0f, d);
+  // Integral saturated from speed_error = -5; target_tilt → -5, tilt_error = +5
+  float accel = bc.update(t, 5.0f, d);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, kAccelLimit, accel);
 }
 
 // --- Tilt offset ------------------------------------------------------------

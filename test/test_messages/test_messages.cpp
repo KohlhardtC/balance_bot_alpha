@@ -7,7 +7,7 @@ void setUp() {}
 void tearDown() {}
 
 void test_formatStatus_has_all_fields() {
-    Status s{1.23f, -4.56f, 12.1f, 0.0f, 0.0f, 0.0f, 0, 0, 4800, nullptr, Mode::kResting, StopReason::kNone, false};
+    Status s{1.23f, -4.56f, 12.1f, 0.0f, 0.0f, 0.0f, 0, 0, 4800, nullptr, Mode::kResting, StopReason::kNone, false, false};
     char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
     TEST_ASSERT_GREATER_THAN(0, n);
@@ -28,7 +28,7 @@ void test_formatStatus_has_all_fields() {
 }
 
 void test_formatStatus_values() {
-    Status s{2.5f, -1.0f, 11.8f, 0.12f, 0.15f, 0.09f, 1000, -800, 5000, nullptr, Mode::kBalancing, StopReason::kNone, true};
+    Status s{2.5f, -1.0f, 11.8f, 0.12f, 0.15f, 0.09f, 1000, -800, 5000, nullptr, Mode::kBalancing, StopReason::kNone, true, false};
     char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
@@ -49,7 +49,7 @@ void test_formatStatus_values() {
 }
 
 void test_formatStatus_mode_and_stop_reason() {
-    Status s{0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kTiltCutoff, false};
+    Status s{0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kTiltCutoff, false, false};
     char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
@@ -61,7 +61,7 @@ void test_formatStatus_mode_and_stop_reason() {
 }
 
 void test_formatStatus_no_fault_omits_key() {
-    Status s{1.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kNone, false};
+    Status s{1.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 0, 0, 5000, nullptr, Mode::kResting, StopReason::kNone, false, false};
     char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 
@@ -71,7 +71,7 @@ void test_formatStatus_no_fault_omits_key() {
 }
 
 void test_formatStatus_with_fault() {
-    Status s{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, "IMU init failed", Mode::kFault, StopReason::kImuFault, false};
+    Status s{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, "IMU init failed", Mode::kFault, StopReason::kImuFault, false, false};
     char buf[320];
     size_t n = Messages::formatStatus(s, buf, sizeof(buf));
 

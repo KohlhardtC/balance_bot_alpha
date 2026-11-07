@@ -18,6 +18,14 @@
     text-decoration: none; cursor: pointer;
   }
   .actions button:disabled { opacity: 0.4; cursor: default; }
+  .drive { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 3.5rem); gap: 0.4rem; justify-items: center; }
+  .drive button {
+    width: 3.5rem; height: 3.5rem; border: 1px solid currentColor; border-radius: 4px;
+    background: none; color: inherit; font: inherit; cursor: pointer; touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  .drive button:disabled { opacity: 0.4; cursor: default; }
+  #driveStatus { font-size: 0.85rem; opacity: 0.6; margin-top: 0.5rem; min-height: 1.2em; }
   #conn { font-size: 0.85rem; }
   #fault {
     display: none; padding: 0.75rem 1rem; margin-bottom: 1rem;
@@ -43,6 +51,7 @@
   <dt>Stop reason</dt><dd id="stopReason">--</dd>
   <dt>Tilt</dt>        <dd id="tilt">--</dd>
   <dt>Tilt rate</dt>   <dd id="tiltRate">--</dd>
+  <dt>Speed</dt>       <dd id="speed">--</dd>
   <dt>Battery</dt>     <dd id="battery">--</dd>
   <dt>Worst tick</dt>  <dd id="worstUs">--</dd>
 </dl>
@@ -56,6 +65,13 @@
   <a href="/log">Log</a>
 </div>
 
+<div class="drive">
+  <div></div><button id="btnFwd" disabled>&#9650;</button><div></div>
+  <button id="btnLeft" disabled>&#9664;</button><div></div><button id="btnRight" disabled>&#9654;</button>
+  <div></div><button id="btnBack" disabled>&#9660;</button><div></div>
+</div>
+<div id="driveStatus"></div>
+
 <div class="gains">
   <strong>Gains</strong>
   <label>Tilt Kp <input id="gTiltKp" type="number" step="0.1" value="1.0"></label>
@@ -67,19 +83,28 @@
 
 <script>
 (function() {
-  var tilt = document.getElementById("tilt");
+  var tiltEl = document.getElementById("tilt");
   var tiltRate = document.getElementById("tiltRate");
+  var speedEl = document.getElementById("speed");
   var battery = document.getElementById("battery");
   var worstUs = document.getElementById("worstUs");
-  var mode = document.getElementById("mode");
+  var modeEl = document.getElementById("mode");
   var stopReason = document.getElementById("stopReason");
   var conn = document.getElementById("conn");
   var fault = document.getElementById("fault");
   var battWarn = document.getElementById("battWarn");
+  var driveStatus = document.getElementById("driveStatus");
   var btnStand = document.getElementById("btnStand");
   var btnStop = document.getElementById("btnStop");
   var btnGains = document.getElementById("btnGains");
-  var ws, retryMs = 1000;
+  var driveBtns = [
+    {el: document.getElementById("btnFwd"),   speed: 0.3,  turn: 0,    label: "fwd"},
+    {el: document.getElementById("btnBack"),  speed: -0.3, turn: 0,    label: "back"},
+    {el: document.getElementById("btnLeft"),  speed: 0,    turn: 0.15, label: "left"},
+    {el: document.getElementById("btnRight"), speed: 0,    turn: -0.15,  label: "right"}
+  ];
+  var ws, retryMs = 1000, driveInterval = null, driveSendCount = 0;
+  var lastMode = "", lastTilt = 0;
 
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
@@ -95,6 +120,69 @@
     });
   };
 
+  function startDrive(speed, turn, label) {
+    stopDrive();
+    var msg = {cmd: "drive", speed: speed, turn: turn};
+    send(msg);
+    driveSendCount++;
+    driveStatus.textContent = "Drive: " + label + " (sent: " + driveSendCount + ")";
+    driveInterval = setInterval(function() {
+      send(msg);
+      driveSendCount++;
+      driveStatus.textContent = "Drive: " + label + " (sent: " + driveSendCount + ")";
+    }, 50);
+  }
+  function stopDrive() {
+    if (driveInterval) { clearInterval(driveInterval); driveInterval = null; }
+    send({cmd: "drive", speed: 0, turn: 0});
+    driveStatus.textContent = "";
+  }
+  driveBtns.forEach(function(b) {
+    function down(e) { e.preventDefault(); startDrive(b.speed, b.turn, b.label); }
+    function up(e) { e.preventDefault(); stopDrive(); }
+    b.el.addEventListener("mousedown", down);
+    b.el.addEventListener("mouseup", up);
+    b.el.addEventListener("mouseleave", up);
+    b.el.addEventListener("touchstart", down);
+    b.el.addEventListener("touchend", up);
+    b.el.addEventListener("touchcancel", up);
+  });
+
+  var arrowMap = {
+    ArrowUp:    {speed: 0.3,  turn: 0,     label: "fwd"},
+    ArrowDown:  {speed: -0.3, turn: 0,     label: "back"},
+    ArrowLeft:  {speed: 0,    turn: 0.15, label: "left"},
+    ArrowRight: {speed: 0,    turn: -0.15,  label: "right"}
+  };
+  var activeKey = null;
+  document.addEventListener("keydown", function(e) {
+    if (e.target !== document.body) return;
+    if (e.key === " " && !e.repeat) {
+      e.preventDefault();
+      if (lastMode === "resting") send({cmd: "standUp"});
+      else if (lastMode === "balancing") send({cmd: "stop"});
+    }
+    var arrow = arrowMap[e.key];
+    if (arrow && !e.repeat && lastMode === "balancing") {
+      e.preventDefault();
+      activeKey = e.key;
+      startDrive(arrow.speed, arrow.turn, arrow.label);
+    }
+  });
+  document.addEventListener("keyup", function(e) {
+    if (e.key === activeKey) { activeKey = null; stopDrive(); }
+  });
+
+  function updateButtons(d) {
+    lastMode = d.mode;
+    lastTilt = d.tilt;
+    var onSkirt = Math.abs(d.tilt) >= 5;
+    btnStand.disabled = !(d.mode === "resting" && onSkirt);
+    btnStop.disabled = d.mode !== "balancing";
+    var canDrive = d.mode === "balancing";
+    driveBtns.forEach(function(b) { b.el.disabled = !canDrive; });
+  }
+
   function connect() {
     var loc = window.location;
     ws = new WebSocket((loc.protocol === "https:" ? "wss://" : "ws://") + loc.host + "/ws");
@@ -103,19 +191,20 @@
       conn.textContent = "Reconnecting…";
       btnStand.disabled = true;
       btnStop.disabled = true;
+      driveBtns.forEach(function(b) { b.el.disabled = true; });
       setTimeout(connect, retryMs);
       if (retryMs < 8000) retryMs *= 2;
     };
     ws.onmessage = function(e) {
       var d = JSON.parse(e.data);
-      tilt.textContent = d.tilt.toFixed(1) + "°";
+      tiltEl.textContent = d.tilt.toFixed(1) + "°";
       tiltRate.textContent = d.tiltRate.toFixed(1) + "°/s";
+      speedEl.textContent = d.leftSpeed.toFixed(3) + " / " + d.rightSpeed.toFixed(3) + " m/s";
       battery.textContent = d.batteryV.toFixed(2) + " V";
       worstUs.textContent = (d.worstUs / 1000).toFixed(1) + " ms";
-      mode.textContent = d.mode;
+      modeEl.textContent = d.driving ? "driving" : d.mode;
       stopReason.textContent = d.stopReason === "none" ? "--" : d.stopReason;
-      btnStand.disabled = d.mode !== "resting";
-      btnStop.disabled = d.mode !== "balancing";
+      updateButtons(d);
       battWarn.style.display = d.batteryWarning ? "block" : "none";
       if (d.fault) { fault.textContent = d.fault; fault.style.display = "block"; }
       else { fault.style.display = "none"; }

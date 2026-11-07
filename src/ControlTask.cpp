@@ -33,7 +33,8 @@ TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionA
 Supervisor supervisor({cfg::kTiltCutoff, cfg::kUprightThreshold, cfg::kUprightTimeoutS,
                        cfg::kSpeedCapTimeoutS, cfg::kWheelSpeedLimitMps,
                        cfg::kDriveCommandTimeoutS, cfg::kBatteryWarningV, cfg::kBatteryStopV,
-                       cfg::kBatteryLowDurationS});
+                       cfg::kBatteryLowDurationS, cfg::kDriveBalanceOffset, cfg::kDriveBalanceRamp,
+                       cfg::kDriveTurnLimit});
 
 BalanceController balance(cfg::kControlRateHz, cfg::kTargetTiltLimit, cfg::kAccelLimitMps2);
 
@@ -131,7 +132,7 @@ void tick() {
   float accel = 0;
   float steer = 0;
   if (d.mode == Mode::kBalancing) {
-    accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
+    accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_offset, d.drive_turn});
     steer = d.drive_turn;
     motors::drive(accel, steer);
     motors::pollDriverStatus();
@@ -149,7 +150,7 @@ void tick() {
   StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),
                   motors::leftWheelSpeed(), motors::rightWheelSpeed(),
                   motors::leftPosition(), motors::rightPosition(), worst_us, nullptr,
-                  d.mode, d.stop_reason, d.battery_warning});
+                  d.mode, d.stop_reason, d.battery_warning, d.driving});
 }
 
 void run(void*) {

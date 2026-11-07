@@ -16,6 +16,9 @@ static SupervisorConfig defaultCfg() {
       .battery_warning_v = 14.0f,
       .battery_stop_v = 13.2f,
       .battery_low_duration_s = 5.0f,
+      .drive_balance_offset = 1.5f,
+      .drive_balance_ramp = 6.0f,
+      .drive_turn_limit = 0.15f,
   };
 }
 
@@ -226,21 +229,26 @@ void test_watchdog_stop_goes_to_resting() {
 void test_drive_command_zeroed_when_stale() {
   Supervisor s(defaultCfg());
   enterBalancing(s);
+  // Ramp up first
   auto in = balancing();
   in.drive_speed = 0.3f;
+  in.drive_age_s = 0.1f;
+  for (int i = 0; i < 200; ++i) s.update(in);
+  // Now send a stale command — target becomes zero, ramp down one tick
   in.drive_age_s = 0.6f;
   auto d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0, d.drive_speed);
+  TEST_ASSERT_TRUE(d.drive_offset < 1.5f);
 }
 
-void test_drive_command_passed_when_fresh() {
+void test_drive_command_ramps_when_fresh() {
   Supervisor s(defaultCfg());
   enterBalancing(s);
   auto in = balancing();
   in.drive_speed = 0.3f;
   in.drive_age_s = 0.1f;
+  // One tick: ramp = 6.0 deg/s * 0.005 s = 0.03 deg
   auto d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.3f, d.drive_speed);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.03f, d.drive_offset);
 }
 
 // --- Re-stand-up ------------------------------------------------------------
@@ -295,7 +303,7 @@ int main() {
   RUN_TEST(test_imu_fault_goes_to_fault);
   RUN_TEST(test_watchdog_stop_goes_to_resting);
   RUN_TEST(test_drive_command_zeroed_when_stale);
-  RUN_TEST(test_drive_command_passed_when_fresh);
+  RUN_TEST(test_drive_command_ramps_when_fresh);
   RUN_TEST(test_stop_reason_cleared_on_new_stand_up);
   RUN_TEST(test_update_from_resting);
   RUN_TEST(test_update_rejected_while_balancing);

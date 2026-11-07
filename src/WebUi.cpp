@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "DriveBox.h"
 #include "Events.h"
 #include "GainsBox.h"
 #include "Messages.h"
@@ -40,6 +41,9 @@ void onWsEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void*,
   switch (cmd.type) {
     case Messages::Command::kStandUp: Events::raise(kStandUp); break;
     case Messages::Command::kStop: Events::raise(kStop); break;
+    case Messages::Command::kDrive:
+      DriveBox::put(cmd.drive);
+      break;
     case Messages::Command::kGains:
       GainsBox::put(cmd.gains);
       Events::raise(kGainsChanged);

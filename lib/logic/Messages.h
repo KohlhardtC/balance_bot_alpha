@@ -9,9 +9,10 @@
 namespace Messages {
 
 struct Command {
-  enum Type { kNone, kStandUp, kStop, kGains };
+  enum Type { kNone, kStandUp, kStop, kGains, kDrive };
   Type type = kNone;
   Gains gains;
+  Drive drive;
 };
 
 inline const char* modeName(Mode m) {
@@ -53,6 +54,7 @@ inline size_t formatStatus(const Status& s, char* buf, size_t len) {
   doc["mode"] = modeName(s.mode);
   doc["stopReason"] = stopReasonName(s.stop_reason);
   doc["batteryWarning"] = s.battery_warning;
+  doc["driving"] = s.driving;
   if (s.fault) doc["fault"] = s.fault;
   return serializeJson(doc, buf, len);
 }
@@ -62,8 +64,14 @@ inline Command parseCommand(const char* json, size_t len) {
   if (deserializeJson(doc, json, len)) return {};
   const char* cmd = doc["cmd"];
   if (!cmd) return {};
-  if (strcmp(cmd, "standUp") == 0) return {Command::kStandUp, {}};
-  if (strcmp(cmd, "stop") == 0) return {Command::kStop, {}};
+  if (strcmp(cmd, "standUp") == 0) return {Command::kStandUp, {}, {}};
+  if (strcmp(cmd, "stop") == 0) return {Command::kStop, {}, {}};
+  if (strcmp(cmd, "drive") == 0) {
+    Command c{Command::kDrive, {}, {}};
+    c.drive.speed = doc["speed"] | 0.0f;
+    c.drive.turn = doc["turn"] | 0.0f;
+    return c;
+  }
   if (strcmp(cmd, "gains") == 0) {
     Gains g{};
     g.tilt_kp = doc["tiltKp"] | 0.0f;
@@ -71,7 +79,7 @@ inline Command parseCommand(const char* json, size_t len) {
     g.speed_kp = doc["speedKp"] | 0.0f;
     g.speed_ki = doc["speedKi"] | 0.0f;
     g.tilt_offset = doc["tiltOffset"] | 0.0f;
-    return {Command::kGains, g};
+    return {Command::kGains, g, {}};
   }
   return {};
 }

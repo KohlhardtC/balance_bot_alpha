@@ -38,7 +38,7 @@ enum Event : uint32_t {
 };
 
 struct Drive {
-  float speed = 0;  // m/s target
+  float speed = 0;  // balance-point offset (degrees) when from Supervisor; raw direction when from page
   float turn = 0;   // m/s per wheel
 };
 
@@ -64,4 +64,5 @@ struct Status {
   Mode mode;               // current supervisor mode
   StopReason stop_reason;  // why it last stopped (kNone while balancing)
   bool battery_warning;    // true when battery is below warning threshold
+  bool driving;            // true when actively driving (non-zero ramped speed or turn)
 };

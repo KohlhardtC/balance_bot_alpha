@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.0.5";
+constexpr const char* kFirmwareVersion = "0.0.6";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
@@ -95,6 +95,9 @@ constexpr float kUprightThreshold = 5.0f;      // degrees; "upright" if |tilt| <
 constexpr float kUprightTimeoutS = 3.0f;       // seconds not upright before stopping
 constexpr float kSpeedCapTimeoutS = 1.0f;      // seconds at speed cap while not upright
 constexpr float kDriveCommandTimeoutS = 0.5f;  // seconds; stale commands count as zero
+constexpr float kDriveBalanceOffset = 1.5f;    // degrees; balance-point shift when driving
+constexpr float kDriveBalanceRamp = 6.0f;      // deg/s; how fast the offset ramps
+constexpr float kDriveTurnLimit = 0.15f;       // m/s per wheel; turning speed limit
 constexpr int kImuFaultTicks = 3;              // missed IMU samples before fault
 constexpr float kBatteryWarningV = 14.0f;      // volts; warn on the page
 constexpr float kBatteryStopV = 13.2f;         // volts; stop balancing

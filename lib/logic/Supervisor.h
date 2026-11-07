@@ -24,7 +24,8 @@ struct Decision {
   StopReason stop_reason;
   bool run_self_test;
   bool battery_warning;
-  float drive_speed;
+  bool driving;
+  float drive_offset;
   float drive_turn;
 };
 
@@ -38,6 +39,9 @@ struct SupervisorConfig {
   float battery_warning_v;
   float battery_stop_v;
   float battery_low_duration_s;
+  float drive_balance_offset;
+  float drive_balance_ramp;
+  float drive_turn_limit;
 };
 
 class Supervisor {
@@ -54,7 +58,7 @@ class Supervisor {
   void stop(StopReason reason);
   void fault(StopReason reason);
   void resetTimers();
-  Decision decide(const SupervisorInput& in) const;
+  Decision decide(const SupervisorInput& in);
 
   SupervisorConfig cfg_;
   Mode mode_ = Mode::kResting;
@@ -64,4 +68,6 @@ class Supervisor {
   float upright_timer_ = 0;
   float speed_cap_timer_ = 0;
   float battery_low_timer_ = 0;
+  float ramped_offset_ = 0;
+  float ramped_turn_ = 0;
 };
