@@ -15,14 +15,15 @@ namespace {
 constexpr uint16_t kBlack = 0x0000;
 constexpr uint16_t kWhite = 0xFFFF;
 constexpr uint16_t kRed = 0xF800;
-constexpr uint16_t kGreen = 0x07E0;
 constexpr uint16_t kYellow = 0xFFE0;
+constexpr uint16_t kIrisBlue = 0x64B8;  // RGB(100,150,200) — blends with the iris
 
 constexpr int kIconSize = 16;
 constexpr int kIconY = 0;
 constexpr int kIcon1X = cfg::kOledWidth - kIconSize;       // battery (rightmost)
-constexpr int kIcon2X = cfg::kOledWidth - kIconSize * 2;   // WiFi
+constexpr int kIcon2X = cfg::kOledWidth - kIconSize * 2 + 2; // WiFi (nudged right to even visual gaps)
 constexpr int kIcon3X = cfg::kOledWidth - kIconSize * 3;   // health
+constexpr int kIrisOffsetY = 10;
 
 SPIClass oledSpi(HSPI);
 Adafruit_SSD1351 display(cfg::kOledWidth, cfg::kOledHeight, &oledSpi,
@@ -43,7 +44,7 @@ IPAddress startupIp;
 
 uint16_t batteryColor(BatteryIcon icon) {
   switch (icon) {
-    case BatteryIcon::kFull: return kGreen;
+    case BatteryIcon::kFull: return kIrisBlue;
     case BatteryIcon::kMid: return kWhite;
     case BatteryIcon::kLow: return kYellow;
     case BatteryIcon::kCritical: return kRed;
@@ -52,8 +53,10 @@ uint16_t batteryColor(BatteryIcon icon) {
 }
 
 void drawIris() {
-  memcpy(canvas.getBuffer(), kEyeIrisPixels,
-         cfg::kOledWidth * cfg::kOledHeight * sizeof(uint16_t));
+  uint16_t* buf = canvas.getBuffer();
+  memset(buf, 0, kIrisOffsetY * cfg::kOledWidth * sizeof(uint16_t));
+  memcpy(buf + kIrisOffsetY * cfg::kOledWidth, kEyeIrisPixels,
+         cfg::kOledWidth * (cfg::kOledHeight - kIrisOffsetY) * sizeof(uint16_t));
 }
 
 void drawEyelid(float fraction) {
@@ -65,12 +68,13 @@ void drawEyelid(float fraction) {
 }
 
 void drawIcons(const EyeFrame& f) {
+  canvas.fillRect(kIcon3X, kIconY, cfg::kOledWidth - kIcon3X, kIconSize, kBlack);
   canvas.drawBitmap(kIcon1X, kIconY, kIconBattery, kIconSize, kIconSize,
                     batteryColor(f.battery));
   canvas.drawBitmap(kIcon2X, kIconY, kIconWifi, kIconSize, kIconSize,
-                    f.wifi ? kGreen : kRed);
+                    f.wifi ? kIrisBlue : kRed);
   canvas.drawBitmap(kIcon3X, kIconY, f.healthy ? kIconHealthOk : kIconHealthWarn,
-                    kIconSize, kIconSize, f.healthy ? kGreen : kRed);
+                    kIconSize, kIconSize, f.healthy ? kIrisBlue : kRed);
 }
 
 void drawIpAddress() {

@@ -140,10 +140,11 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kBlack` | RGB565 color 0x0000, used by EyeDisplay for background and eyelid (slice 7) |
 | `kWhite` | RGB565 color 0xFFFF, used by EyeDisplay for text and icons (slice 7) |
 | `kRed` | RGB565 color 0xF800, used by EyeDisplay for warning icons (slice 7) |
-| `kGreen` | RGB565 color 0x07E0, used by EyeDisplay for healthy/connected icons (slice 7) |
+| `kIrisBlue` | RGB565 color 0x64B8 (RGB 100,150,200), replaces kGreen for healthy/connected icons — blends with the iris image (slice 7 polish) |
 | `kYellow` | RGB565 color 0xFFE0, used by EyeDisplay for low-battery icon (slice 7) |
 | `kIconSize` | 16 pixels, the width and height of each status icon (`docs/decisions.md` 2026-11-07) |
 | `kIconY` | 0, top-right corner for the icon row (slice 7) |
 | `kIcon1X` | 112 (128−16), battery icon position (slice 7) |
-| `kIcon2X` | 96 (128−32), WiFi icon position (slice 7) |
+| `kIcon2X` | 98 (128−32+2), WiFi icon nudged 2px right to equalize visual gaps between icons (slice 7 polish) |
 | `kIcon3X` | 80 (128−48), health icon position (slice 7) |
+| `kIrisOffsetY` | 10 pixels, iris bitmap shifted down to clear the status icon row (slice 7 polish) |
