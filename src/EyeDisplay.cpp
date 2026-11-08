@@ -3,8 +3,10 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1351.h>
 
+#include <math.h>
+
 #include "EyeAnimator.h"
-#include "EyeIrisBitmap.h"
+#include "IrisPolarTexture.h"
 #include "RobotNetwork.h"
 #include "StatusBox.h"
 #include "StatusIcons.h"
@@ -57,18 +59,33 @@ uint16_t batteryColor(BatteryIcon icon) {
   return kWhite;
 }
 
+constexpr float kCenterX = cfg::kOledWidth / 2.0f;
+constexpr float kCenterY = cfg::kOledHeight / 2.0f;
+constexpr int kPupilR2 = kPupilRadius * kPupilRadius;
+constexpr int kIrisR2 = kIrisRadius * kIrisRadius;
+constexpr float kAngleScale = kAngleSteps / (2.0f * 3.14159265f);
+
 void drawIris(int8_t dx, int8_t dy) {
   uint16_t* buf = canvas.getBuffer();
-  memset(buf, 0, cfg::kOledWidth * cfg::kOledHeight * sizeof(uint16_t));
-  int offy = kIrisOffsetY + dy;
+  float cx = kCenterX + dx;
+  float cy = kCenterY + kIrisOffsetY + dy;
   for (int row = 0; row < cfg::kOledHeight; ++row) {
-    int src_row = row - offy;
-    if (src_row < 0 || src_row >= cfg::kOledHeight) continue;
     for (int col = 0; col < cfg::kOledWidth; ++col) {
-      int src_col = col - dx;
-      if (src_col < 0 || src_col >= cfg::kOledWidth) continue;
-      buf[row * cfg::kOledWidth + col] =
-          kEyeIrisPixels[src_row * cfg::kOledWidth + src_col];
+      float fx = col - cx;
+      float fy = row - cy;
+      int dist2 = static_cast<int>(fx * fx + fy * fy);
+      if (dist2 < kPupilR2 || dist2 >= kIrisR2) {
+        buf[row * cfg::kOledWidth + col] = kBlack;
+        continue;
+      }
+      int dist = static_cast<int>(sqrtf(static_cast<float>(dist2)));
+      int d = dist - kPupilRadius;
+      if (d < 0) d = 0;
+      if (d >= kIrisRingWidth) { buf[row * cfg::kOledWidth + col] = kBlack; continue; }
+      float angle = atan2f(fy, fx);
+      if (angle < 0) angle += 2.0f * 3.14159265f;
+      int a = static_cast<int>(angle * kAngleScale) % kAngleSteps;
+      buf[row * cfg::kOledWidth + col] = pgm_read_word(&kIrisPolar[d][a]);
     }
   }
 }

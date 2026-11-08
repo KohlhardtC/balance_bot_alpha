@@ -157,4 +157,13 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kIcon1X` | 112 (128−16), battery icon position (slice 7) |
 | `kIcon2X` | 98 (128−32+2), WiFi icon nudged 2px right to equalize visual gaps between icons (slice 7 polish) |
 | `kIcon3X` | 80 (128−48), health icon position (slice 7) |
-| `kIrisOffsetY` | 10 pixels, iris bitmap shifted down to clear the status icon row (slice 7 polish) |
+| `kIrisOffsetY` | 10 pixels, iris center shifted down to clear the status icon row (slice 7 polish) |
+| `kPupilRadius` | 16 px, measured from the iris asset; inner edge of the iris ring (slice 7 polar texture) |
+| `kIrisRadius` | 58 px, measured from the iris asset; outer edge of the iris ring (slice 7 polar texture) |
+| `kIrisRingWidth` | 42 px (iris − pupil radius); radial depth of the polar texture (slice 7 polar texture) |
+| `kAngleSteps` | 256, angular resolution of the polar iris texture (slice 7 polar texture) |
+| `kCenterX` | 64.0, iris center X on the 128px display; derived from kOledWidth (slice 7 polar renderer) |
+| `kCenterY` | 64.0, iris center Y on the 128px display; derived from kOledHeight (slice 7 polar renderer) |
+| `kPupilR2` | 256 (16²), squared pupil radius for fast distance check (slice 7 polar renderer) |
+| `kIrisR2` | 3364 (58²), squared iris radius for fast distance check (slice 7 polar renderer) |
+| `kAngleScale` | kAngleSteps / 2π, converts radians to polar texture angle index (slice 7 polar renderer) |
