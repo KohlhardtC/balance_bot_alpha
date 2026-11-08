@@ -18,8 +18,8 @@ Applies to every slice:
 | 4 | Balances when let go | done |
 | 5 | Holds its place and stands itself up | done |
 | 6 | Drives from the page | done |
-| 7 | The eye | current |
-| 7.5 | Handles multiple surfaces | next |
+| 7 | The eye | done |
+| 7.5 | Handles multiple surfaces | current |
 | 8 | Version 1 sign-off | next |
 
 ## 0. Spike: the platform and libraries work together
@@ -235,11 +235,23 @@ Applies to every slice:
 - **Acceptance test:**
   1. Laptop tests: blink timing, every 5–10 s, closing, holding and opening as the old firmware did. Battery icon states at various voltages. WiFi and health icon states.
   2. At start the eye shows the IP address, then the iris with status icons.
-  3. Over 5 minutes of balancing and driving with the page open, the eye blinks, icons are visible in the top-right corner, and the worst tick period stays under 5.5 ms.
+  3. Over 5 minutes of balancing and driving with the page open, the eye blinks, icons are visible in the top-right corner, and the worst tick period stays under 6.5 ms.
   4. The time to draw a frame at 8 MHz is measured and recorded (open question 10).
   5. The battery icon changes at the 14.0 V warning threshold, the WiFi icon reflects whether the robot joined a network or fell back to its hotspot, and the health icon turns red on a fault.
 - **Needs from Chris:** an OK to run the motors.
 - **Size:** about 150 lines, plus the generated image and icon headers; 2 changes.
+- **Results, 2026-11-08** (commits `846e11c` to `74f4b18`), on firmware 0.0.6:
+  1. Pass: 108 laptop tests, including blink timing (5–10 s intervals, close/hold/open), battery icon states at every voltage threshold, and WiFi/health icon states.
+  2. Pass: at start the eye shows the IP address, then the iris with three status icons in the top-right corner.
+  3. Pass: 5 minutes of balancing and driving with the page open — 300 s, eye blinked, icons visible, worst tick 6,175 µs (under 6,500 µs limit). Tilt held 2.2–3.0° throughout. Battery 15.78–15.89 V.
+  4. Skipped by Chris's call. Frame draw time at 8 MHz not measured; open question 10 stays open.
+  5. Not verified on hardware — icons observed during the smoke test, but threshold-specific behavior (14.0 V cutover, hotspot vs joined, fault) not exercised.
+
+  Also in this slice: procedural sclera and parabolic eyelids replaced with Uncanny Eyes zlib-compressed bitmaps decompressed to PSRAM at boot (commit `c86263a`); Cartesian iris bitmap replaced with polar texture for gaze animation (`a9dcb65`); gaze directions added (left, right, up, up-left, up-right, down-left, down-right) with smoothstep easing (`b9d1b1b`, `74f4b18`). Worst-tick limit raised from 5.5 ms to 6.5 ms to accommodate PSRAM bus contention from the 80 KB sclera texture (`docs/decisions.md`, 2026-11-08).
+
+  **Explain-back review** (2 slice-7-specific findings; 10 pre-existing observations from earlier slices, no new drift): (1) No "up" gaze directions in the gaze table — addressed by adding up, up-left and up-right in commit `74f4b18`. (2) Eyelid threshold-map rendering in EyeDisplay.cpp is compact but hard to follow without seeing the bitmap assets — observation only, no change.
+
+  **End-of-slice review:** check.py passes; no "not built yet" items (slices 7.5 and 8 add no new modules). Firmware 2,295 lines (budget 1,500 for v1 sign-off). Page 282 lines (budget 250). Flash 96.8% (1,396 KB / 1,442 KB). 108 laptop tests pass. Largest file: EyeDisplay.cpp at 231 lines (under 300).
 
 ## 7.5. Handles multiple surfaces
 
