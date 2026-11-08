@@ -65,10 +65,13 @@ float EyeAnimator::updateBlink(uint32_t now_ms) {
 static const int8_t kGazeDirections[][2] = {
     {-1,  0},  // left
     { 1,  0},  // right
+    { 0, -1},  // up
+    {-1, -1},  // up-left
+    { 1, -1},  // up-right
     {-1,  1},  // down-left
     { 1,  1},  // down-right
 };
-static constexpr int kNumGazeDirections = 4;
+static constexpr int kNumGazeDirections = 7;
 
 void EyeAnimator::updateGaze(uint32_t now_ms, int8_t& dx, int8_t& dy) {
   switch (gaze_phase_) {
