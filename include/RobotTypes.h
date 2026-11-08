@@ -41,6 +41,8 @@ enum class BatteryIcon : uint8_t { kFull, kMid, kLow, kCritical };
 
 struct EyeFrame {
   float eyelid;           // 0.0 = open, 1.0 = closed
+  int8_t iris_dx;         // iris horizontal offset in pixels
+  int8_t iris_dy;         // iris vertical offset in pixels
   BatteryIcon battery;
   bool wifi;
   bool healthy;           // true = checkmark, false = exclamation mark

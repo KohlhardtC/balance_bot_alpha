@@ -134,9 +134,19 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `BlinkPhase::kClosing` | Eyelid closing (slice 7, EyeAnimator internal) |
 | `BlinkPhase::kHeld` | Eyelid held closed (slice 7, EyeAnimator internal) |
 | `BlinkPhase::kOpening` | Eyelid opening (slice 7, EyeAnimator internal) |
-| `kBlinkCloseMs` | 105 ms to close the eyelid; from the legacy firmware's blink timing (slice 7) |
-| `kBlinkHoldMs` | 70 ms the eyelid stays closed; from the legacy firmware (slice 7) |
-| `kBlinkOpenMs` | 140 ms to reopen the eyelid; from the legacy firmware (slice 7) |
+| `GazePhase::kCenter` | Iris centered, waiting for next gaze (slice 7 animation) |
+| `GazePhase::kMovingOut` | Iris sliding toward gaze target (slice 7 animation) |
+| `GazePhase::kHolding` | Iris held at gaze target (slice 7 animation) |
+| `GazePhase::kMovingBack` | Iris sliding back to center (slice 7 animation) |
+| `kBlinkCloseMs` | 210 ms to close the eyelid; doubled from 105 for smoother motion (slice 7 animation) |
+| `kBlinkHoldMs` | 140 ms the eyelid stays closed; doubled from 70 for smoother motion (slice 7 animation) |
+| `kBlinkOpenMs` | 280 ms to reopen the eyelid; doubled from 140 for smoother motion (slice 7 animation) |
+| `kNumGazeDirections` | 4, the number of gaze directions: left, right, down-left, down-right (slice 7 animation) |
+| `kGazeMinIntervalMs` | 15000 ms, minimum time between random gaze shifts (slice 7 animation) |
+| `kGazeMaxIntervalMs` | 25000 ms, maximum time between random gaze shifts (slice 7 animation) |
+| `kGazeMaxPixels` | 10 px, how far the iris shifts during a gaze (slice 7 animation) |
+| `kGazeTransitMs` | 500 ms, smoothstep slide to/from gaze target (slice 7 animation) |
+| `kGazeHoldMs` | 1500 ms, how long the iris holds at the gaze target (slice 7 animation) |
 | `kBlack` | RGB565 color 0x0000, used by EyeDisplay for background and eyelid (slice 7) |
 | `kWhite` | RGB565 color 0xFFFF, used by EyeDisplay for text and icons (slice 7) |
 | `kRed` | RGB565 color 0xF800, used by EyeDisplay for warning icons (slice 7) |

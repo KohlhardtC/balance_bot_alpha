@@ -14,6 +14,11 @@ static EyeAnimatorConfig defaultCfg() {
       .battery_full_v = 15.5f,
       .battery_low_v = 14.5f,
       .battery_warning_v = 14.0f,
+      .gaze_min_ms = 15000,
+      .gaze_max_ms = 25000,
+      .gaze_max_pixels = 10,
+      .gaze_transit_ms = 500,
+      .gaze_hold_ms = 1500,
   };
 }
 
@@ -58,7 +63,6 @@ void test_eye_blinks_within_max_interval() {
 void test_blink_closes_then_opens() {
   EyeAnimator a(defaultCfg());
   a.begin(0);
-  // Sample every 35ms (frame interval) and record the eyelid trajectory.
   float peak = 0;
   bool saw_closing = false;
   bool saw_closed = false;
@@ -79,6 +83,110 @@ void test_blink_closes_then_opens() {
   TEST_ASSERT_TRUE(saw_opening);
   TEST_ASSERT_TRUE(reopened);
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.0f, peak);
+}
+
+// --- Gaze -------------------------------------------------------------------
+
+void test_gaze_starts_centered() {
+  EyeAnimator a(defaultCfg());
+  a.begin(0);
+  auto f = a.frame(0, healthy(), true);
+  TEST_ASSERT_EQUAL_INT8(0, f.iris_dx);
+  TEST_ASSERT_EQUAL_INT8(0, f.iris_dy);
+}
+
+void test_gaze_stays_centered_before_interval() {
+  EyeAnimator a(defaultCfg());
+  a.begin(0);
+  auto f = a.frame(14999, healthy(), true);
+  TEST_ASSERT_EQUAL_INT8(0, f.iris_dx);
+  TEST_ASSERT_EQUAL_INT8(0, f.iris_dy);
+}
+
+void test_gaze_triggers_within_max_interval() {
+  EyeAnimator a(defaultCfg());
+  a.begin(0);
+  bool gazed = false;
+  for (uint32_t t = 0; t <= 25000; t += 35) {
+    auto f = a.frame(t, healthy(), true);
+    if (f.iris_dx != 0 || f.iris_dy != 0) {
+      gazed = true;
+      break;
+    }
+  }
+  TEST_ASSERT_TRUE(gazed);
+}
+
+void test_gaze_returns_to_center() {
+  EyeAnimator a(defaultCfg());
+  a.begin(0);
+  bool gazed = false;
+  bool returned = false;
+  for (uint32_t t = 0; t <= 30000; t += 35) {
+    auto f = a.frame(t, healthy(), true);
+    if (f.iris_dx != 0 || f.iris_dy != 0) gazed = true;
+    if (gazed && f.iris_dx == 0 && f.iris_dy == 0) {
+      returned = true;
+      break;
+    }
+  }
+  TEST_ASSERT_TRUE(gazed);
+  TEST_ASSERT_TRUE(returned);
+}
+
+void test_gaze_offset_within_bounds() {
+  EyeAnimator a(defaultCfg());
+  a.begin(0);
+  for (uint32_t t = 0; t <= 30000; t += 35) {
+    auto f = a.frame(t, healthy(), true);
+    TEST_ASSERT_TRUE(f.iris_dx >= -10 && f.iris_dx <= 10);
+    TEST_ASSERT_TRUE(f.iris_dy >= -10 && f.iris_dy <= 10);
+  }
+}
+
+void test_gaze_full_cycle_timing() {
+  // With short intervals to make the test deterministic
+  EyeAnimatorConfig cfg = defaultCfg();
+  cfg.gaze_min_ms = 100;
+  cfg.gaze_max_ms = 101;
+  cfg.gaze_transit_ms = 100;
+  cfg.gaze_hold_ms = 200;
+  EyeAnimator a(cfg);
+  a.begin(0);
+
+  // Should be centered at start
+  auto f = a.frame(0, healthy(), true);
+  TEST_ASSERT_EQUAL_INT8(0, f.iris_dx);
+
+  // After gaze_min_ms, a blink might block it, so advance until we see movement
+  uint32_t move_start = 0;
+  for (uint32_t t = 100; t <= 500; t += 10) {
+    f = a.frame(t, healthy(), true);
+    if (f.iris_dx != 0 || f.iris_dy != 0) {
+      move_start = t;
+      break;
+    }
+  }
+  TEST_ASSERT_TRUE(move_start > 0);
+
+  // At transit end, should be at target
+  f = a.frame(move_start + 100, healthy(), true);
+  TEST_ASSERT_TRUE(f.iris_dx != 0 || f.iris_dy != 0);
+
+  // During hold
+  f = a.frame(move_start + 200, healthy(), true);
+  TEST_ASSERT_TRUE(f.iris_dx != 0 || f.iris_dy != 0);
+
+  // Scan for the return to center after the gaze
+  bool returned = false;
+  for (uint32_t t = move_start + 300; t <= move_start + 600; t += 10) {
+    f = a.frame(t, healthy(), true);
+    if (f.iris_dx == 0 && f.iris_dy == 0) {
+      returned = true;
+      break;
+    }
+  }
+  TEST_ASSERT_TRUE(returned);
 }
 
 // --- Battery icon -----------------------------------------------------------
@@ -197,6 +305,12 @@ int main() {
   RUN_TEST(test_eye_stays_open_before_blink);
   RUN_TEST(test_eye_blinks_within_max_interval);
   RUN_TEST(test_blink_closes_then_opens);
+  RUN_TEST(test_gaze_starts_centered);
+  RUN_TEST(test_gaze_stays_centered_before_interval);
+  RUN_TEST(test_gaze_triggers_within_max_interval);
+  RUN_TEST(test_gaze_returns_to_center);
+  RUN_TEST(test_gaze_offset_within_bounds);
+  RUN_TEST(test_gaze_full_cycle_timing);
   RUN_TEST(test_battery_full);
   RUN_TEST(test_battery_mid);
   RUN_TEST(test_battery_low);

@@ -38,6 +38,11 @@ EyeAnimator animator({
     .battery_full_v = cfg::kBatteryIconFullV,
     .battery_low_v = cfg::kBatteryIconLowV,
     .battery_warning_v = cfg::kBatteryWarningV,
+    .gaze_min_ms = cfg::kGazeMinIntervalMs,
+    .gaze_max_ms = cfg::kGazeMaxIntervalMs,
+    .gaze_max_pixels = cfg::kGazeMaxPixels,
+    .gaze_transit_ms = cfg::kGazeTransitMs,
+    .gaze_hold_ms = cfg::kGazeHoldMs,
 });
 
 IPAddress startupIp;
@@ -52,11 +57,20 @@ uint16_t batteryColor(BatteryIcon icon) {
   return kWhite;
 }
 
-void drawIris() {
+void drawIris(int8_t dx, int8_t dy) {
   uint16_t* buf = canvas.getBuffer();
-  memset(buf, 0, kIrisOffsetY * cfg::kOledWidth * sizeof(uint16_t));
-  memcpy(buf + kIrisOffsetY * cfg::kOledWidth, kEyeIrisPixels,
-         cfg::kOledWidth * (cfg::kOledHeight - kIrisOffsetY) * sizeof(uint16_t));
+  memset(buf, 0, cfg::kOledWidth * cfg::kOledHeight * sizeof(uint16_t));
+  int offy = kIrisOffsetY + dy;
+  for (int row = 0; row < cfg::kOledHeight; ++row) {
+    int src_row = row - offy;
+    if (src_row < 0 || src_row >= cfg::kOledHeight) continue;
+    for (int col = 0; col < cfg::kOledWidth; ++col) {
+      int src_col = col - dx;
+      if (src_col < 0 || src_col >= cfg::kOledWidth) continue;
+      buf[row * cfg::kOledWidth + col] =
+          kEyeIrisPixels[src_row * cfg::kOledWidth + src_col];
+    }
+  }
 }
 
 void drawEyelid(float fraction) {
@@ -102,7 +116,7 @@ void drawTask(void*) {
     bool wifi = network::wifiConnected();
     EyeFrame f = animator.frame(millis(), s, wifi);
 
-    drawIris();
+    drawIris(f.iris_dx, f.iris_dy);
     drawEyelid(f.eyelid);
     drawIcons(f);
     if (f.show_ip) drawIpAddress();

@@ -1,8 +1,8 @@
 #include "EyeAnimator.h"
 
-static constexpr uint32_t kBlinkCloseMs = 105;
-static constexpr uint32_t kBlinkHoldMs = 70;
-static constexpr uint32_t kBlinkOpenMs = 140;
+static constexpr uint32_t kBlinkCloseMs = 210;
+static constexpr uint32_t kBlinkHoldMs = 140;
+static constexpr uint32_t kBlinkOpenMs = 280;
 
 static uint32_t xorshift(uint32_t& state) {
   state ^= state << 13;
@@ -15,8 +15,11 @@ void EyeAnimator::begin(uint32_t now_ms) {
   seed_ = now_ms | 1;
   next_blink_ms_ = now_ms + cfg_.blink_min_ms +
       (xorshift(seed_) % (cfg_.blink_max_ms - cfg_.blink_min_ms));
+  next_gaze_ms_ = now_ms + cfg_.gaze_min_ms +
+      (xorshift(seed_) % (cfg_.gaze_max_ms - cfg_.gaze_min_ms));
   ip_end_ms_ = now_ms + cfg_.ip_display_ms;
   blink_phase_ = BlinkPhase::kOpen;
+  gaze_phase_ = GazePhase::kCenter;
 }
 
 float EyeAnimator::updateBlink(uint32_t now_ms) {
@@ -59,6 +62,74 @@ float EyeAnimator::updateBlink(uint32_t now_ms) {
   return 0.0f;
 }
 
+static const int8_t kGazeDirections[][2] = {
+    {-1,  0},  // left
+    { 1,  0},  // right
+    {-1,  1},  // down-left
+    { 1,  1},  // down-right
+};
+static constexpr int kNumGazeDirections = 4;
+
+void EyeAnimator::updateGaze(uint32_t now_ms, int8_t& dx, int8_t& dy) {
+  switch (gaze_phase_) {
+    case GazePhase::kCenter:
+      dx = 0;
+      dy = 0;
+      if (now_ms >= next_gaze_ms_ && blink_phase_ == BlinkPhase::kOpen) {
+        int dir = xorshift(seed_) % kNumGazeDirections;
+        gaze_target_dx_ = kGazeDirections[dir][0] * cfg_.gaze_max_pixels;
+        gaze_target_dy_ = kGazeDirections[dir][1] * cfg_.gaze_max_pixels;
+        gaze_phase_ = GazePhase::kMovingOut;
+        gaze_start_ms_ = now_ms;
+      }
+      return;
+
+    case GazePhase::kMovingOut: {
+      uint32_t elapsed = now_ms - gaze_start_ms_;
+      if (elapsed >= cfg_.gaze_transit_ms) {
+        dx = gaze_target_dx_;
+        dy = gaze_target_dy_;
+        gaze_phase_ = GazePhase::kHolding;
+        gaze_start_ms_ = now_ms;
+        return;
+      }
+      float t = static_cast<float>(elapsed) / cfg_.gaze_transit_ms;
+      float ease = t * t * (3.0f - 2.0f * t);  // smoothstep
+      dx = static_cast<int8_t>(ease * gaze_target_dx_);
+      dy = static_cast<int8_t>(ease * gaze_target_dy_);
+      return;
+    }
+
+    case GazePhase::kHolding:
+      dx = gaze_target_dx_;
+      dy = gaze_target_dy_;
+      if (now_ms - gaze_start_ms_ >= cfg_.gaze_hold_ms) {
+        gaze_phase_ = GazePhase::kMovingBack;
+        gaze_start_ms_ = now_ms;
+      }
+      return;
+
+    case GazePhase::kMovingBack: {
+      uint32_t elapsed = now_ms - gaze_start_ms_;
+      if (elapsed >= cfg_.gaze_transit_ms) {
+        dx = 0;
+        dy = 0;
+        gaze_phase_ = GazePhase::kCenter;
+        next_gaze_ms_ = now_ms + cfg_.gaze_min_ms +
+            (xorshift(seed_) % (cfg_.gaze_max_ms - cfg_.gaze_min_ms));
+        return;
+      }
+      float t = static_cast<float>(elapsed) / cfg_.gaze_transit_ms;
+      float ease = t * t * (3.0f - 2.0f * t);
+      dx = static_cast<int8_t>(gaze_target_dx_ * (1.0f - ease));
+      dy = static_cast<int8_t>(gaze_target_dy_ * (1.0f - ease));
+      return;
+    }
+  }
+  dx = 0;
+  dy = 0;
+}
+
 BatteryIcon EyeAnimator::batteryIcon(float voltage) const {
   if (voltage > cfg_.battery_full_v) return BatteryIcon::kFull;
   if (voltage > cfg_.battery_low_v) return BatteryIcon::kMid;
@@ -69,6 +140,7 @@ BatteryIcon EyeAnimator::batteryIcon(float voltage) const {
 EyeFrame EyeAnimator::frame(uint32_t now_ms, const Status& s, bool wifi) {
   EyeFrame f{};
   f.eyelid = updateBlink(now_ms);
+  updateGaze(now_ms, f.iris_dx, f.iris_dy);
   f.battery = batteryIcon(s.battery_v);
   f.wifi = wifi;
   f.healthy = (s.mode != Mode::kFault && s.fault == nullptr);

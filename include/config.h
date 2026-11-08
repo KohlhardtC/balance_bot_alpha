@@ -117,6 +117,11 @@ constexpr uint32_t kEyeBlinkMinMs = 5000;    // from the legacy firmware
 constexpr uint32_t kEyeBlinkMaxMs = 10000;
 constexpr uint32_t kEyeFrameIntervalMs = 35; // minimum time between frames
 constexpr uint32_t kEyeIpDisplayMs = 5000;   // how long to show the IP at start
+constexpr uint32_t kGazeMinIntervalMs = 15000;
+constexpr uint32_t kGazeMaxIntervalMs = 25000;
+constexpr int8_t kGazeMaxPixels = 10;
+constexpr uint32_t kGazeTransitMs = 500;
+constexpr uint32_t kGazeHoldMs = 1500;
 constexpr float kBatteryIconFullV = 15.5f;   // above this, battery icon shows full
 constexpr float kBatteryIconLowV = 14.5f;    // below this, battery icon shows low
 
