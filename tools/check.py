@@ -39,7 +39,7 @@ LIBRARY_HEADERS = {
 IGNORED_HEADERS = {"Arduino.h", "IPAddress.h", "config.h", "secrets.h", "unity.h",
                    "Wire.h", "RobotTypes.h", "FreeRTOS.h", "queue.h", "event_groups.h",
                    "WString.h", "esp_heap_caps.h", "IrisPolarTexture.h", "StatusIcons.h",
-                   "math.h"}
+                   "math.h", "miniz.h", "EyeAssets.h"}
 
 errors, notes = [], []
 
@@ -164,7 +164,7 @@ def knobs_in_code():
     """Named constants (kName), enum values, #if lines, #defines and -D flags."""
     found = {}
     for path in source_files(CODE_DIRS):
-        if path.stem.startswith("secrets"):
+        if path.stem.startswith("secrets") or path.name == "EyeAssets.h":
             continue
         rel, text = path.relative_to(ROOT), path.read_text(encoding="utf-8")
         code = strip_comments(text)

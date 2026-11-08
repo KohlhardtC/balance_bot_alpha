@@ -122,6 +122,14 @@ constexpr uint32_t kGazeMaxIntervalMs = 25000;
 constexpr int8_t kGazeMaxPixels = 10;
 constexpr uint32_t kGazeTransitMs = 500;
 constexpr uint32_t kGazeHoldMs = 1500;
+
+// Sclera and eyelids (Uncanny Eyes bitmap assets, decompressed to PSRAM)
+constexpr int kScleraSize = 200;          // sclera texture, pixels per side
+constexpr float kGazePanScale = 2.0f;     // sclera pan per gaze pixel
+constexpr int kUpperLidOpen = 140;        // upper eyelid threshold when open (0-255)
+constexpr int kLowerLidOpen = 240;        // lower eyelid threshold when open (0-255)
+constexpr float kLidGazeTrack = 2.0f;     // threshold shift per gaze pixel (vertical)
+
 constexpr float kBatteryIconFullV = 15.5f;   // above this, battery icon shows full
 constexpr float kBatteryIconLowV = 14.5f;    // below this, battery icon shows low
 

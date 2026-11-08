@@ -164,6 +164,14 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kAngleSteps` | 256, angular resolution of the polar iris texture (slice 7 polar texture) |
 | `kCenterX` | 64.0, iris center X on the 128px display; derived from kOledWidth (slice 7 polar renderer) |
 | `kCenterY` | 64.0, iris center Y on the 128px display; derived from kOledHeight (slice 7 polar renderer) |
+| `kIrisCenterY` | 74.0 (kCenterY + kIrisOffsetY), iris vertical center for distance checks (slice 7 sclera renderer) |
 | `kPupilR2` | 256 (16²), squared pupil radius for fast distance check (slice 7 polar renderer) |
 | `kIrisR2` | 3364 (58²), squared iris radius for fast distance check (slice 7 polar renderer) |
 | `kAngleScale` | kAngleSteps / 2π, converts radians to polar texture angle index (slice 7 polar renderer) |
+| `kScleraHalf` | 100 (kScleraSize / 2), sclera texture center for coordinate mapping (slice 7 sclera renderer) |
+| `kInflateFlags` | tinfl flags for decompressing zlib-compressed assets at boot; a fixed combination, not a setting (slice 7 bitmap assets) |
+| `kScleraSize` | 200 px, sclera texture side length; must exceed screen + max pan (slice 7 sclera renderer) |
+| `kGazePanScale` | 2.0, sclera pixels panned per gaze pixel; drives the eyeball rotation illusion (slice 7 sclera renderer) |
+| `kUpperLidOpen` | 140, upper eyelid threshold when eye is open (0-255); from Uncanny Eyes bitmap eyelid maps (slice 7 bitmap assets) |
+| `kLowerLidOpen` | 240, lower eyelid threshold when eye is open (0-255); from Uncanny Eyes bitmap eyelid maps (slice 7 bitmap assets) |
+| `kLidGazeTrack` | 2.0, threshold units per gaze pixel; upper lid follows vertical gaze (slice 7 bitmap assets) |
