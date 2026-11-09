@@ -265,6 +265,16 @@ Applies to every slice:
   5. The approach (QuickPID, adaptive gains, or robust fixed gains) is recorded in `docs/decisions.md`.
 - **Needs from Chris:** floor space with at least two surface types, and an OK to run the motors.
 - **Size:** depends on the approach chosen; estimate 50–150 lines if gains change, under 50 if fixed gains are robust enough.
+- **Results, 2026-11-09** (commits `671563b` to `051ffea`), on firmware 0.0.75, signed off by Chris:
+  1. Pass: hardwood → carpet and back, stayed balanced, no stall or overshoot.
+  2. Pass: hard floor → rug and back, same.
+  3. Pass: stood on carpet 60 s after tuning on hardwood, stayed upright.
+  4. Pass: forward and backward movement consistent across all tested surfaces.
+  5. Done: robust fixed gains chosen; recorded in `docs/decisions.md` (2026-11-06).
+
+  Approach: fixed gains robust enough across surfaces (kTiltKp 1.0, kTiltKd 0.1, kSpeedKp 4.0, kSpeedKi 0.8, kBalancePoint −1.6°). No adaptive gains or QuickPID needed. Also in this slice: battery icon with 3/2/1-bar fill levels, WiFi icon with live RSSI signal strength (3/2/1 bars), health icon hidden when healthy, eyelid slit widened.
+
+  **End-of-slice review:** pending.
 
 ## 8. Version 1 sign-off
 
