@@ -18,4 +18,7 @@ IPAddress ipAddress();
 // True when joined to a known WiFi network (not on its own hotspot).
 bool wifiConnected();
 
+// Live signal strength in dBm, or 0 when on the hotspot / disconnected.
+int8_t wifiRssi();
+
 }  // namespace network

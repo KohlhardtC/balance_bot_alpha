@@ -47,6 +47,8 @@ EyeAnimator animator({
     .gaze_max_pixels = cfg::kGazeMaxPixels,
     .gaze_transit_ms = cfg::kGazeTransitMs,
     .gaze_hold_ms = cfg::kGazeHoldMs,
+    .wifi_rssi_strong = cfg::kWifiRssiStrong,
+    .wifi_rssi_weak = cfg::kWifiRssiWeak,
 });
 
 IPAddress startupIp;
@@ -179,12 +181,22 @@ const uint8_t* batteryBitmap(BatteryIcon icon) {
   return kIconBattery3;
 }
 
+const uint8_t* wifiBitmap(WifiSignal sig) {
+  switch (sig) {
+    case WifiSignal::kStrong: return kIconWifi3;
+    case WifiSignal::kGood: return kIconWifi2;
+    case WifiSignal::kWeak: return kIconWifi1;
+    case WifiSignal::kNone: return kIconWifi3;
+  }
+  return kIconWifi3;
+}
+
 void drawIcons(const EyeFrame& f) {
   canvas.fillRect(kIcon3X, kIconY, cfg::kOledWidth - kIcon3X, kIconSize, kBlack);
   canvas.drawBitmap(kIcon1X, kIconY, batteryBitmap(f.battery), kIconSize, kIconSize,
                     batteryColor(f.battery));
-  canvas.drawBitmap(kIcon2X, kIconY, kIconWifi, kIconSize, kIconSize,
-                    f.wifi ? kIrisBlue : kRed);
+  canvas.drawBitmap(kIcon2X, kIconY, wifiBitmap(f.wifi), kIconSize, kIconSize,
+                    f.wifi == WifiSignal::kNone ? kRed : kIrisBlue);
   if (!f.healthy)
     canvas.drawBitmap(kIcon3X, kIconY, kIconHealthWarn, kIconSize, kIconSize, kRed);
 }
@@ -212,8 +224,8 @@ void drawTask(void*) {
   animator.begin(millis());
   for (;;) {
     Status s = StatusBox::latest();
-    bool wifi = network::wifiConnected();
-    EyeFrame f = animator.frame(millis(), s, wifi);
+    int8_t rssi = network::wifiRssi();
+    EyeFrame f = animator.frame(millis(), s, rssi);
 
     drawEye(f.iris_dx, f.iris_dy, f.eyelid);
     drawIcons(f);

@@ -128,6 +128,12 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kEyeIpDisplayMs` | 5000 ms, how long to show the IP address at start (slice 7) |
 | `kBatteryIconFullV` | 15.5 V; above this, battery icon shows full (`docs/decisions.md` 2026-11-07) |
 | `kBatteryIconLowV` | 14.5 V; below this, battery icon shows low (`docs/decisions.md` 2026-11-07) |
+| `kWifiRssiStrong` | −50 dBm; above this, WiFi icon shows 3 bars (slice 7.5) |
+| `kWifiRssiWeak` | −70 dBm; below this, WiFi icon shows 1 bar (slice 7.5) |
+| `WifiSignal::kStrong` | WiFi signal state: 3 bars, strong (slice 7.5) |
+| `WifiSignal::kGood` | WiFi signal state: 2 bars, good (slice 7.5) |
+| `WifiSignal::kWeak` | WiFi signal state: 1 bar, weak (slice 7.5) |
+| `WifiSignal::kNone` | WiFi signal state: disconnected or hotspot, red icon (slice 7.5) |
 | `BatteryIcon::kFull` | Battery icon state: full charge (slice 7) |
 | `BatteryIcon::kMid` | Battery icon state: mid charge (slice 7) |
 | `BatteryIcon::kLow` | Battery icon state: low, in the warning zone (slice 7) |

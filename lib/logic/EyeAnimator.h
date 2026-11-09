@@ -17,6 +17,8 @@ struct EyeAnimatorConfig {
   int8_t gaze_max_pixels;
   uint32_t gaze_transit_ms;
   uint32_t gaze_hold_ms;
+  int8_t wifi_rssi_strong;
+  int8_t wifi_rssi_weak;
 };
 
 class EyeAnimator {
@@ -24,7 +26,7 @@ class EyeAnimator {
   explicit EyeAnimator(const EyeAnimatorConfig& cfg) : cfg_(cfg) {}
 
   void begin(uint32_t now_ms);
-  EyeFrame frame(uint32_t now_ms, const Status& s, bool wifi);
+  EyeFrame frame(uint32_t now_ms, const Status& s, int8_t wifi_rssi);
 
  private:
   enum class BlinkPhase : uint8_t { kOpen, kClosing, kHeld, kOpening };
@@ -33,6 +35,7 @@ class EyeAnimator {
   float updateBlink(uint32_t now_ms);
   void updateGaze(uint32_t now_ms, int8_t& dx, int8_t& dy);
   BatteryIcon batteryIcon(float voltage) const;
+  WifiSignal wifiSignal(int8_t rssi) const;
 
   EyeAnimatorConfig cfg_;
   uint32_t next_blink_ms_ = 0;

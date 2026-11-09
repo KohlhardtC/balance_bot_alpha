@@ -152,6 +152,7 @@ classDiagram
         +begin()
         +ipAddress()
         +wifiConnected() bool
+        +wifiRssi() int8_t
     }
     class EyeDisplay {
         <<core 0, lowest priority>>
@@ -167,7 +168,7 @@ classDiagram
     class EyeAnimator {
         +EyeAnimator(EyeAnimatorConfig cfg)
         +begin(uint32_t now_ms)
-        +frame(uint32_t ms, Status s, bool wifi) EyeFrame
+        +frame(uint32_t ms, Status s, int8_t wifi_rssi) EyeFrame
     }
     class RobotLog {
         +print(format)

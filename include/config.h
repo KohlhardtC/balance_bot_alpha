@@ -135,6 +135,9 @@ constexpr float kLidGazeTrack = 2.0f;     // threshold shift per gaze pixel (ver
 constexpr float kBatteryIconFullV = 15.5f;   // above this, battery icon shows full
 constexpr float kBatteryIconLowV = 14.5f;    // below this, battery icon shows low
 
+constexpr int8_t kWifiRssiStrong = -50;   // dBm; above this = 3 bars
+constexpr int8_t kWifiRssiWeak = -70;     // dBm; below this = 1 bar
+
 // WebUi (docs/design.md, Status broadcast)
 constexpr uint32_t kStatusBroadcastUs = 100000;  // 10 Hz
 constexpr size_t kStatusBufBytes = 384;

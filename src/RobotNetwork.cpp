@@ -73,4 +73,9 @@ IPAddress ipAddress() { return joinedKnownNetwork ? WiFi.localIP() : WiFi.softAP
 
 bool wifiConnected() { return joinedKnownNetwork; }
 
+int8_t wifiRssi() {
+  if (!joinedKnownNetwork || WiFi.status() != WL_CONNECTED) return 0;
+  return static_cast<int8_t>(WiFi.RSSI());
+}
+
 }  // namespace network

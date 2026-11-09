@@ -140,12 +140,19 @@ BatteryIcon EyeAnimator::batteryIcon(float voltage) const {
   return BatteryIcon::kCritical;
 }
 
-EyeFrame EyeAnimator::frame(uint32_t now_ms, const Status& s, bool wifi) {
+WifiSignal EyeAnimator::wifiSignal(int8_t rssi) const {
+  if (rssi == 0) return WifiSignal::kNone;
+  if (rssi >= cfg_.wifi_rssi_strong) return WifiSignal::kStrong;
+  if (rssi >= cfg_.wifi_rssi_weak) return WifiSignal::kGood;
+  return WifiSignal::kWeak;
+}
+
+EyeFrame EyeAnimator::frame(uint32_t now_ms, const Status& s, int8_t wifi_rssi) {
   EyeFrame f{};
   f.eyelid = updateBlink(now_ms);
   updateGaze(now_ms, f.iris_dx, f.iris_dy);
   f.battery = batteryIcon(s.battery_v);
-  f.wifi = wifi;
+  f.wifi = wifiSignal(wifi_rssi);
   f.healthy = (s.mode != Mode::kFault && s.fault == nullptr);
   f.show_ip = (now_ms < ip_end_ms_);
   return f;
