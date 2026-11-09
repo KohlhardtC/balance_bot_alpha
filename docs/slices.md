@@ -19,8 +19,8 @@ Applies to every slice:
 | 5 | Holds its place and stands itself up | done |
 | 6 | Drives from the page | done |
 | 7 | The eye | done |
-| 7.5 | Handles multiple surfaces | current |
-| 8 | Version 1 sign-off | next |
+| 7.5 | Handles multiple surfaces | done |
+| 8 | Version 1 sign-off | current |
 
 ## 0. Spike: the platform and libraries work together
 
@@ -265,7 +265,7 @@ Applies to every slice:
   5. The approach (QuickPID, adaptive gains, or robust fixed gains) is recorded in `docs/decisions.md`.
 - **Needs from Chris:** floor space with at least two surface types, and an OK to run the motors.
 - **Size:** depends on the approach chosen; estimate 50–150 lines if gains change, under 50 if fixed gains are robust enough.
-- **Results, 2026-11-09** (commits `671563b` to `051ffea`), on firmware 0.0.75, signed off by Chris:
+- **Results, 2026-11-09** (commits `671563b` to `612d46d`), on firmware 0.0.75, signed off by Chris:
   1. Pass: hardwood → carpet and back, stayed balanced, no stall or overshoot.
   2. Pass: hard floor → rug and back, same.
   3. Pass: stood on carpet 60 s after tuning on hardwood, stayed upright.
@@ -274,7 +274,7 @@ Applies to every slice:
 
   Approach: fixed gains robust enough across surfaces (kTiltKp 1.0, kTiltKd 0.1, kSpeedKp 4.0, kSpeedKi 0.8, kBalancePoint −1.6°). No adaptive gains or QuickPID needed. Also in this slice: battery icon with 3/2/1-bar fill levels, WiFi icon with live RSSI signal strength (3/2/1 bars), health icon hidden when healthy, eyelid slit widened.
 
-  **End-of-slice review:** pending.
+  **End-of-slice review:** check.py passes; no new modules (slices 7.5 and 8 add none). Firmware 2,894 lines (budget 1,500 for v1 sign-off). Page 282 lines (budget 250). Flash 96.8% (1,396 KB / 1,442 KB). 114 laptop tests pass. Explain-back review found one issue: stale speed-gain defaults in the web page (SpeedKp 2.0/SpeedKi 0.2 vs config.h 4.0/0.8), fixed in `612d46d`. Other observations (no WiFi reconnect, undocumented single-writer on Recorder, flash headroom) noted, not v1 blockers. Final smoke test passed on hardware: boot, balance, driving, gains page all correct.
 
 ## 8. Version 1 sign-off
 
