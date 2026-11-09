@@ -185,8 +185,8 @@ void drawIcons(const EyeFrame& f) {
                     batteryColor(f.battery));
   canvas.drawBitmap(kIcon2X, kIconY, kIconWifi, kIconSize, kIconSize,
                     f.wifi ? kIrisBlue : kRed);
-  canvas.drawBitmap(kIcon3X, kIconY, f.healthy ? kIconHealthOk : kIconHealthWarn,
-                    kIconSize, kIconSize, f.healthy ? kIrisBlue : kRed);
+  if (!f.healthy)
+    canvas.drawBitmap(kIcon3X, kIconY, kIconHealthWarn, kIconSize, kIconSize, kRed);
 }
 
 void drawIpAddress() {
