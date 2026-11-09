@@ -27,6 +27,7 @@ struct Tick {
   bool right_ot;
   bool right_otpw;
   uint8_t right_cs;
+  float target_speed;  // m/s; ramped speed setpoint from Supervisor
 };
 
 namespace Recorder {

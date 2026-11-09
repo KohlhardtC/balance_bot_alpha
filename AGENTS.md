@@ -84,5 +84,5 @@ The owner can waive a MUST rule for one specific case by saying so explicitly. R
 ### Models and agents
 
 17. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
-18. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+18. **SHOULD** prefer subagents over inline work whenever the task is independent enough to brief. They run in parallel and keep tool output out of the main session's context, reducing compactions and extending useful session length. Brief each one fully and check its results before acting on them. *Prevents: long sessions that compact away important context, and slow serial execution of parallelisable work.*
 <!-- kit:rules:end -->

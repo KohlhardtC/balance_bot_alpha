@@ -55,6 +55,7 @@ inline size_t formatStatus(const Status& s, char* buf, size_t len) {
   doc["stopReason"] = stopReasonName(s.stop_reason);
   doc["batteryWarning"] = s.battery_warning;
   doc["driving"] = s.driving;
+  doc["targetSpeed"] = s.target_speed;
   if (s.fault) doc["fault"] = s.fault;
   return serializeJson(doc, buf, len);
 }

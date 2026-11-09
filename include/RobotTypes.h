@@ -50,7 +50,7 @@ struct EyeFrame {
 };
 
 struct Drive {
-  float speed = 0;  // balance-point offset (degrees) when from Supervisor; raw direction when from page
+  float speed = 0;  // m/s target speed when from Supervisor; raw direction signal when from page
   float turn = 0;   // m/s per wheel
 };
 
@@ -77,4 +77,5 @@ struct Status {
   StopReason stop_reason;  // why it last stopped (kNone while balancing)
   bool battery_warning;    // true when battery is below warning threshold
   bool driving;            // true when actively driving (non-zero ramped speed or turn)
+  float target_speed;      // m/s; ramped speed setpoint from Supervisor
 };

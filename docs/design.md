@@ -373,7 +373,7 @@ sequenceDiagram
 
 ## Controller
 
-- **Speed loop (PI):** target tilt = Kp × (target speed − speed) + Ki × the sum of that error over time. Too slow, lean forward; too fast, lean back. The sum works out to the distance from where the robot should be, so it holds its place when stopped, and it also makes up for a slightly mis-mounted IMU.
+- **Speed loop (PI):** target tilt = Kp × (target speed − body speed) + Ki × the sum of that error over time. Body speed = wheel speed + CoM height × tilt rate, so the loop reacts within one tick to a push or bump. Too slow, lean forward; too fast, lean back. The sum works out to the distance from where the robot should be, so it holds its place when stopped, and it also makes up for a slightly mis-mounted IMU.
 - **Tilt loop (PD):** acceleration = Kp × (tilt − target tilt) + Kd × how fast the tilt is changing.
 - **The tilt loop's output is added to the wheel speed every tick,** so it acts as an acceleration. B-ROBOT's code says so in a comment. Seen another way, that's a standard PID whose output is the wheel speed, with its I term doing most of the work. In your old firmware, the same kind of PID drove the wheel speed with Ki at 0.
 - **PID settings:** 200 Hz; derivative on measurement, meaning the D term uses the change in tilt rather than the change in error; anti-windup; output limits of ±5° target tilt and ±4 m/s². The wheel speed is capped at ±0.6 m/s.

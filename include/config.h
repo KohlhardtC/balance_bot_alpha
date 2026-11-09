@@ -7,7 +7,7 @@
 
 namespace cfg {
 
-constexpr const char* kFirmwareVersion = "0.0.7";
+constexpr const char* kFirmwareVersion = "0.0.75";
 
 // Network (docs/design.md, Network). Passwords live in secrets.h.
 constexpr const char* kHostname = "balancebot";     // balancebot.local
@@ -82,9 +82,9 @@ constexpr size_t kRecorderEntries = 12000;  // 60 s at 200 Hz, ~600 KB in PSRAM
 // tuned first, with the speed loop off (Kp and Ki at zero).
 constexpr float kTiltKp = 1.0f;           // m/s² per degree; tuned on carpet, 2026-11-06
 constexpr float kTiltKd = 0.1f;           // m/s² per (deg/s); tuned on carpet, 2026-11-06
-constexpr float kSpeedKp = 2.0f;          // deg per (m/s); tuned on hard floor, 2026-11-06
-constexpr float kSpeedKi = 0.2f;          // deg per (m·s); tuned on hard floor, 2026-11-06
-constexpr float kBalancePoint = 0.0f;       // degrees; physical CG offset from axle (none measured)
+constexpr float kSpeedKp = 4.0f;          // deg per (m/s); halved from 8 to reduce startup oscillation, 2026-11-09
+constexpr float kSpeedKi = 0.8f;          // deg per (m·s); raised 4x to match kp, 2026-11-09
+constexpr float kBalancePoint = -1.6f;      // degrees; CoM forward of axle, interpolated from drift data, 2026-11-09
 constexpr float kFrontSkirtAngle = 11.4f;   // degrees, bias-corrected true angle (docs/facts.md)
 constexpr float kBackSkirtAngle = -11.4f;   // degrees, bias-corrected true angle (docs/facts.md)
 constexpr float kTargetTiltLimit = 5.0f;  // degrees; speed loop's output limit
@@ -95,8 +95,10 @@ constexpr float kUprightThreshold = 5.0f;      // degrees; "upright" if |tilt| <
 constexpr float kUprightTimeoutS = 3.0f;       // seconds not upright before stopping
 constexpr float kSpeedCapTimeoutS = 1.0f;      // seconds at speed cap while not upright
 constexpr float kDriveCommandTimeoutS = 0.5f;  // seconds; stale commands count as zero
-constexpr float kDriveBalanceOffset = 1.5f;    // degrees; balance-point shift when driving
-constexpr float kDriveBalanceRamp = 6.0f;      // deg/s; how fast the offset ramps
+constexpr float kDriveSpeed = 0.3f;            // m/s; target speed when driving
+constexpr float kDriveSpeedRamp = 0.5f;        // m/s²; how fast the speed target ramps
+constexpr float kComHeightM = 0.20f;           // metres; centre-of-mass height above axle
+constexpr float kDriveAbortRate = 80.0f;       // deg/s; tilt-rate spike that zeros the drive
 constexpr float kDriveTurnLimit = 0.15f;       // m/s per wheel; turning speed limit
 constexpr int kImuFaultTicks = 3;              // missed IMU samples before fault
 constexpr float kBatteryWarningV = 14.0f;      // volts; warn on the page

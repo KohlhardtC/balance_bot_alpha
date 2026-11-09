@@ -264,7 +264,7 @@
       var d = JSON.parse(e.data);
       tiltEl.textContent = d.tilt.toFixed(1) + "°";
       tiltRate.textContent = d.tiltRate.toFixed(1) + "°/s";
-      speedEl.textContent = d.leftSpeed.toFixed(3) + " / " + d.rightSpeed.toFixed(3) + " m/s";
+      speedEl.textContent = d.leftSpeed.toFixed(3) + " / " + d.rightSpeed.toFixed(3) + " m/s (target " + d.targetSpeed.toFixed(2) + ")";
       battery.textContent = d.batteryV.toFixed(2) + " V";
       worstUs.textContent = (d.worstUs / 1000).toFixed(1) + " ms";
       modeEl.textContent = d.driving ? "driving" : d.mode;

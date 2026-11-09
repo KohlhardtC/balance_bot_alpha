@@ -17,14 +17,15 @@ static SupervisorConfig driveCfg() {
       .battery_warning_v = 14.0f,
       .battery_stop_v = 13.2f,
       .battery_low_duration_s = 5.0f,
-      .drive_balance_offset = 1.5f,
-      .drive_balance_ramp = 6.0f,
+      .drive_speed = 0.3f,
+      .drive_speed_ramp = 0.5f,
+      .drive_abort_rate = 80.0f,
       .drive_turn_limit = 0.15f,
   };
 }
 
 static SupervisorInput balancing(float tilt = 1.0f) {
-  return {.tilt = tilt, .battery_v = 16.0f, .wheel_speed = 0, .drive_speed = 0,
+  return {.tilt = tilt, .tilt_rate = 0, .battery_v = 16.0f, .wheel_speed = 0, .drive_speed = 0,
           .drive_turn = 0, .drive_age_s = 0, .events = 0,
           .imu_fault = false, .dt = 0.005f};
 }
@@ -46,8 +47,8 @@ void test_ramp_rate_one_tick() {
   in.drive_speed = 0.3f;
   in.drive_age_s = 0.0f;
   auto d = s.update(in);
-  // 6.0 deg/s * 0.005 s = 0.03 deg
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.03f, d.drive_offset);
+  // 0.5 m/s² * 0.005 s = 0.0025 m/s
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.0025f, d.drive_speed);
 }
 
 void test_ramp_reaches_limit() {
@@ -58,7 +59,7 @@ void test_ramp_reaches_limit() {
   in.drive_age_s = 0.0f;
   Decision d;
   for (int i = 0; i < 1000; ++i) d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, 1.5f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.3f, d.drive_speed);
 }
 
 void test_ramp_reverse() {
@@ -69,12 +70,12 @@ void test_ramp_reverse() {
   in.drive_age_s = 0.0f;
   Decision d;
   for (int i = 0; i < 1000; ++i) d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, -1.5f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -0.3f, d.drive_speed);
 }
 
 // --- Speed limit -------------------------------------------------------------
 
-void test_offset_clamped_to_limit() {
+void test_speed_clamped_to_limit() {
   Supervisor s(driveCfg());
   enterBalancing(s);
   auto in = balancing();
@@ -82,10 +83,10 @@ void test_offset_clamped_to_limit() {
   in.drive_age_s = 0.0f;
   Decision d;
   for (int i = 0; i < 2000; ++i) d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, 1.5f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.3f, d.drive_speed);
 }
 
-void test_negative_offset_clamped_to_limit() {
+void test_negative_speed_clamped_to_limit() {
   Supervisor s(driveCfg());
   enterBalancing(s);
   auto in = balancing();
@@ -93,7 +94,7 @@ void test_negative_offset_clamped_to_limit() {
   in.drive_age_s = 0.0f;
   Decision d;
   for (int i = 0; i < 2000; ++i) d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, -1.5f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -0.3f, d.drive_speed);
 }
 
 // --- Turn limit --------------------------------------------------------------
@@ -134,7 +135,7 @@ void test_stale_command_ramps_to_zero() {
   in.drive_age_s = 0.6f;  // stale
   Decision d;
   for (int i = 0; i < 1000; ++i) d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, d.drive_speed);
 }
 
 // --- Driving flag ------------------------------------------------------------
@@ -240,8 +241,62 @@ void test_ramp_resets_after_stop() {
   // First drive tick should start from zero
   in.events = 0;
   auto d = s.update(in);
-  // 6.0 deg/s * 0.005 s = 0.03 deg
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.03f, d.drive_offset);
+  // 0.5 m/s² * 0.005 s = 0.0025 m/s
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.0025f, d.drive_speed);
+}
+
+// --- Drive abort on tilt-rate spike ------------------------------------------
+
+void test_drive_abort_on_tilt_rate_spike() {
+  Supervisor s(driveCfg());
+  enterBalancing(s);
+  auto in = balancing();
+  in.drive_speed = 0.3f;
+  in.drive_age_s = 0.0f;
+  for (int i = 0; i < 200; ++i) s.update(in);
+  // Now driving at full speed; hit a tilt-rate spike
+  in.tilt_rate = 90.0f;
+  auto d = s.update(in);
+  // The abort should zero the drive immediately (ramp toward zero)
+  TEST_ASSERT_TRUE(d.drive_speed < 0.3f);
+}
+
+void test_drive_abort_hold_blocks_new_commands() {
+  Supervisor s(driveCfg());
+  enterBalancing(s);
+  auto in = balancing();
+  in.drive_speed = 0.3f;
+  in.drive_age_s = 0.0f;
+  for (int i = 0; i < 200; ++i) s.update(in);
+  // Trigger abort
+  in.tilt_rate = 90.0f;
+  s.update(in);
+  // During the hold, new drive commands don't take effect
+  in.tilt_rate = 0;
+  in.drive_speed = 0.3f;
+  in.drive_age_s = 0.0f;
+  auto d = s.update(in);
+  // Still ramping toward zero, not toward 0.3
+  TEST_ASSERT_TRUE(d.drive_speed < 0.3f);
+}
+
+void test_drive_abort_resumes_after_hold() {
+  Supervisor s(driveCfg());
+  enterBalancing(s);
+  auto in = balancing();
+  in.drive_speed = 0.3f;
+  in.drive_age_s = 0.0f;
+  for (int i = 0; i < 200; ++i) s.update(in);
+  // Trigger abort
+  in.tilt_rate = 90.0f;
+  s.update(in);
+  // Wait out the hold (0.5 s / 0.005 s = 100 ticks)
+  in.tilt_rate = 0;
+  for (int i = 0; i < 101; ++i) s.update(in);
+  // Now new commands should take effect again: ramp toward 0.3
+  Decision d;
+  for (int i = 0; i < 200; ++i) d = s.update(in);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.3f, d.drive_speed);
 }
 
 int main() {
@@ -249,8 +304,8 @@ int main() {
   RUN_TEST(test_ramp_rate_one_tick);
   RUN_TEST(test_ramp_reaches_limit);
   RUN_TEST(test_ramp_reverse);
-  RUN_TEST(test_offset_clamped_to_limit);
-  RUN_TEST(test_negative_offset_clamped_to_limit);
+  RUN_TEST(test_speed_clamped_to_limit);
+  RUN_TEST(test_negative_speed_clamped_to_limit);
   RUN_TEST(test_turn_clamped_to_limit);
   RUN_TEST(test_negative_turn_clamped_to_limit);
   RUN_TEST(test_stale_command_ramps_to_zero);
@@ -262,5 +317,8 @@ int main() {
   RUN_TEST(test_parse_drive_command);
   RUN_TEST(test_parse_drive_zero);
   RUN_TEST(test_ramp_resets_after_stop);
+  RUN_TEST(test_drive_abort_on_tilt_rate_spike);
+  RUN_TEST(test_drive_abort_hold_blocks_new_commands);
+  RUN_TEST(test_drive_abort_resumes_after_hold);
   return UNITY_END();
 }

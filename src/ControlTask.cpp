@@ -33,10 +33,11 @@ TiltEstimator tiltEstimator(cfg::kControlRateHz, cfg::kFusionGain, cfg::kFusionA
 Supervisor supervisor({cfg::kTiltCutoff, cfg::kUprightThreshold, cfg::kUprightTimeoutS,
                        cfg::kSpeedCapTimeoutS, cfg::kWheelSpeedLimitMps,
                        cfg::kDriveCommandTimeoutS, cfg::kBatteryWarningV, cfg::kBatteryStopV,
-                       cfg::kBatteryLowDurationS, cfg::kDriveBalanceOffset, cfg::kDriveBalanceRamp,
-                       cfg::kDriveTurnLimit});
+                       cfg::kBatteryLowDurationS, cfg::kDriveSpeed, cfg::kDriveSpeedRamp,
+                       cfg::kDriveAbortRate, cfg::kDriveTurnLimit});
 
-BalanceController balance(cfg::kControlRateHz, cfg::kTargetTiltLimit, cfg::kAccelLimitMps2);
+BalanceController balance(cfg::kControlRateHz, cfg::kTargetTiltLimit, cfg::kAccelLimitMps2,
+                          cfg::kComHeightM);
 
 bool calibrated = false;
 uint32_t tickCount = 0;
@@ -93,6 +94,7 @@ void tick() {
 
   SupervisorInput si{};
   si.tilt = tilt.angle;
+  si.tilt_rate = tilt.rate;
   si.battery_v = battery_v;
   si.wheel_speed = motors::wheelSpeed();
   si.drive_speed = drive.speed;
@@ -132,7 +134,7 @@ void tick() {
   float accel = 0;
   float steer = 0;
   if (d.mode == Mode::kBalancing) {
-    accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_offset, d.drive_turn});
+    accel = balance.update(tilt, motors::wheelSpeed(), {d.drive_speed, d.drive_turn});
     steer = d.drive_turn;
     motors::drive(accel, steer);
     motors::pollDriverStatus();
@@ -144,13 +146,13 @@ void tick() {
                       motors::leftMoveResult(), motors::rightMoveResult(),
                       motors::leftRunning(), motors::rightRunning(),
                       lds.ot, lds.otpw, lds.cs,
-                      rds.ot, rds.otpw, rds.cs});
+                      rds.ot, rds.otpw, rds.cs, d.drive_speed});
   }
 
   StatusBox::put({tilt.angle, tilt.rate, battery_v, motors::wheelSpeed(),
                   motors::leftWheelSpeed(), motors::rightWheelSpeed(),
                   motors::leftPosition(), motors::rightPosition(), worst_us, nullptr,
-                  d.mode, d.stop_reason, d.battery_warning, d.driving});
+                  d.mode, d.stop_reason, d.battery_warning, d.driving, d.drive_speed});
 }
 
 void run(void*) {

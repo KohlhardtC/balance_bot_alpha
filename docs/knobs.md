@@ -104,8 +104,10 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `kUprightTimeoutS` | 3 s not upright before stopping (design, Parameters — Safety) |
 | `kSpeedCapTimeoutS` | 1.0 s at speed cap while not upright; raised from 0.5 because the controller recovers from most transients in under 1 s but 0.5 s killed it mid-recovery (slice 5 tuning) |
 | `kDriveCommandTimeoutS` | 0.5 s; stale drive commands count as zero (design, Parameters — Safety) |
-| `kDriveBalanceOffset` | 1.5°; balance-point shift when driving forward/back — the lean generates the motion; reduced from 3.0° because steady-state speed was too high (design, Parameters — Driving; slice 6) |
-| `kDriveBalanceRamp` | 6.0 °/s; how fast the balance offset ramps up/down (design, Parameters — Driving; slice 6) |
+| `kDriveSpeed` | 0.3 m/s; target speed when driving forward/back — replaces balance-point shift; the speed loop's integral finds the lean angle for any surface (`docs/decisions.md`, 2026-11-08; slice 7.5) |
+| `kDriveSpeedRamp` | 0.5 m/s²; how fast the speed target ramps up/down (slice 7.5) |
+| `kComHeightM` | 0.20 m; centre-of-mass height above axle, used for body-speed feedback in the speed loop (slice 7.5) |
+| `kDriveAbortRate` | 80 deg/s; tilt-rate spike that zeros the drive target for 0.5 s, preventing push-into-obstacle (`docs/decisions.md`, 2026-11-08; slice 7.5) |
 | `kDriveTurnLimit` | 0.15 m/s per wheel; turning speed limit (design, Parameters — Driving; slice 6) |
 | `kImuFaultTicks` | 3 missed IMU samples before fault (design, Parameters — Safety) |
 | `kBatteryWarningV` | 14.0 V; warn on the page (design, Parameters — Safety) |

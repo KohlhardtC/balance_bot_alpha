@@ -7,7 +7,8 @@
 
 class BalanceController {
  public:
-  BalanceController(float sample_rate, float target_tilt_limit, float accel_limit);
+  BalanceController(float sample_rate, float target_tilt_limit, float accel_limit,
+                    float com_height_m);
 
   void reset();
   float update(const Tilt& tilt, float wheel_speed, const Drive& drive);
@@ -17,6 +18,7 @@ class BalanceController {
   float dt_;
   float target_tilt_limit_;
   float accel_limit_;
+  float com_height_m_;
   Gains gains_{};
   float speed_integral_ = 0;
 };

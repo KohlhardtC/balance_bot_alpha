@@ -9,6 +9,7 @@
 
 struct SupervisorInput {
   float tilt;          // degrees
+  float tilt_rate;     // deg/s
   float battery_v;     // volts, smoothed
   float wheel_speed;   // m/s, absolute
   float drive_speed;   // m/s target from the page
@@ -25,7 +26,7 @@ struct Decision {
   bool run_self_test;
   bool battery_warning;
   bool driving;
-  float drive_offset;
+  float drive_speed;
   float drive_turn;
 };
 
@@ -39,8 +40,9 @@ struct SupervisorConfig {
   float battery_warning_v;
   float battery_stop_v;
   float battery_low_duration_s;
-  float drive_balance_offset;
-  float drive_balance_ramp;
+  float drive_speed;
+  float drive_speed_ramp;
+  float drive_abort_rate;
   float drive_turn_limit;
 };
 
@@ -68,6 +70,7 @@ class Supervisor {
   float upright_timer_ = 0;
   float speed_cap_timer_ = 0;
   float battery_low_timer_ = 0;
-  float ramped_offset_ = 0;
+  float ramped_speed_ = 0;
   float ramped_turn_ = 0;
+  float drive_abort_timer_ = 0;
 };

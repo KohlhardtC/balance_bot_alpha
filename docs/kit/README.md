@@ -63,7 +63,7 @@ Planning needs the deepest reasoning, coding needs speed, and chores need neithe
 
 - **Effort:** raise it for a problem that stays stuck, not by default. Max effort is slow, and Claude Code's docs warn it can overthink.
 - **Sessions:** with a fresh session per slice, pick the tier when you start one (`/model`, `/effort`). A session that plans and then builds can use `opusplan`, which runs Opus in plan mode and Sonnet once it starts executing.
-- **Subagents:** spawn one only for independent work that can run in parallel, a review that shouldn't see the author's reasoning, a survey of many files when only the conclusion matters, or a batch of chores for the small tier. Give it a full brief, set its tier (`model` and `effort` in its definition), and check what it returns before acting on it.
+- **Subagents:** prefer spawning subagents over doing the work inline whenever the task is independent enough. They run in parallel (faster wall-clock time) and keep their tool output out of the main session's context (fewer compactions, longer useful sessions). Good candidates: any code change with a clear brief, analysis or diagnosis, reviews, surveys of many files, test runs, and batches of chores for the small tier. Give each a full brief, set its tier (`model` and `effort` in its definition), and check what it returns before acting on it. The main session's job is to plan, brief, check results, and talk to the owner — not to hold every line of tool output.
 - **Small tier:** give it a batch of chores with exact steps, never anything destructive (force-push, `reset --hard`, deleting branches). The session that made a change still writes its commit message, since only it knows why. One command isn't worth a helper, and a git sequence you repeat belongs in a script.
 
 The aliases follow new model releases, so the table rarely needs updating. When it does, note it in `CHANGELOG.md`.
@@ -106,7 +106,7 @@ The aliases follow new model releases, so the table rarely needs updating. When 
 ### Models and agents
 
 17. **SHOULD** match the model to the work, for the session and for every subagent: the top tier for planning, diagnosis and review, the fast tier for writing and testing code, the small tier for routine chores like git (see "Choosing models and agents" in the kit README). If the session's model doesn't fit the work, say so. *Prevents: slow, costly sessions for routine work, and shallow plans from a model picked for speed.*
-18. **SHOULD** spawn a subagent only for independent parallel work, a fresh-eyes review, a survey whose conclusion is all that's needed, or a batch of routine chores for the small tier. Brief it fully and check its results before acting on them. *Prevents: duplicated work, missing context, and confident mistakes nobody checked.*
+18. **SHOULD** prefer subagents over inline work whenever the task is independent enough to brief. They run in parallel and keep tool output out of the main session's context, reducing compactions and extending useful session length. Brief each one fully and check its results before acting on them. *Prevents: long sessions that compact away important context, and slow serial execution of parallelisable work.*
 
 ## Budgets
 

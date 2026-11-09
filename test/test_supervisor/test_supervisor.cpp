@@ -16,14 +16,15 @@ static SupervisorConfig defaultCfg() {
       .battery_warning_v = 14.0f,
       .battery_stop_v = 13.2f,
       .battery_low_duration_s = 5.0f,
-      .drive_balance_offset = 1.5f,
-      .drive_balance_ramp = 6.0f,
+      .drive_speed = 0.3f,
+      .drive_speed_ramp = 0.5f,
+      .drive_abort_rate = 80.0f,
       .drive_turn_limit = 0.15f,
   };
 }
 
 static SupervisorInput rest(uint32_t events = 0) {
-  return {.tilt = 0, .battery_v = 16.0f, .wheel_speed = 0, .drive_speed = 0,
+  return {.tilt = 0, .tilt_rate = 0, .battery_v = 16.0f, .wheel_speed = 0, .drive_speed = 0,
           .drive_turn = 0, .drive_age_s = 0, .events = events,
           .imu_fault = false, .dt = 0.005f};
 }
@@ -237,7 +238,7 @@ void test_drive_command_zeroed_when_stale() {
   // Now send a stale command — target becomes zero, ramp down one tick
   in.drive_age_s = 0.6f;
   auto d = s.update(in);
-  TEST_ASSERT_TRUE(d.drive_offset < 1.5f);
+  TEST_ASSERT_TRUE(d.drive_speed < 0.3f);
 }
 
 void test_drive_command_ramps_when_fresh() {
@@ -246,9 +247,9 @@ void test_drive_command_ramps_when_fresh() {
   auto in = balancing();
   in.drive_speed = 0.3f;
   in.drive_age_s = 0.1f;
-  // One tick: ramp = 6.0 deg/s * 0.005 s = 0.03 deg
+  // One tick: ramp = 0.5 m/s² * 0.005 s = 0.0025 m/s
   auto d = s.update(in);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.03f, d.drive_offset);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.0025f, d.drive_speed);
 }
 
 // --- Re-stand-up ------------------------------------------------------------
