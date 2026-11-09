@@ -278,16 +278,18 @@ Applies to every slice:
 
 ## 8. Version 1 sign-off
 
-- **Goal:** every brief item passes on the final build, and the code meets its budgets.
-- **Builds:** nothing new; anything unused is removed.
+- **Goal:** every brief item passes on the final build, the code meets its budgets, lessons are captured, and the sign-off process is baked into the kit for future builds.
+- **Builds:** nothing new; anything unused is removed. The kit gains a version-sign-off process doc (`process/07-retro.md`).
 - **Acceptance test:**
   1. All nine "done" items pass again, in one session, on the final build.
   2. The firmware is under 1,500 lines of C++, not counting tests, generated files or library copies. No file is over 300 lines, and the page is under 250.
   3. Chris can explain every module.
   4. A comprehensive explain-back review using a top-tier model, directed to be thorough: every finding presented for Chris to review before sign-off.
-  5. The final build is tagged `v1.0` locally.
+  5. A Fable review of the full project history that candidates lessons learned — what went well, what was harder than expected, process improvements, and technical insights — for Chris to curate into `docs/lessons-learned.md`.
+  6. The version sign-off process (items 1–5 above, plus the end-of-slice checklist) is written into the kit as `process/07-retro.md`, so future projects using the kit get the same final review.
+  7. The final build is tagged `v1.0` locally.
 - **Needs from Chris:** about an hour for the run-through.
-- **Size:** removals only.
+- **Size:** removals only, plus the kit process doc (~100 lines).
 
 ## Coverage
 
