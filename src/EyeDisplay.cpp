@@ -162,16 +162,26 @@ void drawEye(int8_t gaze_dx, int8_t gaze_dy, float eyelid) {
 uint16_t batteryColor(BatteryIcon icon) {
   switch (icon) {
     case BatteryIcon::kFull: return kIrisBlue;
-    case BatteryIcon::kMid: return kWhite;
-    case BatteryIcon::kLow: return kYellow;
+    case BatteryIcon::kMid: return kIrisBlue;
+    case BatteryIcon::kLow: return kRed;
     case BatteryIcon::kCritical: return kRed;
   }
-  return kWhite;
+  return kIrisBlue;
+}
+
+const uint8_t* batteryBitmap(BatteryIcon icon) {
+  switch (icon) {
+    case BatteryIcon::kFull: return kIconBattery3;
+    case BatteryIcon::kMid: return kIconBattery2;
+    case BatteryIcon::kLow: return kIconBattery1;
+    case BatteryIcon::kCritical: return kIconBattery1;
+  }
+  return kIconBattery3;
 }
 
 void drawIcons(const EyeFrame& f) {
   canvas.fillRect(kIcon3X, kIconY, cfg::kOledWidth - kIcon3X, kIconSize, kBlack);
-  canvas.drawBitmap(kIcon1X, kIconY, kIconBattery, kIconSize, kIconSize,
+  canvas.drawBitmap(kIcon1X, kIconY, batteryBitmap(f.battery), kIconSize, kIconSize,
                     batteryColor(f.battery));
   canvas.drawBitmap(kIcon2X, kIconY, kIconWifi, kIconSize, kIconSize,
                     f.wifi ? kIrisBlue : kRed);
