@@ -25,6 +25,13 @@ Decision Supervisor::update(const SupervisorInput& in) {
     }
   }
 
+  if (in.events & kUpdateFailed) {
+    if (mode_ == Mode::kUpdating) {
+      mode_ = Mode::kResting;
+      return decide(in);
+    }
+  }
+
   switch (mode_) {
     case Mode::kResting:
       handleResting(in);

@@ -41,8 +41,6 @@ int snapshot() {
   return snapCount;
 }
 
-int snapshotCount() { return snapCount; }
-
 const Tick& snapshotTick(int i) {
   return buffer[(snapStart + i) % cfg::kRecorderEntries];
 }

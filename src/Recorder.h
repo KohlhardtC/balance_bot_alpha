@@ -37,7 +37,6 @@ void append(const Tick& t);
 
 #ifdef ARDUINO
 int snapshot();
-int snapshotCount();
 const Tick& snapshotTick(int i);
 void snapshotRelease();
 #endif

@@ -283,6 +283,14 @@ void test_update_rejected_while_balancing() {
   TEST_ASSERT_EQUAL(Mode::kBalancing, d.mode);
 }
 
+void test_update_failed_returns_to_resting() {
+  Supervisor s(defaultCfg());
+  s.update(rest(kUpdateStarting));
+  TEST_ASSERT_EQUAL(Mode::kUpdating, s.mode());
+  auto d = s.update(rest(kUpdateFailed));
+  TEST_ASSERT_EQUAL(Mode::kResting, d.mode);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_starts_in_resting);
@@ -308,5 +316,6 @@ int main() {
   RUN_TEST(test_stop_reason_cleared_on_new_stand_up);
   RUN_TEST(test_update_from_resting);
   RUN_TEST(test_update_rejected_while_balancing);
+  RUN_TEST(test_update_failed_returns_to_resting);
   return UNITY_END();
 }

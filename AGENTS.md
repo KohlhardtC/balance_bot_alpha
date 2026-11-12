@@ -8,7 +8,7 @@ This project follows **ck-vibe-code-kit v0.9** (commit `7d4308d`). A pinned copy
 
 - **What it is:** Firmware for a two-wheeled self-balancing robot that balances and drives from a web page. Hardware: Adafruit Feather ESP32-S3, two NEMA 17 steppers on TMC2209 drivers, LSM6DSOX IMU (details in `docs/facts.md`).
 - **Owner:** Chris, who approves the design, the slice plan and every change.
-- **Docs:** `docs/brief.md`, `docs/design.md`, `docs/slices.md`, `docs/decisions.md`, `docs/facts.md`
+- **Docs:** `docs/brief.md`, `docs/design.md`, `docs/slices.md`, `docs/decisions.md`, `docs/facts.md`, `docs/calibration.md`
 - **Legacy reference:** `~/Documents/Claude/Projects/2 wheel robot project`, frozen at tag `legacy-v1`. Read it to look things up; never copy its code without a decision in `docs/decisions.md`.
 - **Build:** `pio run -e feather`, set up in the first slice
 - **Test:** `pio test -e native`, set up in the first slice

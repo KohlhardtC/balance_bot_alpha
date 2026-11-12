@@ -91,6 +91,7 @@ Every named constant, enum value, `#if` and build flag in the firmware, and why 
 | `Event::kSelfTestPassed` | Event bit: motor self-test passed (design, Mailboxes: Events) |
 | `Event::kSelfTestFailed` | Event bit: motor self-test failed (design, Mailboxes: Events) |
 | `Event::kWatchdogStop` | Event bit: watchdog triggered stop (design, Mailboxes: Events) |
+| `Event::kUpdateFailed` | Event bit: OTA update failed, returns to Resting (design, Modes: Updating → Resting) |
 | `kTiltKp` | 1.0 m/s² per degree; tilt loop proportional gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kTiltKd` | 0.1 m/s² per (deg/s); tilt loop derivative gain, tuned on carpet 2026-11-06 (design, Parameters — Balance) |
 | `kSpeedKp` | 2.0 deg per (m/s); speed loop proportional gain, tuned on hard floor 2026-11-06 (design, Parameters — Balance) |

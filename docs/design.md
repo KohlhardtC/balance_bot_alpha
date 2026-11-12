@@ -261,7 +261,6 @@ classDiagram
         +begin()
         +append(Tick t)
         +snapshot() int
-        +snapshotCount() int
         +snapshotTick(int i) Tick
         +snapshotRelease()
     }
@@ -275,7 +274,7 @@ classDiagram
     WebUi ..> DriveBox : drive
     WebUi ..> Events : stand up, stop, gains
     WebUi ..> GainsBox : gains values
-    Network ..> Events : update starting
+    Network ..> Events : update starting, update failed
     WebUi ..> StatusBox : reads
     Network ..> StatusBox : reads mode
     GainsBox <.. ControlTask : reads

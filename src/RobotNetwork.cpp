@@ -64,6 +64,7 @@ void begin() {
   ArduinoOTA.setHostname(cfg::kHostname);
   ArduinoOTA.setPassword(secrets::kOtaPassword);
   ArduinoOTA.onStart([]() { Events::raise(kUpdateStarting); });
+  ArduinoOTA.onError([](ota_error_t) { Events::raise(kUpdateFailed); });
   ArduinoOTA.begin();
   MDNS.addService("http", "tcp", 80);
   xTaskCreatePinnedToCore(updateTask, "update", 4096, nullptr, 1, nullptr, 0);

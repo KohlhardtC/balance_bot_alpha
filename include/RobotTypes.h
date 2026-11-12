@@ -35,6 +35,7 @@ enum Event : uint32_t {
   kSelfTestPassed = 1 << 4,
   kSelfTestFailed = 1 << 5,
   kWatchdogStop = 1 << 6,
+  kUpdateFailed = 1 << 7,
 };
 
 enum class BatteryIcon : uint8_t { kFull, kMid, kLow, kCritical };

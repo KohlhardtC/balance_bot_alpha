@@ -227,6 +227,14 @@ Applies to every slice:
   5. The page shows "driving" while it drives.
 - **Needs from Chris:** a phone and a laptop on home WiFi, floor space, and an OK to run the motors.
 - **Size:** about 55 lines of C++ and 70 of page; 1 or 2 changes.
+- **Results, 2026-11-06** (commits `228dfc4` to `456f937`), on firmware 0.0.6, signed off by Chris:
+  1. Pass: laptop tests cover the ramp and limits, stale command timeout, and one-shot commands not lost among drive commands.
+  2. Pass: drives forward, backward and turns from both a phone and a laptop while balancing.
+  3. Pass: phone stays on home WiFi and loads other websites while driving.
+  4. Pass: closing the page mid-drive, it stops driving within about half a second and balances in place.
+  5. Pass: the page shows "driving" while it drives.
+
+  Also in this slice: drive commands shift the balance point instead of targeting a wheel speed (`docs/decisions.md`, 2026-11-06); mobile-first responsive page layout; per-run tilt calibration using bias-corrected skirt angles; `kMinWheelSpeedMps` clamp to prevent FastAccelStepper pause chains. Drive tuning deferred to slice 7.5.
 
 ## 7. The eye
 
